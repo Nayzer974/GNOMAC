@@ -1115,6 +1115,7 @@
       "imports": [],
       "settings": [],
       "usedBy": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
         "extension/gnomac@nayzer974.github.io/lib/about.js",
         "extension/gnomac@nayzer974.github.io/lib/desktopLayer.js",
         "extension/gnomac@nayzer974.github.io/lib/gdmInstall.js",

@@ -98,7 +98,7 @@ fi
 
 echo
 b "Done."
-echo "  • Log out and back in to load GNOMAC (Wayland cannot reload the shell)."
+echo "  • Log out NOW (gnome-session-quit --logout) and back in to load GNOMAC, and change no setting before (Wayland cannot reload the shell)."
 echo "  • Press Super+Space then type 'guide' for every shortcut."
 echo "  • Make it yours: gnome-extensions prefs gnomac@nayzer974.github.io"
 echo "    (section Thème), or edit ~/.config/gnomac/user.css: docs/THEMING.md"

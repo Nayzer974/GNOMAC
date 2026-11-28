@@ -180,6 +180,9 @@ export class TopBar {
     }
 
     enable() {
+        // Test seam (tools/probes/safe-mode.js): the menu bar cannot start, as when a setting it reads is missing.
+        if (globalThis.GNOMAC_TOPBAR_BREAK)
+            throw new Error('GNOMAC_TOPBAR_BREAK: the menu bar is made to fail');
         const panel = Main.panel;
         panel.add_style_class_name('gnomac-panel');
 

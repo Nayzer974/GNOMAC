@@ -11,6 +11,7 @@
 #   SMOKE_APPS=150 tools/smoke-test.sh      add launchers, to see how the Launchpad copes
 #   SMOKE_CACHE_DIR=DIR tools/smoke-test.sh keep the cache between runs (second login of a session)
 #   SMOKE_DRIVER=tools/probes/shortcuts.js tools/smoke-test.sh   run your own scenario (tools/probe-kit.js)
+#   SMOKE_TOLERATE='regex'                  messages a scenario provokes on purpose (every other scenario stays strict)
 #
 # Exit status: 0 = loaded, driven to the end, no error; 1 = errors or the
 # driver did not finish; 2 = the test could not run.
@@ -134,7 +135,9 @@ fi
 
 errors="$(grep -E "GNOMAC-SMOKE: FAIL|JS ERROR|Gjs-CRITICAL|-CRITICAL|TypeError|ReferenceError|SyntaxError|has been already disposed|is not a function|is not defined|GNOMAC [a-z ]*:|GNOMAC:" "$RUN" \
     | sed -E 's/^\(gnome-shell:[0-9]+\): //; s/[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]+: //' \
-    | grep -vE "KMS thread|search provider|GNOMAC startup:|GNOMAC boot animation:" || true)"
+    | grep -vE "KMS thread|search provider|GNOMAC startup:|GNOMAC boot animation:" \
+    | { if [[ -n "${SMOKE_TOLERATE:-}" ]]; then grep -vE "$SMOKE_TOLERATE" || true; else cat; fi; } || true)"
+# SMOKE_TOLERATE=<regex>: messages that are known and not the extension's (a scenario names them; every other scenario stays strict).
 if [[ -n "$errors" ]]; then
     status=1
     echo "---- errors (count, message)"

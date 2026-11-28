@@ -44,6 +44,8 @@ for v in 3.0 4.0; do
 done
 [[ -f "$h/data/gnome-shell/extensions/$UUID/extension.js" ]] && r=ok || r=bad
 check "fresh install copies the extension" "$r"
+grep -q "change no setting" "$h/out.log" && r=ok || r=bad
+check "the installer says to log out at once and to change no setting before" "$r" "$(tail -2 "$h/out.log")"
 run "$h" "$ROOT/uninstall.sh"
 for v in 3.0 4.0; do
     [[ ! -e "$h/config/gtk-$v/gnomac.css" && ! -e "$h/config/gtk-$v/gtk.css" ]] && r=ok || r=bad

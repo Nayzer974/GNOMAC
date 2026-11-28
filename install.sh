@@ -232,5 +232,5 @@ GDM
 fi
 
 echo
-info "Done. Log out and back in to load GNOMAC (Wayland cannot reload the shell)."
+info "Done. Log out NOW (gnome-session-quit --logout) and back in to load GNOMAC, and change no setting before: Wayland cannot reload the shell, and a rebuild of the running one can fail and leave the menu bar missing."
 info "Settings: gnome-extensions prefs $UUID"

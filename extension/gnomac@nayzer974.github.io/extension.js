@@ -40,6 +40,7 @@ import {glassPerformance} from './lib/glassPerformance.js';
 import {displayInfo} from './lib/display.js';
 import {destroyTicker} from './lib/spring.js';
 import {installMenuGuard} from './lib/menuGuard.js';
+import {t} from './lib/i18n.js';
 
 // Only modules flagged `locked` run while the screen is locked: the
 // extension stays loaded in the unlock-dialog session mode for the lock
@@ -86,6 +87,8 @@ export default class GnomacExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._modules = [];
+        this._stamp = this._diskStamp();
+        this._staleNotified = false;
         this._removeMenuGuard = installMenuGuard();
         this._chrome = new Map();
         this._sunk = null;
@@ -175,6 +178,7 @@ export default class GnomacExtension extends Extension {
         if (!sliced) {
             for (const entry of entries)
                 this._enableModule(entry);
+            this._guardSession();
             return;
         }
         const started = GLib.get_monotonic_time();
@@ -200,6 +204,7 @@ export default class GnomacExtension extends Extension {
             this._startToken = null;
             console.log(`GNOMAC startup: ${entries.length} modules built in ${Math.round((GLib.get_monotonic_time() - started) / 1000)} ms, ` +
                 `longest block ${Math.round(token.longest / 1000)} ms`);
+            this._guardSession();
             this._flushBuilt();
             return GLib.SOURCE_REMOVE;
         };
@@ -428,9 +433,59 @@ export default class GnomacExtension extends Extension {
                 this._reloadWhenUnlocked = true;
                 return GLib.SOURCE_REMOVE;
             }
+            // An install copied new files over the ones this shell loaded: the code in memory is the old one and the settings it
+            // would read are the new ones, and a rebuild fails half way (a menu bar went missing). What runs is kept.
+            if (this._filesChanged()) {
+                this._warnStale();
+                return GLib.SOURCE_REMOVE;
+            }
             this._stop();
             this._start();
             return GLib.SOURCE_REMOVE;
         });
+    }
+
+    // A way to log out must always exist. The menu bar gives GNOMAC's Apple menu; when it could not start (a setting it reads is
+    // missing, files were replaced under a running shell...) the shell's own system menu is the way out: it is made sure to be usable
+    // and the owner is told, once.
+    _guardSession() {
+        if (Main.panel.statusArea['gnomac-system'])
+            return;
+        const qs = Main.panel.statusArea.quickSettings;
+        if (qs) {
+            qs.reactive = true;
+            qs.container.show();
+        }
+        if (this._safeModeNotified)
+            return;
+        this._safeModeNotified = true;
+        Main.notify(t('GNOMAC: safe mode', 'GNOMAC : mode sans échec'),
+            t('The menu bar could not start: the shell\'s own system menu (top right) is there to log out. Log out and back in to repair it.',
+                'La barre du haut n\'a pas pu démarrer : le menu système de GNOME (en haut à droite) permet de se déconnecter. Reconnectez-vous pour la réparer.'));
+    }
+
+    // The newest change time of the files an install replaces, in seconds (0 when unreadable).
+    _diskStamp() {
+        let stamp = 0;
+        for (const name of ['schemas/gschemas.compiled', 'metadata.json', 'extension.js']) {
+            try {
+                const info = Gio.File.new_for_path(`${this.path}/${name}`).query_info('time::modified', Gio.FileQueryInfoFlags.NONE, null);
+                stamp = Math.max(stamp, info.get_attribute_uint64('time::modified'));
+            } catch {}
+        }
+        return stamp;
+    }
+
+    _filesChanged() {
+        return this._stamp > 0 && this._diskStamp() > this._stamp;
+    }
+
+    _warnStale() {
+        if (this._staleNotified)
+            return;
+        this._staleNotified = true;
+        Main.notify(t('GNOMAC: files replaced', 'GNOMAC : fichiers remplacés'),
+            t('GNOMAC was updated while this session runs. Nothing is rebuilt (it would break); log out and back in to load the new version.',
+                'GNOMAC a été mis à jour pendant cette session. Rien n\'est reconstruit (cela casserait la barre) ; reconnectez-vous pour charger la nouvelle version.'));
     }
 }
