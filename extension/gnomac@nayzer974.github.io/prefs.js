@@ -239,6 +239,26 @@ export default class GnomacPreferences extends ExtensionPreferences {
         toggle(effects, 'island-bounce', 'Rebond à l’arrivée d’une notification');
         toggle(effects, 'island-cascade', 'Le contenu apparaît élément par élément');
 
+        const focus = group('Modes de concentration',
+            'TRAVAIL et NUIT coupent les bannières de notification, cachent les widgets et les pastilles du dock (NUIT allume aussi la lumière nocturne) ' +
+            'et rendent tout à la fin, sauf ce que tu as changé entre-temps. Super+Ctrl+F passe au mode suivant.');
+        toggle(focus, 'enable-focus', 'Modes de concentration');
+        const focusModes = ['off', 'work', 'night'];
+        const focusRow = new Adw.ComboRow({title: 'Mode', model: Gtk.StringList.new(['Aucun', 'Travail', 'Nuit'])});
+        focusRow.selected = Math.max(0, focusModes.indexOf(settings.get_string('focus-mode')));
+        focusRow.connect('notify::selected', () => settings.set_string('focus-mode', focusModes[focusRow.selected]));
+        settings.connect('changed::focus-mode', () => {
+            const index = Math.max(0, focusModes.indexOf(settings.get_string('focus-mode')));
+            if (focusRow.selected !== index)
+                focusRow.selected = index;
+        });
+        focus.add(focusRow);
+        toggle(focus, 'focus-schedule', 'Planning automatique', 'Les modes commencent et finissent seuls aux heures ci-dessous (heures pleines, contrôle chaque minute)');
+        spin(focus, 'focus-work-from', 'Travail : début (heure)', 0, 23, 1);
+        spin(focus, 'focus-work-to', 'Travail : fin (heure)', 0, 23, 1);
+        spin(focus, 'focus-night-from', 'Nuit : début (heure)', 0, 23, 1);
+        spin(focus, 'focus-night-to', 'Nuit : fin (heure, peut passer minuit)', 0, 23, 1);
+
         const pomodoro = group('Minuteur Pomodoro', 'Réglable aussi directement dans l’encoche (roue crantée)');
         spin(pomodoro, 'pomodoro-focus', 'Concentration (minutes)', 1, 180, 1);
         spin(pomodoro, 'pomodoro-short', 'Pause courte (minutes)', 1, 60, 1);

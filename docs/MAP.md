@@ -45,6 +45,7 @@ Un module = une fonctionnalité visible, avec `enable()` et `disable()`, créé 
 | **Dock** | [`dock.js`](../extension/gnomac@nayzer974.github.io/modules/dock.js) | `enable-dock` | ✓ |  |  |
 | **Gaps** | [`gaps.js`](../extension/gnomac@nayzer974.github.io/modules/gaps.js) | `enable-dock` | ✓ |  |  |
 | **Spotlight** | [`spotlight.js`](../extension/gnomac@nayzer974.github.io/modules/spotlight.js) | `enable-spotlight` | ✓ |  | `spotlight-shortcut` |
+| **Focus** | [`focus.js`](../extension/gnomac@nayzer974.github.io/modules/focus.js) | `enable-focus` | ✓ | `extension.focus` | `focus-shortcut` |
 | **Displays** | [`displays.js`](../extension/gnomac@nayzer974.github.io/modules/displays.js) | `enable-displays` | ✓ | `extension.displays` | `displays-shortcut` |
 | **GlassMenus** | [`glassMenus.js`](../extension/gnomac@nayzer974.github.io/modules/glassMenus.js) | `enable-glass-menus` | ✓ |  |  |
 | **WindowAnimations** | [`windowAnimations.js`](../extension/gnomac@nayzer974.github.io/modules/windowAnimations.js) | `enable-window-animations` | ✓ | `extension.windowMotion` | `mission-control-shortcut` |
@@ -147,6 +148,13 @@ Spotlight (Super+Space): a floating Liquid Glass search bar above the windows.
 
 - **Utilise** `benchControl.js`, `calculator.js`, `clipboardHistory.js`, `diagnostics.js`, `display.js`, `displayLayout.js`, `gdmInstall.js`, `glass.js`, `glassBench.js`, `guide.js`, `i18n.js`, `keys.js`, `missionControl.js`, `motionBench.js`, `session.js`, `spring.js`
 - **Réglages lus** `glass-blur`, `glass-refraction`, `spotlight-shortcut`
+
+#### Focus
+
+The modes of concentration (docs/PLAN-CONCENTRATION.md): WORK and NIGHT change real settings (the banners of the notifications, GNOMAC's widgets and dock badges, the night light) and give them back when the mode ends, except what the owner changed meanwhile.
+
+- **Utilise** `focusSpec.js`
+- **Réglages lus** `focus-mode`, `focus-night-from`, `focus-night-to`, `focus-previous`, `focus-schedule`, `focus-shortcut`, `focus-work-from`, `focus-work-to`
 
 #### Displays
 
@@ -266,6 +274,7 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`display.js`](../extension/gnomac@nayzer974.github.io/lib/display.js) |  | What the screen really is: resolution and refresh rate of each monitor, read from Mutter's DisplayConfig service (the same source as GNOME Settings). | `extension.js`, `diagnostics.js`, `motionBench.js`, `displays.js`, `spotlight.js` |
 | [`displayLayout.js`](../extension/gnomac@nayzer974.github.io/lib/displayLayout.js) | ✓ | Multi-monitor layouts: from what Mutter's DisplayConfig service reports to what it is asked to apply. | `display.js`, `displays.js`, `spotlight.js` |
 | [`filePicker.js`](../extension/gnomac@nayzer974.github.io/lib/filePicker.js) |  | Choose files from inside the shell, through the desktop portal (org.freedesktop.portal.FileChooser), the same dialog every app uses. | `notchViews.js` |
+| [`focusSpec.js`](../extension/gnomac@nayzer974.github.io/lib/focusSpec.js) | ✓ | The modes of concentration (modules/focus.js, docs/PLAN-CONCENTRATION.md). | `focus.js` |
 | [`gdmInstall.js`](../extension/gnomac@nayzer974.github.io/lib/gdmInstall.js) |  | Install (or check) GNOMAC's login screen from inside the desktop: Spotlight > "Install the Login Screen". | `spotlight.js` |
 | [`genie.js`](../extension/gnomac@nayzer974.github.io/lib/genie.js) |  | macOS Genie: the window is sucked into its dock icon through a narrowing funnel. | `windowAnimations.js` |
 | [`glass.js`](../extension/gnomac@nayzer974.github.io/lib/glass.js) |  | Liquid Glass material. | `about.js`, `glassBench.js`, `glassContainer.js`, `whatsNew.js`, `bootShutdown.js`, `dock.js` … |
@@ -331,6 +340,7 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 | `enable-menubar-icons` | `b` | `true` | macOS status symbols (Wi-Fi, battery, Control Center) in the menu bar | `extension.js`, `prefs.js` |
 | `enable-wallpaper-picker` | `b` | `true` | Wallpaper carousel (Super+W) with circle reveal | `extension.js`, `prefs.js` |
 | `enable-widgets` | `b` | `true` | Desktop widgets (battery, calendar, reminders) | `extension.js`, `prefs.js` |
+| `enable-focus` | `b` | `true` | Modes of concentration | `extension.js`, `prefs.js` |
 | `enable-boot-shutdown` | `b` | `true` | macOS start-up and shut-down animations | `extension.js`, `prefs.js` |
 | `enable-shutdown-animation` | `b` | `true` | Play the shut-down animation before powering off, restarting or logging out | `bootShutdown.js`, `prefs.js` |
 | `enable-appearance` | `b` | `true` | Appearance section (accent colour, light/dark, glass, icon style) in the Control Center | `extension.js`, `prefs.js` |
@@ -351,6 +361,7 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 | `spotlight-shortcut` | `as` | `['<Super>space']` | Keyboard shortcut that toggles Spotlight | `spotlight.js` |
 | `displays-shortcut` | `as` | `['<Super><Control>d']` | Keyboard shortcut that opens the displays panel | `displays.js` |
 | `wallpaper-shortcut` | `as` | `['<Super>w']` | Keyboard shortcut that opens the wallpaper picker | `wallpaperPicker.js` |
+| `focus-shortcut` | `as` | `['<Super><Control>f']` | Shortcut that goes to the next mode of concentration | `focus.js` |
 | `layout-shortcut` | `as` | `['<Super><Control>t']` | Open the window layout palette | `windowLayout.js` |
 | `stage-manager-shortcut` | `as` | `['<Super><Control>m']` | Toggle Stage Manager | `stageManager.js` |
 | `mission-control-shortcut` | `as` | `['<Super>F3']` | Show all windows (Mission Control) | `windowAnimations.js` |
@@ -539,6 +550,13 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 |---|---|---|---|---|
 | `force-animations` | `b` | `true` | Keep animations on with software rendering (virtual machines) | `extension.js`, `prefs.js` |
 | `menubar-hide-extras` | `b` | `true` | Collapse app tray icons behind a chevron in the menu bar | `menuBarIcons.js`, `prefs.js` |
+| `focus-mode` | `s` | `'off'` | Mode of concentration wanted: off, work or night | `focus.js`, `prefs.js` |
+| `focus-previous` | `s` | `''` | What the owner had before the mode that is on (bookkeeping, never exported) | `settingsPortSpec.js`, `focus.js` |
+| `focus-schedule` | `b` | `false` | The modes start and end by themselves at the hours below | `focus.js`, `prefs.js` |
+| `focus-work-from` | `i` | `9` | Hour WORK starts | `focus.js`, `prefs.js` |
+| `focus-work-to` | `i` | `18` | Hour WORK ends | `focus.js`, `prefs.js` |
+| `focus-night-from` | `i` | `22` | Hour NIGHT starts | `focus.js`, `prefs.js` |
+| `focus-night-to` | `i` | `7` | Hour NIGHT ends | `focus.js`, `prefs.js` |
 | `tile-left` | `as` | `['<Super><Control>Left']` | Tile the focused window: left | `windowLayout.js` |
 | `tile-right` | `as` | `['<Super><Control>Right']` | Tile the focused window: right | `windowLayout.js` |
 | `tile-top` | `as` | `['<Super><Control>Up']` | Tile the focused window: top | `windowLayout.js` |
@@ -625,6 +643,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`smoke-test.sh`](../tools/smoke-test.sh) | Start GNOME Shell headless with the extension from this checkout, in a throw-away session (own D-Bus, own settings, own data dir), drive it with tools/smoke-driver.js and report what GNOMAC logs. |
 | [`test-cover.js`](../tools/test-cover.js) | The size cap on album covers (lib/coverArt.js): web addresses are capped while the data arrives, `data:` addresses before they are decoded. |
 | [`test-display-layout.mjs`](../tools/test-display-layout.mjs) | lib/displayLayout.js: what is asked of Mutter for each multi-monitor action. |
+| [`test-focus-spec.mjs`](../tools/test-focus-spec.mjs) | ---- the modes: what each one changes (real settings, nothing more) |
 | [`test-install.sh`](../tools/test-install.sh) | Runs install.sh --update and uninstall.sh in a throw-away home (own D-Bus, in-memory settings), and the login screen sync script as an ordinary user, to check that: - a gnomac.css of your own… |
 | [`test-island-logic.js`](../tools/test-island-logic.js) | The transport buttons of the island (lib/mprisClient.js skipControl). |
 | [`test-island-logic.mjs`](../tools/test-island-logic.mjs) | Pure logic of the island that has no need of the shell: the transport buttons and the clipboard history. |
@@ -665,6 +684,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 - [README.md](../README.md) — `README.md`
 - [Analyse : RevoShell, Gnomintosh, macOS 27 Golden Gate](../docs/ANALYSIS.md) — `docs/ANALYSIS.md`
 - [Modifier GNOMAC : « je veux changer… »](../docs/MODIFY.md) — `docs/MODIFY.md`
+- [Plan : modes de concentration (point 14)](../docs/PLAN-CONCENTRATION.md) — `docs/PLAN-CONCENTRATION.md`
 - [Personnaliser le thème de GNOMAC](../docs/THEMING.md) — `docs/THEMING.md`
 - [Animations de GNOMAC](../docs/animations.md) — `docs/animations.md`
 - [Le bureau : icônes, menu, fond vidéo, centre de notifications](../docs/desktop.md) — `docs/desktop.md`

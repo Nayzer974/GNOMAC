@@ -4,7 +4,7 @@ import {FORMAT, PRIVATE_KEYS, buildExport, isPrivate, planImport} from '../exten
 
 // ---- what is never exported: state of this machine and what can place or name its owner
 for (const key of ['widget-weather-city', 'widget-reminders', 'widgets-layout', 'prayer-city', 'prayer-latitude', 'prayer-longitude', 'desktop-icons-layout',
-    'island-shelf', 'login-wallpaper', 'whatsnew-seen', 'update-latest', 'update-dismissed'])
+    'island-shelf', 'login-wallpaper', 'whatsnew-seen', 'update-latest', 'update-dismissed', 'focus-previous'])
     assert.ok(isPrivate(key), `${key} is private`);
 for (const key of ['spotlight-shortcut', 'enable-dock', 'theme-accent', 'widgets-scale', 'dock-icon-size', 'prayer-method'])
     assert.ok(!isPrivate(key), `${key} is not private`);

@@ -13,7 +13,7 @@ const MAX_VALUE = 8192;
 
 export const PRIVATE_KEYS = [
     'widget-weather-city', 'widget-reminders', 'widgets-layout', 'prayer-city', 'prayer-latitude', 'prayer-longitude', 'desktop-icons-layout',
-    'island-shelf', 'login-wallpaper', 'whatsnew-seen', 'update-latest', 'update-dismissed',
+    'island-shelf', 'login-wallpaper', 'whatsnew-seen', 'update-latest', 'update-dismissed', 'focus-previous',
 ];
 
 export const isPrivate = key => key.endsWith('-previous') || PRIVATE_KEYS.includes(key);   // (a "-previous" note is a backup of something else)

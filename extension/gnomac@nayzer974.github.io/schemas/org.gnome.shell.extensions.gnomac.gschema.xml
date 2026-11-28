@@ -110,6 +110,47 @@
       <default>true</default>
       <summary>Collapse app tray icons behind a chevron in the menu bar</summary>
     </key>
+    <key name="enable-focus" type="b">
+      <default>true</default>
+      <summary>Modes of concentration</summary>
+      <description>WORK and NIGHT change real settings (banners, widgets, dock badges, night light) and give them back; see docs/PLAN-CONCENTRATION.md.</description>
+    </key>
+    <key name="focus-mode" type="s">
+      <default>'off'</default>
+      <summary>Mode of concentration wanted: off, work or night</summary>
+    </key>
+    <key name="focus-previous" type="s">
+      <default>''</default>
+      <summary>What the owner had before the mode that is on (bookkeeping, never exported)</summary>
+    </key>
+    <key name="focus-schedule" type="b">
+      <default>false</default>
+      <summary>The modes start and end by themselves at the hours below</summary>
+    </key>
+    <key name="focus-work-from" type="i">
+      <range min="0" max="23"/>
+      <default>9</default>
+      <summary>Hour WORK starts</summary>
+    </key>
+    <key name="focus-work-to" type="i">
+      <range min="0" max="23"/>
+      <default>18</default>
+      <summary>Hour WORK ends</summary>
+    </key>
+    <key name="focus-night-from" type="i">
+      <range min="0" max="23"/>
+      <default>22</default>
+      <summary>Hour NIGHT starts</summary>
+    </key>
+    <key name="focus-night-to" type="i">
+      <range min="0" max="23"/>
+      <default>7</default>
+      <summary>Hour NIGHT ends</summary>
+    </key>
+    <key name="focus-shortcut" type="as">
+      <default><![CDATA[['<Super><Control>f']]]></default>
+      <summary>Shortcut that goes to the next mode of concentration</summary>
+    </key>
     <key name="pomodoro-focus" type="i">
       <range min="1" max="180"/>
       <default>25</default>

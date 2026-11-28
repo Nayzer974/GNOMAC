@@ -19,6 +19,7 @@ import {GlassDebug} from './modules/glassDebug.js';
 import {GlassMenus} from './modules/glassMenus.js';
 import {Launchpad} from './modules/launchpad.js';
 import {MenuBarIcons} from './modules/menuBarIcons.js';
+import {Focus} from './modules/focus.js';
 import {LockScreen} from './modules/lockScreen.js';
 import {LoginScreen} from './modules/loginScreen.js';
 import {Notifications} from './modules/notifications.js';
@@ -67,6 +68,7 @@ const MODULES = [
     {key: 'enable-dock', Module: Dock, keepAlive: true},
     {key: 'enable-dock', Module: Gaps, keepAlive: true},
     {key: 'enable-spotlight', Module: Spotlight, keepAlive: true},
+    {key: 'enable-focus', Module: Focus, keepAlive: true},
     {key: 'enable-displays', Module: Displays, keepAlive: true},
     {key: 'enable-glass-menus', Module: GlassMenus, keepAlive: true},
     {key: 'enable-window-animations', Module: WindowAnimations, keepAlive: true},
@@ -113,7 +115,7 @@ export default class GnomacExtension extends Extension {
         // Runtime state (Pomodoro timings, reminders) is read live by its
         // module: changing it must not rebuild the whole shell UI.
         this._settingsId = this._settings.connect('changed', (_s, key) => {
-            if (key.startsWith('pomodoro-') || (key.startsWith('prayer-') && key !== 'prayer-enabled') || key.startsWith('theme-') || key.startsWith('update-') || key === 'desktop-icons-layout' || key === 'desktop-icons-visible' || key === 'whatsnew-seen' || key === 'island-shelf' || key === 'glass-inspector' || key === 'glass-debug-groups' || key === 'glass-debug' || key === 'glass-debug-mode' || key === 'widget-reminders' || key === 'widgets-layout')
+            if (key.startsWith('pomodoro-') || key.startsWith('focus-') || (key.startsWith('prayer-') && key !== 'prayer-enabled') || key.startsWith('theme-') || key.startsWith('update-') || key === 'desktop-icons-layout' || key === 'desktop-icons-visible' || key === 'whatsnew-seen' || key === 'island-shelf' || key === 'glass-inspector' || key === 'glass-debug-groups' || key === 'glass-debug' || key === 'glass-debug-mode' || key === 'widget-reminders' || key === 'widgets-layout')
                 return;
             this._scheduleReload();
         });

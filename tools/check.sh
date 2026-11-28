@@ -95,6 +95,7 @@ step "Island logic, display layouts, weather switch, covers"
 if command -v node >/dev/null; then
     node tools/test-island-logic.mjs >/dev/null || fail "tools/test-island-logic.mjs"
     node tools/test-shake.mjs >/dev/null || fail "tools/test-shake.mjs"
+    node tools/test-focus-spec.mjs >/dev/null || fail "tools/test-focus-spec.mjs"
     node tools/test-settings-port-spec.mjs >/dev/null || fail "tools/test-settings-port-spec.mjs"
     node tools/test-throttle.mjs >/dev/null || fail "tools/test-throttle.mjs"
     node tools/test-display-layout.mjs >/dev/null || fail "tools/test-display-layout.mjs"

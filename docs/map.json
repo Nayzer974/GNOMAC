@@ -307,6 +307,34 @@
       "reachableAs": []
     },
     {
+      "class": "Focus",
+      "file": "extension/gnomac@nayzer974.github.io/modules/focus.js",
+      "setting": "enable-focus",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "The modes of concentration (docs/PLAN-CONCENTRATION.md): WORK and NIGHT change real settings (the banners of the notifications, GNOMAC's widgets and dock badges, the night light) and give them back when the mode ends, except what the owner changed meanwhile. lib/focusSpec.js is the rules (pure, tested); this reads and writes the settings.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/focusSpec.js"
+      ],
+      "settings": [
+        "focus-mode",
+        "focus-night-from",
+        "focus-night-to",
+        "focus-previous",
+        "focus-schedule",
+        "focus-shortcut",
+        "focus-work-from",
+        "focus-work-to"
+      ],
+      "shortcuts": [
+        "focus-shortcut"
+      ],
+      "reachableAs": [
+        "focus"
+      ]
+    },
+    {
       "class": "Displays",
       "file": "extension/gnomac@nayzer974.github.io/modules/displays.js",
       "setting": "enable-displays",
@@ -925,6 +953,24 @@
       "settings": [],
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/lib/notchViews.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/focusSpec.js",
+      "description": "The modes of concentration (modules/focus.js, docs/PLAN-CONCENTRATION.md). Pure: no gi:// import, so that node can test it.",
+      "exports": [
+        "DEFAULT_SCHEDULE",
+        "MODES",
+        "modeAt",
+        "nextMode",
+        "planEnter",
+        "planLeave"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/focus.js"
       ]
     },
     {
@@ -1587,6 +1633,7 @@
       "imports": [],
       "settings": [
         "desktop-icons-layout",
+        "focus-previous",
         "island-shelf",
         "login-wallpaper",
         "prayer-city",
@@ -2106,6 +2153,104 @@
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/modules/menuBarIcons.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "enable-focus",
+      "group": "enable",
+      "type": "b",
+      "default": "true",
+      "summary": "Modes of concentration",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "focus-mode",
+      "group": "other",
+      "type": "s",
+      "default": "'off'",
+      "summary": "Mode of concentration wanted: off, work or night",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/focus.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "focus-previous",
+      "group": "other",
+      "type": "s",
+      "default": "''",
+      "summary": "What the owner had before the mode that is on (bookkeeping, never exported)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
+        "extension/gnomac@nayzer974.github.io/modules/focus.js"
+      ]
+    },
+    {
+      "name": "focus-schedule",
+      "group": "other",
+      "type": "b",
+      "default": "false",
+      "summary": "The modes start and end by themselves at the hours below",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/focus.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "focus-work-from",
+      "group": "other",
+      "type": "i",
+      "default": "9",
+      "summary": "Hour WORK starts",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/focus.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "focus-work-to",
+      "group": "other",
+      "type": "i",
+      "default": "18",
+      "summary": "Hour WORK ends",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/focus.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "focus-night-from",
+      "group": "other",
+      "type": "i",
+      "default": "22",
+      "summary": "Hour NIGHT starts",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/focus.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "focus-night-to",
+      "group": "other",
+      "type": "i",
+      "default": "7",
+      "summary": "Hour NIGHT ends",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/focus.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "focus-shortcut",
+      "group": "shortcuts",
+      "type": "as",
+      "default": "['<Super><Control>f']",
+      "summary": "Shortcut that goes to the next mode of concentration",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/focus.js"
       ]
     },
     {
@@ -3551,6 +3696,10 @@
       "description": "lib/displayLayout.js: what is asked of Mutter for each multi-monitor action."
     },
     {
+      "file": "tools/test-focus-spec.mjs",
+      "description": "---- the modes: what each one changes (real settings, nothing more)"
+    },
+    {
       "file": "tools/test-install.sh",
       "description": "Runs install.sh --update and uninstall.sh in a throw-away home (own D-Bus, in-memory settings), and the login screen sync script as an ordinary user, to check that: - a gnomac.css of your own…"
     },
@@ -3681,6 +3830,10 @@
     {
       "file": "docs/MODIFY.md",
       "title": "Modifier GNOMAC : « je veux changer… »"
+    },
+    {
+      "file": "docs/PLAN-CONCENTRATION.md",
+      "title": "Plan : modes de concentration (point 14)"
     },
     {
       "file": "docs/THEMING.md",
