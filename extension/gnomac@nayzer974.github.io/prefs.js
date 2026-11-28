@@ -6,6 +6,7 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {addBackupPreferences} from './lib/backupPrefs.js';
 import {addPrayerPreferences} from './lib/prayerPrefs.js';
 
 
@@ -500,5 +501,7 @@ export default class GnomacPreferences extends ExtensionPreferences {
         spin(motion, 'spring-damping', 'Amortissement', 5, 80, 1);
         toggle(motion, 'force-animations', 'Forcer les animations',
             'GNOME les coupe en rendu logiciel (machines virtuelles sans 3D)');
+
+        addBackupPreferences(settings, {group, toast, version: this.metadata?.['version-name'] ?? ''});
     }
 }

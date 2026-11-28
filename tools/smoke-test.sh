@@ -33,6 +33,7 @@ cp -r "$ROOT/extension/$UUID" "$EXT"
 cp "${SMOKE_DRIVER:-$ROOT/tools/smoke-driver.js}" "$EXT/smoke-driver.js"
 cp "$ROOT/tools/probe-kit.js" "$EXT/probe-kit.js"
 cp "$ROOT/tools/prefs-smoke.js" "$EXT/prefs-smoke.js"
+cp "$ROOT/tools/prefs-port-smoke.js" "$EXT/prefs-port-smoke.js"
 glib-compile-schemas "$EXT/schemas"
 
 # Start the driver a few seconds after the extension is enabled.

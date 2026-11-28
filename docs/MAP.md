@@ -254,6 +254,7 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`about.js`](../extension/gnomac@nayzer974.github.io/lib/about.js) |  | "About This Mac", after macOS 26/27: a glass card with a drawn machine, its model and name, three tabs (Overview, Displays, Storage) and the buttons More Info… (GNOME's… | `topbar.js` |
 | [`adaptive.js`](../extension/gnomac@nayzer974.github.io/lib/adaptive.js) |  | Adaptive glass: the wallpaper's brightness steers the material. | `extension.js`, `glass.js`, `glassDebug.js` |
 | [`animationTimeline.js`](../extension/gnomac@nayzer974.github.io/lib/animationTimeline.js) |  | AnimationTimeline: every time-based animation of the desktop motion system runs on the ONE metronome of the extension (lib/spring.js getTicker()), not on a timer or… | `diagnostics.js`, `missionControl.js`, `motionBench.js`, `whatsNew.js`, `windowMotion.js`, `dock.js` … |
+| [`backupPrefs.js`](../extension/gnomac@nayzer974.github.io/lib/backupPrefs.js) |  | The backup part of the preferences (prefs.js): export every setting to a file and import the last export back (lib/settingsPort.js writes and reads,… | `prefs.js` |
 | [`benchControl.js`](../extension/gnomac@nayzer974.github.io/lib/benchControl.js) |  | Timers for the benchmarks (Spotlight: "Glass Benchmark", "Motion Benchmark") that can all be stopped at once. | `glassBench.js`, `motionBench.js`, `spotlight.js` |
 | [`bootArt.js`](../extension/gnomac@nayzer974.github.io/lib/bootArt.js) |  | The drawings of the start-up animation, as in macOS 26/27 "Hello": - the logo is traced with a line, then fills with glass and a sheen sweeps across it, - greeting words… | `bootShutdown.js` |
 | [`calculator.js`](../extension/gnomac@nayzer974.github.io/lib/calculator.js) | ✓ | Tiny arithmetic evaluator for Spotlight. Never uses eval(): a recursive descent parser over + - * / % ^ and parentheses, accepting × ÷ and a decimal comma so "12,5 × 4"… | `spotlight.js` |
@@ -293,6 +294,8 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`reveal.js`](../extension/gnomac@nayzer974.github.io/lib/reveal.js) |  | The desktop is REVEALED in two beats, shared by the unlock transition and the start-up: | `bootShutdown.js`, `lockScreen.js` |
 | [`schemeFade.js`](../extension/gnomac@nayzer974.github.io/lib/schemeFade.js) |  | The fade between light and dark (macOS): withFade(change) captures the frame as it is, lays that picture over the screen, runs `change` (which sets the colour scheme),… | `notchPages.js`, `appearance.js` |
 | [`session.js`](../extension/gnomac@nayzer974.github.io/lib/session.js) |  | Session actions for the system menu and Spotlight. | `spotlight.js`, `topbar.js` |
+| [`settingsPort.js`](../extension/gnomac@nayzer974.github.io/lib/settingsPort.js) |  | Reads and writes the export file of GNOMAC's settings (what goes in it and what is checked is lib/settingsPortSpec.js, pure and tested). | `backupPrefs.js` |
+| [`settingsPortSpec.js`](../extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js) | ✓ | Export and import of GNOMAC's settings (lib/settingsPort.js does the reading and writing). | `settingsPort.js` |
 | [`shaderEffect.js`](../extension/gnomac@nayzer974.github.io/lib/shaderEffect.js) |  | GLSLEffect: the base class of every GNOMAC shader. | `glass.js`, `lensEffect.js` |
 | [`shakeSpec.js`](../extension/gnomac@nayzer974.github.io/lib/shakeSpec.js) | ✓ | The shake of a refused password (macOS: the password field shakes sideways). | `lockScreen.js` |
 | [`spring.js`](../extension/gnomac@nayzer974.github.io/lib/spring.js) |  | Spring physics shared by every GNOMAC animation. | `extension.js`, `animationTimeline.js`, `motion.js`, `dock.js`, `dockExtras.js`, `dynamicIsland.js` … |
@@ -367,7 +370,7 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 | Clé | Type | Défaut | Rôle | Lu dans |
 |---|---|---|---|---|
 | `desktop-icons-visible` | `b` | `true` | Show the desktop items (the right-click menu toggles it) | `extension.js`, `desktopIcons.js` |
-| `desktop-icons-layout` | `s` | `''` | Remembered grid cell of each desktop icon (JSON) | `extension.js`, `desktopIcons.js` |
+| `desktop-icons-layout` | `s` | `''` | Remembered grid cell of each desktop icon (JSON) | `extension.js`, `settingsPortSpec.js`, `desktopIcons.js` |
 | `desktop-icons-size` | `s` | `'medium'` | Size of the desktop icons | `desktopIcons.js`, `prefs.js` |
 | `desktop-icons-side` | `s` | `'right'` | Side of the screen the icons start from | `desktopIcons.js`, `prefs.js` |
 
@@ -432,7 +435,7 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 | `island-remember-tab` | `b` | `false` | Reopen on the last used tab instead of the default one | `dynamicIsland.js`, `prefs.js` |
 | `island-default-tab` | `s` | `'home'` | Tab shown when the dashboard opens | `dynamicIsland.js`, `prefs.js` |
 | `island-tabs` | `as` | `['home', 'stats', 'actions', 'clipboa…` | Tabs available in the dashboard | `dynamicIsland.js`, `prefs.js` |
-| `island-shelf` | `as` | `[]` | Files kept on the notch shelf (URIs) | `extension.js`, `dynamicIsland.js` |
+| `island-shelf` | `as` | `[]` | Files kept on the notch shelf (URIs) | `extension.js`, `settingsPortSpec.js`, `dynamicIsland.js` |
 
 ### Menu
 
@@ -461,9 +464,9 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 | Clé | Type | Défaut | Rôle | Lu dans |
 |---|---|---|---|---|
 | `prayer-enabled` | `b` | `false` | Prayer times: the "Prayers" tab of the island and the alerts (off until you turn it on) | `extension.js`, `prayerPrefs.js`, `prayerSchedule.js`, `dynamicIsland.js` |
-| `prayer-city` | `s` | `''` | Name of the place the prayer times are computed for (display only) | `prayerPrefs.js`, `prayerSchedule.js` |
-| `prayer-latitude` | `d` | `0` | Latitude of the place (0 with a 0 longitude means not chosen yet) | `prayerPrefs.js`, `prayerSchedule.js` |
-| `prayer-longitude` | `d` | `0` | Longitude of the place | `prayerPrefs.js`, `prayerSchedule.js` |
+| `prayer-city` | `s` | `''` | Name of the place the prayer times are computed for (display only) | `prayerPrefs.js`, `prayerSchedule.js`, `settingsPortSpec.js` |
+| `prayer-latitude` | `d` | `0` | Latitude of the place (0 with a 0 longitude means not chosen yet) | `prayerPrefs.js`, `prayerSchedule.js`, `settingsPortSpec.js` |
+| `prayer-longitude` | `d` | `0` | Longitude of the place | `prayerPrefs.js`, `prayerSchedule.js`, `settingsPortSpec.js` |
 | `prayer-method` | `s` | `'mwl'` | Calculation method (Fajr and Isha angles) | `prayerPrefs.js`, `prayerSchedule.js` |
 | `prayer-asr` | `s` | `'standard'` | Asr: shadow as long as the object (standard) or twice as long (Hanafi) | `prayerPrefs.js`, `prayerSchedule.js` |
 | `prayer-high-latitude` | `s` | `'angle'` | What to do when the sun does not go low enough for Fajr or Isha (far north or south) | `prayerPrefs.js`, `prayerSchedule.js` |
@@ -496,14 +499,14 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 | `update-button` | `b` | `true` | A button in the menu bar to check for updates by hand | `updater.js` |
 | `update-mode` | `s` | `'notify'` | New version found: tell me (notify), install it (auto), or do nothing (off) | `updater.js`, `prefs.js` |
 | `update-hours` | `i` | `6` | Hours between two checks | `updater.js`, `prefs.js` |
-| `update-latest` | `s` | `''` | Latest commit seen on GitHub at the last check | `updater.js` |
-| `update-dismissed` | `s` | `''` | Commit the user chose to ignore (no notification again for it) | `updater.js` |
+| `update-latest` | `s` | `''` | Latest commit seen on GitHub at the last check | `settingsPortSpec.js`, `updater.js` |
+| `update-dismissed` | `s` | `''` | Commit the user chose to ignore (no notification again for it) | `settingsPortSpec.js`, `updater.js` |
 
 ### Whatsnew
 
 | Clé | Type | Défaut | Rôle | Lu dans |
 |---|---|---|---|---|
-| `whatsnew-seen` | `i` | `0` | The newest release notes already shown (whatsnew.json) | `extension.js`, `whatsNew.js`, `updater.js` |
+| `whatsnew-seen` | `i` | `0` | The newest release notes already shown (whatsnew.json) | `extension.js`, `settingsPortSpec.js`, `whatsNew.js`, `updater.js` |
 
 ### Widget
 
@@ -511,14 +514,14 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 |---|---|---|---|---|
 | `widget-size` | `s` | `'standard'` | Desktop widget size (macOS 27 offers XXL widgets) |  |
 | `widget-weather` | `b` | `true` | Weather widget (asks wttr.in for the forecast) | `weather.js`, `widgetExtras.js`, `widgetTypes.js`, `prefs.js` |
-| `widget-weather-city` | `s` | `''` | City for the weather widget; empty means locate by IP address | `weather.js`, `widgetExtras.js`, `widgetTypes.js`, `prefs.js` |
-| `widget-reminders` | `as` | `[]` | Reminders shown in the desktop widget | `extension.js`, `widgetTypes.js` |
+| `widget-weather-city` | `s` | `''` | City for the weather widget; empty means locate by IP address | `settingsPortSpec.js`, `weather.js`, `widgetExtras.js`, `widgetTypes.js` … |
+| `widget-reminders` | `as` | `[]` | Reminders shown in the desktop widget | `extension.js`, `settingsPortSpec.js`, `widgetTypes.js` |
 
 ### Widgets
 
 | Clé | Type | Défaut | Rôle | Lu dans |
 |---|---|---|---|---|
-| `widgets-layout` | `s` | `''` | Desktop widgets layout (JSON list of widgets); empty means the default layout | `extension.js`, `widgets.js`, `prefs.js` |
+| `widgets-layout` | `s` | `''` | Desktop widgets layout (JSON list of widgets); empty means the default layout | `extension.js`, `settingsPortSpec.js`, `widgets.js`, `prefs.js` |
 | `widgets-anchor` | `s` | `'left'` | Side of the screen the widget grid starts from | `widgets.js`, `prefs.js` |
 | `widgets-scale` | `d` | `1.0` | Size of the desktop widgets | `widgets.js`, `prefs.js` |
 | `widgets-margin` | `i` | `18` | Space between the widgets and the screen edge, in pixels | `widgets.js`, `prefs.js` |
@@ -542,7 +545,7 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 | `tile-bottom` | `as` | `['<Super><Control>Down']` | Tile the focused window: bottom | `windowLayout.js` |
 | `tile-fill` | `as` | `['<Super><Control>Return']` | Tile the focused window: fill | `windowLayout.js` |
 | `tile-center` | `as` | `['<Super><Control>c']` | Tile the focused window: center | `windowLayout.js` |
-| `login-wallpaper` | `s` | `'/usr/share/gnomac/login.jpg'` | Wallpaper shown behind the GDM login screen | `loginScreen.js` |
+| `login-wallpaper` | `s` | `'/usr/share/gnomac/login.jpg'` | Wallpaper shown behind the GDM login screen | `settingsPortSpec.js`, `loginScreen.js` |
 | `open-animation` | `s` | `'dock'` | Opening a window: it grows out of its dock icon, or pops in from 90 percent | `windowAnimations.js`, `prefs.js` |
 | `minimize-effect` | `s` | `'genie'` | Minimise, restore and close: a curved path into the dock icon, or the Genie funnel | `windowAnimations.js`, `prefs.js` |
 | `close-animation` | `s` | `'genie'` | Closing a window: Genie into the dock, or GNOME's own animation | `windowAnimations.js`, `prefs.js` |
@@ -615,6 +618,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`make_hello.py`](../tools/make_hello.py) | Turn greeting words into SVG path data using the OFL font Sacramento, so the extension can draw them (no font needs to be installed). |
 | [`make_plymouth_logo.py`](../tools/make_plymouth_logo.py) | Render plymouth/gnomac/logo.png from icons/apple.svg's path: glass-white body with a soft vertical shading and a fading reflection underneath (same look as the start-up animation). |
 | [`perf-check.sh`](../tools/perf-check.sh) | The performance budget: a real headless shell with this checkout's extension measures what it costs at rest (CPU and painted frames, on the desktop and under the lock screen), whether lock and unlock… |
+| [`prefs-port-smoke.js`](../tools/prefs-port-smoke.js) | Builds the backup part of the preferences (lib/backupPrefs.js) in a window of its own and presses its real buttons: the export writes a file without the private settings, the import asks first and… |
 | [`prefs-smoke.js`](../tools/prefs-smoke.js) | Builds the prayer part of the preferences in a small window of its own and drives it, so a typing mistake or a broken search shows up in a test. |
 | [`probe-kit.js`](../tools/probe-kit.js) | Helpers for writing your own scenario for the headless GNOME Shell of tools/smoke-test.sh: wait, log, screenshots, a virtual keyboard and pointer, a real window, and a look at the modal grab that… |
 | [`smoke-driver.js`](../tools/smoke-driver.js) | Test driver for tools/smoke-test.sh. It is copied into a throw-away copy of the extension and run inside a headless GNOME Shell: it opens and closes every panel that has an open/close pair, turns… |
@@ -627,6 +631,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`test-perf-check.py`](../tools/test-perf-check.py) | Tests of tools/perf/check.py on logs written here: nothing needs a shell. |
 | [`test-prayer-schedule.js`](../tools/test-prayer-schedule.js) | Checks lib/prayerSchedule.js: which prayer is current and next, the wall clock around a daylight-saving change, and the alerts. |
 | [`test-prayer.mjs`](../tools/test-prayer.mjs) | Checks lib/prayerTimes.js against reference timetables from the Aladhan API (api.aladhan.com, fetched for the dates below). |
+| [`test-settings-port-spec.mjs`](../tools/test-settings-port-spec.mjs) | ---- what is never exported: state of this machine and what can place or name its owner |
 | [`test-shake.mjs`](../tools/test-shake.mjs) | A refused password: three back-and-forths over 240 ms, damped, ending exactly where it began. |
 | [`test-throttle.mjs`](../tools/test-throttle.mjs) | lib/throttle.js: at most one pass per interval, and enter/leave never dropped. |
 | [`test-weather.js`](../tools/test-weather.js) | The "Weather widget" setting must stop every request to wttr.in. |

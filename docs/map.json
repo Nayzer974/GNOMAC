@@ -707,6 +707,21 @@
       ]
     },
     {
+      "file": "extension/gnomac@nayzer974.github.io/lib/backupPrefs.js",
+      "description": "The backup part of the preferences (prefs.js): export every setting to a file and import the last export back (lib/settingsPort.js writes and reads, lib/settingsPortSpec.js decides what is left out and what is accepted). Imported by prefs.js, which runs in the preferences process: no shell import. Import asks first: the first press reads the newest export and says what it would do, the second one (within 8 s) does it.",
+      "exports": [
+        "addBackupPreferences"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsPort.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
       "file": "extension/gnomac@nayzer974.github.io/lib/benchControl.js",
       "description": "Timers for the benchmarks (Spotlight: \"Glass Benchmark\", \"Motion Benchmark\") that can all be stopped at once. A benchmark runs for tens of seconds, and the module that started it can be switched off in the middle: its timers must not keep repainting and moving windows after that.",
       "exports": [
@@ -1539,6 +1554,56 @@
       ]
     },
     {
+      "file": "extension/gnomac@nayzer974.github.io/lib/settingsPort.js",
+      "description": "Reads and writes the export file of GNOMAC's settings (what goes in it and what is checked is lib/settingsPortSpec.js, pure and tested). The files are in ~/.config/gnomac/exports/, named by the second, never overwritten. An import is read and planned first (readPlan), and applied in one batch (applyPlan: `delay()` / `apply()`, so that the modules rebuild once, not once a setting).",
+      "exports": [
+        "applyPlan",
+        "exportSettings",
+        "exportsDir",
+        "knownKeys",
+        "newestExport",
+        "readPlan"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/backupPrefs.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
+      "description": "Export and import of GNOMAC's settings (lib/settingsPort.js does the reading and writing). Pure: no gi:// import, so that node can test it.",
+      "exports": [
+        "FORMAT",
+        "PRIVATE_KEYS",
+        "buildExport",
+        "isPrivate",
+        "planImport"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [
+        "desktop-icons-layout",
+        "island-shelf",
+        "login-wallpaper",
+        "prayer-city",
+        "prayer-latitude",
+        "prayer-longitude",
+        "update-dismissed",
+        "update-latest",
+        "whatsnew-seen",
+        "widget-reminders",
+        "widget-weather-city",
+        "widgets-layout"
+      ],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsPort.js"
+      ]
+    },
+    {
       "file": "extension/gnomac@nayzer974.github.io/lib/shaderEffect.js",
       "description": "GLSLEffect: the base class of every GNOMAC shader.",
       "exports": [
@@ -1980,6 +2045,7 @@
       "summary": "Desktop widgets layout (JSON list of widgets); empty means the default layout",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/widgets.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -2012,6 +2078,7 @@
       "default": "''",
       "summary": "City for the weather widget; empty means locate by IP address",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
         "extension/gnomac@nayzer974.github.io/lib/weather.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
@@ -2026,6 +2093,7 @@
       "summary": "Reminders shown in the desktop widget",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js"
       ]
     },
@@ -2257,6 +2325,7 @@
       "default": "'/usr/share/gnomac/login.jpg'",
       "summary": "Wallpaper shown behind the GDM login screen",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/loginScreen.js"
       ]
     },
@@ -2769,6 +2838,7 @@
       "summary": "The newest release notes already shown (whatsnew.json)",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
         "extension/gnomac@nayzer974.github.io/lib/whatsNew.js",
         "extension/gnomac@nayzer974.github.io/modules/updater.js"
       ]
@@ -2804,7 +2874,8 @@
       "summary": "Name of the place the prayer times are computed for (display only)",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/prayerPrefs.js",
-        "extension/gnomac@nayzer974.github.io/lib/prayerSchedule.js"
+        "extension/gnomac@nayzer974.github.io/lib/prayerSchedule.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js"
       ]
     },
     {
@@ -2815,7 +2886,8 @@
       "summary": "Latitude of the place (0 with a 0 longitude means not chosen yet)",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/prayerPrefs.js",
-        "extension/gnomac@nayzer974.github.io/lib/prayerSchedule.js"
+        "extension/gnomac@nayzer974.github.io/lib/prayerSchedule.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js"
       ]
     },
     {
@@ -2826,7 +2898,8 @@
       "summary": "Longitude of the place",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/prayerPrefs.js",
-        "extension/gnomac@nayzer974.github.io/lib/prayerSchedule.js"
+        "extension/gnomac@nayzer974.github.io/lib/prayerSchedule.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js"
       ]
     },
     {
@@ -2914,6 +2987,7 @@
       "summary": "Files kept on the notch shelf (URIs)",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/dynamicIsland.js"
       ]
     },
@@ -3002,6 +3076,7 @@
       "default": "''",
       "summary": "Latest commit seen on GitHub at the last check",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/updater.js"
       ]
     },
@@ -3012,6 +3087,7 @@
       "default": "''",
       "summary": "Commit the user chose to ignore (no notification again for it)",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/updater.js"
       ]
     },
@@ -3034,6 +3110,7 @@
       "summary": "Remembered grid cell of each desktop icon (JSON)",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/desktopIcons.js"
       ]
     },
@@ -3446,6 +3523,10 @@
       "description": "The performance budget: a real headless shell with this checkout's extension measures what it costs at rest (CPU and painted frames, on the desktop and under the lock screen), whether lock and unlock…"
     },
     {
+      "file": "tools/prefs-port-smoke.js",
+      "description": "Builds the backup part of the preferences (lib/backupPrefs.js) in a window of its own and presses its real buttons: the export writes a file without the private settings, the import asks first and…"
+    },
+    {
       "file": "tools/prefs-smoke.js",
       "description": "Builds the prayer part of the preferences in a small window of its own and drives it, so a typing mistake or a broken search shows up in a test."
     },
@@ -3492,6 +3573,10 @@
     {
       "file": "tools/test-prayer.mjs",
       "description": "Checks lib/prayerTimes.js against reference timetables from the Aladhan API (api.aladhan.com, fetched for the dates below)."
+    },
+    {
+      "file": "tools/test-settings-port-spec.mjs",
+      "description": "---- what is never exported: state of this machine and what can place or name its owner"
     },
     {
       "file": "tools/test-shake.mjs",

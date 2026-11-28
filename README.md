@@ -360,6 +360,12 @@ L'écran de connexion a ses fichiers : `/etc/gnomac/login.conf` (horloge, bouton
 
 ---
 
+### Sauvegarder et rétablir ses réglages
+
+Dans les préférences, en bas de page, **Sauvegarde des réglages** : *Exporter* écrit `~/.config/gnomac/exports/gnomac-settings-DATE.json` (jamais écrasé) ; *Importer le dernier export* lit le dernier fichier, dit combien de réglages il appliquerait, et ne le fait qu'au deuxième appui (dans les 8 s). Un fichier est vérifié avant tout (format, taille, type de chaque réglage, limites) ; un réglage inconnu ou du mauvais type est refusé et compté.
+
+**Jamais écrits, ni importés même si un fichier les contient** : la ville de la météo, la ville et les coordonnées des heures de prière, les rappels, la disposition des widgets, celle des icônes du bureau et l'étagère de l'encoche (ils peuvent contenir des noms de fichiers), un chemin de fond d'écran, et ce que GNOMAC retient d'une mise à jour. Le fichier liste ce qu'il a écarté (`left_out`). On peut donc le partager sans y mettre sa vie privée ; relis-le quand même avant de l'envoyer.
+
 ## Limites connues
 
 - **GNOME 50 ou plus uniquement** (l'extension utilise des API récentes du shell).
