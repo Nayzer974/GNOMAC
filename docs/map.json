@@ -3786,12 +3786,20 @@
       "description": "lib/throttle.js: at most one pass per interval, and enter/leave never dropped."
     },
     {
+      "file": "tools/test-visual-compare.py",
+      "description": "Tests of tools/visual/compare.py on pictures made here: nothing needs a shell."
+    },
+    {
       "file": "tools/test-weather.js",
       "description": "The \"Weather widget\" setting must stop every request to wttr.in."
     },
     {
       "file": "tools/trace_logo.py",
       "description": "Trace a black-on-light logo bitmap into smooth SVG Bezier paths."
+    },
+    {
+      "file": "tools/visual-check.sh",
+      "description": "The visual check: a real headless shell with this checkout's extension takes the pictures of tools/probes/visual.js and they are compared with the references of tools/visual/ref/…"
     }
   ],
   "installAndSystem": [

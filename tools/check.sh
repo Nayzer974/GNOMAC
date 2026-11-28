@@ -71,6 +71,8 @@ done
 step "Performance budget checker"
 python3 tools/test-perf-check.py >/dev/null || fail "tools/test-perf-check.py"
 echo "  perf check tests passed"
+python3 tools/test-visual-compare.py >/dev/null || fail "tools/test-visual-compare.py"
+echo "  visual compare tests passed"
 
 step "Code map (docs/MAP.md, docs/map.json)"
 python3 "$ROOT/tools/gen-map.py" --check || fail "the code map is out of date: run make map and commit it"

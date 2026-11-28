@@ -32,6 +32,7 @@ make check     # static checks + pure tests + installer test + GNOME API name ch
 make smoke     # a real headless GNOME Shell with this checkout's extension, driven by a script
 make map       # regenerate docs/MAP.md and docs/map.json
 tools/perf-check.sh      # the performance budget (tools/perf-budget.json): CPU and frames at rest, memory after locks, start-up; ~5 min on a quiet machine
+tools/visual-check.sh    # the visual check: the Guide and the lock screen photographed by a real shell, compared with tools/visual/ref (~5 min); --update after a change that is MEANT to look different
 SMOKE_MONITORS='1920x1080 1280x800' make smoke     # several displays
 SMOKE_DRIVER=tools/probes/shortcuts.js tools/smoke-test.sh   # your own scenario (tools/probe-kit.js)
 ```

@@ -655,8 +655,10 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`test-settings-port-spec.mjs`](../tools/test-settings-port-spec.mjs) | ---- what is never exported: state of this machine and what can place or name its owner |
 | [`test-shake.mjs`](../tools/test-shake.mjs) | A refused password: three back-and-forths over 240 ms, damped, ending exactly where it began. |
 | [`test-throttle.mjs`](../tools/test-throttle.mjs) | lib/throttle.js: at most one pass per interval, and enter/leave never dropped. |
+| [`test-visual-compare.py`](../tools/test-visual-compare.py) | Tests of tools/visual/compare.py on pictures made here: nothing needs a shell. |
 | [`test-weather.js`](../tools/test-weather.js) | The "Weather widget" setting must stop every request to wttr.in. |
 | [`trace_logo.py`](../tools/trace_logo.py) | Trace a black-on-light logo bitmap into smooth SVG Bezier paths. |
+| [`visual-check.sh`](../tools/visual-check.sh) | The visual check: a real headless shell with this checkout's extension takes the pictures of tools/probes/visual.js and they are compared with the references of tools/visual/ref/… |
 
 ## Installation, système, CI
 
