@@ -283,6 +283,7 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`glassPerformance.js`](../extension/gnomac@nayzer974.github.io/lib/glassPerformance.js) |  | GlassPerformanceManager: watches the frame rate while the desktop is animating and lowers (then, carefully, raises) the quality of the glass. | `extension.js`, `diagnostics.js`, `glass.js`, `glassBench.js`, `motionBench.js`, `glassDebug.js` |
 | [`glassTokens.js`](../extension/gnomac@nayzer974.github.io/lib/glassTokens.js) | ✓ | Liquid Glass design tokens: every number that shapes the material or its motion lives here (docs/liquid-glass.md). | `glass.js`, `glassContainer.js`, `glassPerformance.js`, `reveal.js` |
 | [`guide.js`](../extension/gnomac@nayzer974.github.io/lib/guide.js) |  | "Guide GNOMAC": a glass sheet with every shortcut and gesture of the project, found by typing "guide" in Spotlight. | `extension.js`, `spotlight.js` |
+| [`guideKeys.js`](../extension/gnomac@nayzer974.github.io/lib/guideKeys.js) | ✓ | The keys the Guide prints (lib/guide.js): they are read from the settings, so that a shortcut the owner changed is the one the Guide shows (they used to be text written… | `guide.js` |
 | [`helloPaths.js`](../extension/gnomac@nayzer974.github.io/lib/helloPaths.js) | ✓ | Greeting words as vector paths (1000-unit em, y down, baseline at 0), made from the Sacramento font by Astigmatic, SIL Open Font License 1.1 (https://scripts.sil.org/OFL). | `bootArt.js` |
 | [`i18n.js`](../extension/gnomac@nayzer974.github.io/lib/i18n.js) |  | Minimal two-language strings until proper gettext catalogs exist. | `extension.js`, `about.js`, `desktopLayer.js`, `gdmInstall.js`, `guide.js`, `notchPages.js` … |
 | [`keys.js`](../extension/gnomac@nayzer974.github.io/lib/keys.js) |  | Sends keyboard shortcuts to the focused window, so menu bar items like Edit › Copy act on the app the way the real shortcut would. | `appMenus.js`, `spotlight.js` |
@@ -358,14 +359,14 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 
 | Clé | Type | Défaut | Rôle | Lu dans |
 |---|---|---|---|---|
-| `spotlight-shortcut` | `as` | `['<Super>space']` | Keyboard shortcut that toggles Spotlight | `spotlight.js` |
+| `spotlight-shortcut` | `as` | `['<Super>space']` | Keyboard shortcut that toggles Spotlight | `guideKeys.js`, `spotlight.js` |
 | `displays-shortcut` | `as` | `['<Super><Control>d']` | Keyboard shortcut that opens the displays panel | `displays.js` |
-| `wallpaper-shortcut` | `as` | `['<Super>w']` | Keyboard shortcut that opens the wallpaper picker | `wallpaperPicker.js` |
+| `wallpaper-shortcut` | `as` | `['<Super>w']` | Keyboard shortcut that opens the wallpaper picker | `guideKeys.js`, `wallpaperPicker.js` |
 | `focus-shortcut` | `as` | `['<Super><Control>f']` | Shortcut that goes to the next mode of concentration | `focus.js` |
-| `layout-shortcut` | `as` | `['<Super><Control>t']` | Open the window layout palette | `windowLayout.js` |
-| `stage-manager-shortcut` | `as` | `['<Super><Control>m']` | Toggle Stage Manager | `stageManager.js` |
-| `mission-control-shortcut` | `as` | `['<Super>F3']` | Show all windows (Mission Control) | `windowAnimations.js` |
-| `quit-shortcut` | `as` | `['<Super>q']` | Quit the focused application (closes all its windows) | `windowLayout.js` |
+| `layout-shortcut` | `as` | `['<Super><Control>t']` | Open the window layout palette | `guideKeys.js`, `windowLayout.js` |
+| `stage-manager-shortcut` | `as` | `['<Super><Control>m']` | Toggle Stage Manager | `guideKeys.js`, `stageManager.js` |
+| `mission-control-shortcut` | `as` | `['<Super>F3']` | Show all windows (Mission Control) | `guideKeys.js`, `windowAnimations.js` |
+| `quit-shortcut` | `as` | `['<Super>q']` | Quit the focused application (closes all its windows) | `guideKeys.js`, `windowLayout.js` |
 
 ### Boot
 
@@ -557,12 +558,12 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 | `focus-work-to` | `i` | `18` | Hour WORK ends | `focus.js`, `prefs.js` |
 | `focus-night-from` | `i` | `22` | Hour NIGHT starts | `focus.js`, `prefs.js` |
 | `focus-night-to` | `i` | `7` | Hour NIGHT ends | `focus.js`, `prefs.js` |
-| `tile-left` | `as` | `['<Super><Control>Left']` | Tile the focused window: left | `windowLayout.js` |
-| `tile-right` | `as` | `['<Super><Control>Right']` | Tile the focused window: right | `windowLayout.js` |
-| `tile-top` | `as` | `['<Super><Control>Up']` | Tile the focused window: top | `windowLayout.js` |
-| `tile-bottom` | `as` | `['<Super><Control>Down']` | Tile the focused window: bottom | `windowLayout.js` |
-| `tile-fill` | `as` | `['<Super><Control>Return']` | Tile the focused window: fill | `windowLayout.js` |
-| `tile-center` | `as` | `['<Super><Control>c']` | Tile the focused window: center | `windowLayout.js` |
+| `tile-left` | `as` | `['<Super><Control>Left']` | Tile the focused window: left | `guideKeys.js`, `windowLayout.js` |
+| `tile-right` | `as` | `['<Super><Control>Right']` | Tile the focused window: right | `guideKeys.js`, `windowLayout.js` |
+| `tile-top` | `as` | `['<Super><Control>Up']` | Tile the focused window: top | `guideKeys.js`, `windowLayout.js` |
+| `tile-bottom` | `as` | `['<Super><Control>Down']` | Tile the focused window: bottom | `guideKeys.js`, `windowLayout.js` |
+| `tile-fill` | `as` | `['<Super><Control>Return']` | Tile the focused window: fill | `guide.js`, `guideKeys.js`, `windowLayout.js` |
+| `tile-center` | `as` | `['<Super><Control>c']` | Tile the focused window: center | `guide.js`, `guideKeys.js`, `windowLayout.js` |
 | `login-wallpaper` | `s` | `'/usr/share/gnomac/login.jpg'` | Wallpaper shown behind the GDM login screen | `settingsPortSpec.js`, `loginScreen.js` |
 | `open-animation` | `s` | `'dock'` | Opening a window: it grows out of its dock icon, or pops in from 90 percent | `windowAnimations.js`, `prefs.js` |
 | `minimize-effect` | `s` | `'genie'` | Minimise, restore and close: a curved path into the dock icon, or the Genie funnel | `windowAnimations.js`, `prefs.js` |
@@ -644,6 +645,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`test-cover.js`](../tools/test-cover.js) | The size cap on album covers (lib/coverArt.js): web addresses are capped while the data arrives, `data:` addresses before they are decoded. |
 | [`test-display-layout.mjs`](../tools/test-display-layout.mjs) | lib/displayLayout.js: what is asked of Mutter for each multi-monitor action. |
 | [`test-focus-spec.mjs`](../tools/test-focus-spec.mjs) | ---- the modes: what each one changes (real settings, nothing more) |
+| [`test-guide-keys.mjs`](../tools/test-guide-keys.mjs) | ---- glyphLabel: an accelerator as the Guide prints it (macOS order: control, option, shift, command) |
 | [`test-install.sh`](../tools/test-install.sh) | Runs install.sh --update and uninstall.sh in a throw-away home (own D-Bus, in-memory settings), and the login screen sync script as an ordinary user, to check that: - a gnomac.css of your own… |
 | [`test-island-logic.js`](../tools/test-island-logic.js) | The transport buttons of the island (lib/mprisClient.js skipControl). |
 | [`test-island-logic.mjs`](../tools/test-island-logic.mjs) | Pure logic of the island that has no need of the shell: the transport buttons and the clipboard history. |

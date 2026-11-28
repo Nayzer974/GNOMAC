@@ -1,29 +1,33 @@
 // "Guide GNOMAC": a glass sheet with every shortcut and gesture of the
-// project, found by typing "guide" in Spotlight. Same content as the README.
+// project, found by typing "guide" in Spotlight. Same content as the README. The keys that are settings (tile, layout, Stage Manager, Mission
+// Control, quit, Spotlight, wallpaper) are read from them when the Guide opens (lib/guideKeys.js): a row's third item is its id, the fourth a
+// suffix that stays as written.
 
 import Clutter from 'gi://Clutter';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {labelFor} from './guideKeys.js';
 import {t} from './i18n.js';
 
 const SECTIONS = () => [
     [t('Windows', 'Fenêtres'), [
-        ['⌃⌘ ←  →  ↑  ↓', t('Tile the window: left, right, top, bottom half', 'Moitié gauche, droite, haute, basse')],
-        ['⌃⌘ ↩', t('Fill the screen', 'Remplir l’écran')],
-        ['⌃⌘ C', t('Centre the window', 'Centrer la fenêtre')],
-        ['⌃⌘ T', t('Layout palette: quarters, thirds, centre', 'Palette : quarts, tiers, centrage')],
-        ['⌃⌘ T  ·  1–9', t('Pick a layout by its number', 'Choisir une disposition par son numéro')],
-        ['⌃⌘ M', t('Stage Manager: the active window on stage, the others in a strip', 'Stage Manager : la fenêtre active au centre, les autres en bande à gauche')],
-        ['⌘ F3', t('Mission Control: every window of the workspace in a grid', 'Mission Control : toutes les fenêtres de l’espace en grille')],
+        ['⌃⌘ ←  →  ↑  ↓', t('Tile the window: left, right, top, bottom half', 'Moitié gauche, droite, haute, basse'), 'tile-arrows'],
+        ['⌃⌘ ↩', t('Fill the screen', 'Remplir l’écran'), 'tile-fill'],
+        ['⌃⌘ C', t('Centre the window', 'Centrer la fenêtre'), 'tile-center'],
+        ['⌃⌘ T', t('Layout palette: quarters, thirds, centre', 'Palette : quarts, tiers, centrage'), 'layout'],
+        ['⌃⌘ T  ·  1–9', t('Pick a layout by its number', 'Choisir une disposition par son numéro'), 'layout', '  ·  1–9'],
+        ['⌃⌘ M', t('Stage Manager: the active window on stage, the others in a strip', 'Stage Manager : la fenêtre active au centre, les autres en bande à gauche'), 'stage-manager'],
+        ['⌘ F3', t('Mission Control: every window of the workspace in a grid', 'Mission Control : toutes les fenêtres de l’espace en grille'), 'mission-control'],
         ['⌘ ⇥', t('Switch app', 'Changer d’application')],
-        ['⌘ Q', t('Quit the active app', 'Quitter l’app active')],
+        ['⌘ Q', t('Quit the active app', 'Quitter l’app active'), 'quit'],
         ['Space', t('Quick Look in Files (needs the sushi package)', 'Aperçu rapide dans Fichiers (paquet sushi requis)')],
     ]],
     [t('Search', 'Recherche'), [
-        ['⌘ Space', t('Spotlight: apps, files, actions, clipboard, menus', 'Spotlight : apps, fichiers, actions, presse-papiers, menus')],
+        ['⌘ Space', t('Spotlight: apps, files, actions, clipboard, menus', 'Spotlight : apps, fichiers, actions, presse-papiers, menus'), 'spotlight'],
         ['⌘ 1 … 5', t('Switch Spotlight mode', 'Changer de mode dans Spotlight')],
         ['guide', t('Opens this guide', 'Ouvre ce guide')],
         ['9+9', t('Inline calculator', 'Calculatrice intégrée')],
@@ -33,7 +37,7 @@ const SECTIONS = () => [
         [t('Drag a widget', 'Glisser un widget'), t('Move it (snaps to the grid)', 'Le déplacer (accroche à la grille)')],
         [t('Handle ◢', 'Poignée ◢'), t('Small, medium, large, XXL', 'Petit, moyen, grand, XXL')],
         [t('Right-click widget', 'Clic droit widget'), t('Material, size, city, remove', 'Matière, taille, ville, retirer')],
-        ['⌘ W', t('Wallpaper carousel', 'Carrousel de fonds d’écran')],
+        ['⌘ W', t('Wallpaper carousel', 'Carrousel de fonds d’écran'), 'wallpaper'],
     ]],
     [t('Menu bar', 'Barre de menus'), [
         [t('Control Center', 'Centre de contrôle'), t('Wi-Fi, Bluetooth, volume, Appearance (accent, glass, icons)',
@@ -96,12 +100,19 @@ export function showGuide() {
     const right = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, style_class: 'gnomac-guide-column'});
     columns.add_child(left);
     columns.add_child(right);
+    let settings = null;
+    try {
+        settings = Extension.lookupByURL(import.meta.url)?.getSettings() ?? null;
+    } catch {}
+    const read = key => settings?.get_strv(key);
     SECTIONS().forEach(([title, rows], index) => {
         const section = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'gnomac-guide-section'});
         section.add_child(new St.Label({style_class: 'gnomac-guide-heading', text: title}));
-        for (const [keys, text] of rows) {
+        for (const [keys, text, id, suffix = ''] of rows) {
             const row = new St.BoxLayout({style_class: 'gnomac-guide-row'});
-            row.add_child(new St.Label({style_class: 'gnomac-guide-keys', text: keys, y_align: Clutter.ActorAlign.START}));
+            // (a key that is a setting: what the setting says now; if it cannot be read, the text written here)
+            const live = id ? labelFor(id, read, t('no shortcut', 'aucun raccourci')) : null;
+            row.add_child(new St.Label({style_class: 'gnomac-guide-keys', text: live === null ? keys : `${live}${suffix}`, y_align: Clutter.ActorAlign.START}));
             const label = new St.Label({style_class: 'gnomac-guide-text', text, x_expand: true});
             label.clutter_text.line_wrap = true;
             row.add_child(label);

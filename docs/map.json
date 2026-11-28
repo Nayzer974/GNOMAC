@@ -1141,19 +1141,51 @@
     },
     {
       "file": "extension/gnomac@nayzer974.github.io/lib/guide.js",
-      "description": "\"Guide GNOMAC\": a glass sheet with every shortcut and gesture of the project, found by typing \"guide\" in Spotlight. Same content as the README.",
+      "description": "\"Guide GNOMAC\": a glass sheet with every shortcut and gesture of the project, found by typing \"guide\" in Spotlight. Same content as the README. The keys that are settings (tile, layout, Stage Manager, Mission Control, quit, Spotlight, wallpaper) are read from them when the Guide opens (lib/guideKeys.js): a row's third item is its id, the fourth a suffix that stays as written.",
       "exports": [
         "closeGuide",
         "showGuide"
       ],
       "pure": false,
       "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/lib/i18n.js"
       ],
-      "settings": [],
+      "settings": [
+        "tile-center",
+        "tile-fill"
+      ],
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/extension.js",
         "extension/gnomac@nayzer974.github.io/modules/spotlight.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+      "description": "The keys the Guide prints (lib/guide.js): they are read from the settings, so that a shortcut the owner changed is the one the Guide shows (they used to be text written by hand). Pure: no gi:// import, so that node can test it, against the schema, that with the settings as shipped the Guide says exactly what it always said. A setting that cannot be read gives null and the caller keeps the Guide's own text. guide row id -> the settings keys it shows, in the order they are told.",
+      "exports": [
+        "LIVE_ROWS",
+        "glyphLabel",
+        "labelFor"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [
+        "layout-shortcut",
+        "mission-control-shortcut",
+        "quit-shortcut",
+        "spotlight-shortcut",
+        "stage-manager-shortcut",
+        "tile-bottom",
+        "tile-center",
+        "tile-fill",
+        "tile-left",
+        "tile-right",
+        "tile-top",
+        "wallpaper-shortcut"
+      ],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/guide.js"
       ]
     },
     {
@@ -1910,6 +1942,7 @@
       "default": "['<Super>space']",
       "summary": "Keyboard shortcut that toggles Spotlight",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/modules/spotlight.js"
       ]
     },
@@ -2070,6 +2103,7 @@
       "default": "['<Super>w']",
       "summary": "Keyboard shortcut that opens the wallpaper picker",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/modules/wallpaperPicker.js"
       ]
     },
@@ -2359,6 +2393,7 @@
       "default": "['<Super><Control>t']",
       "summary": "Open the window layout palette",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2369,6 +2404,7 @@
       "default": "['<Super><Control>Left']",
       "summary": "Tile the focused window: left",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2379,6 +2415,7 @@
       "default": "['<Super><Control>Right']",
       "summary": "Tile the focused window: right",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2389,6 +2426,7 @@
       "default": "['<Super><Control>Up']",
       "summary": "Tile the focused window: top",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2399,6 +2437,7 @@
       "default": "['<Super><Control>Down']",
       "summary": "Tile the focused window: bottom",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2409,6 +2448,8 @@
       "default": "['<Super><Control>Return']",
       "summary": "Tile the focused window: fill",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guide.js",
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2419,6 +2460,8 @@
       "default": "['<Super><Control>c']",
       "summary": "Tile the focused window: center",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guide.js",
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2440,6 +2483,7 @@
       "default": "['<Super><Control>m']",
       "summary": "Toggle Stage Manager",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/modules/stageManager.js"
       ]
     },
@@ -2450,6 +2494,7 @@
       "default": "['<Super>F3']",
       "summary": "Show all windows (Mission Control)",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/modules/windowAnimations.js"
       ]
     },
@@ -2811,6 +2856,7 @@
       "default": "['<Super>q']",
       "summary": "Quit the focused application (closes all its windows)",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -3698,6 +3744,10 @@
     {
       "file": "tools/test-focus-spec.mjs",
       "description": "---- the modes: what each one changes (real settings, nothing more)"
+    },
+    {
+      "file": "tools/test-guide-keys.mjs",
+      "description": "---- glyphLabel: an accelerator as the Guide prints it (macOS order: control, option, shift, command)"
     },
     {
       "file": "tools/test-install.sh",
