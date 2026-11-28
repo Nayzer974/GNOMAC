@@ -43,24 +43,26 @@ import {installMenuGuard} from './lib/menuGuard.js';
 
 // Only modules flagged `locked` run while the screen is locked: the
 // extension stays loaded in the unlock-dialog session mode for the lock
-// screen. The modules flagged `keepAlive` do not depend on the panel: they stay
-// built while the screen is locked (their chrome is sunk under the lock screen,
-// see _sinkChrome) so that unlocking does not rebuild the desktop; the others
-// (menu bar, Apple menu, notification bell...) are tied to GNOME's panel, which
-// GNOME rearranges at every lock, and are stopped and started again.
+// screen. Every module except the lock screen and the login screen is flagged
+// `keepAlive`: it stays built while the screen is locked (its chrome is sunk
+// under the lock screen, see _sinkChrome) so that locking and unlocking rebuild
+// nothing (probe lock-recount). The menu bar, Apple menu and notification bell
+// used to be stopped and started again at every lock because GNOME rearranges
+// the panel; what they hold is kept up to date instead (a destroyed actor leaves
+// the chrome list as it goes, see _enableModule).
 const MODULES = [
     // First, so the boot cover is up before the other modules build the UI.
     {key: 'enable-theme-custom', Module: ThemeCustom, keepAlive: true},
-    {key: 'enable-updater', Module: Updater},
+    {key: 'enable-updater', Module: Updater, keepAlive: true},
     {key: 'enable-glass-menus', Module: GlassDebug, keepAlive: true},
-    {key: 'enable-boot-shutdown', Module: BootShutdown},
+    {key: 'enable-boot-shutdown', Module: BootShutdown, keepAlive: true},
     {key: 'enable-lock-screen', Module: LockScreen, locked: true},
     // GDM's own shell (login screen): the only module that runs there.
     {key: 'enable-login-screen', Module: LoginScreen, greeter: true},
     {key: 'enable-launchpad', Module: Launchpad, keepAlive: true},
-    {key: 'enable-topbar', Module: TopBar},
-    {key: 'enable-app-menus', Module: AppMenus},
-    {key: 'enable-topbar', Module: SecondaryBars},
+    {key: 'enable-topbar', Module: TopBar, keepAlive: true},
+    {key: 'enable-app-menus', Module: AppMenus, keepAlive: true},
+    {key: 'enable-topbar', Module: SecondaryBars, keepAlive: true},
     {key: 'enable-dock', Module: Dock, keepAlive: true},
     {key: 'enable-dock', Module: Gaps, keepAlive: true},
     {key: 'enable-spotlight', Module: Spotlight, keepAlive: true},
@@ -69,13 +71,13 @@ const MODULES = [
     {key: 'enable-window-animations', Module: WindowAnimations, keepAlive: true},
     {key: 'enable-dynamic-island', Module: DynamicIsland, keepAlive: true},
     {key: 'enable-notifications', Module: Notifications, keepAlive: true},
-    {key: 'enable-notification-center', Module: NotificationCenter},
+    {key: 'enable-notification-center', Module: NotificationCenter, keepAlive: true},
     {key: 'enable-vibrancy', Module: Vibrancy, keepAlive: true},
     {key: 'enable-widgets', Module: Widgets, keepAlive: true},
     {key: 'enable-desktop-icons', Module: DesktopIcons, keepAlive: true},
     {key: 'enable-wallpaper-picker', Module: WallpaperPicker, keepAlive: true},
-    {key: 'enable-menubar-icons', Module: MenuBarIcons},
-    {key: 'enable-appearance', Module: Appearance},
+    {key: 'enable-menubar-icons', Module: MenuBarIcons, keepAlive: true},
+    {key: 'enable-appearance', Module: Appearance, keepAlive: true},
     {key: 'enable-window-layout', Module: WindowLayout, keepAlive: true},
     {key: 'enable-window-layout', Module: StageManager, keepAlive: true},
 ];
@@ -238,7 +240,16 @@ export default class GnomacExtension extends Extension {
             const ui = Main.layoutManager.uiGroup;
             const before = new Set(ui.get_children());
             module.enable();
-            this._chrome.set(module, ui.get_children().filter(actor => !before.has(actor)));
+            const added = ui.get_children().filter(actor => !before.has(actor));
+            // (an actor the module destroys later leaves the list: touching it afterwards is an error)
+            for (const actor of added) {
+                actor.connect('destroy', () => {
+                    const i = added.indexOf(actor);
+                    if (i >= 0)
+                        added.splice(i, 1);
+                });
+            }
+            this._chrome.set(module, added);
             this._modules.push(module);
         } catch (e) {
             logError(e, `GNOMAC: cannot enable ${key}`);

@@ -33,15 +33,15 @@ Un module = une fonctionnalité visible, avec `enable()` et `disable()`, créé 
 | Module | Fichier | Interrupteur | Reste construit | Atteint via | Raccourcis |
 |---|---|---|:-:|---|---|
 | **ThemeCustom** | [`themeCustom.js`](../extension/gnomac@nayzer974.github.io/modules/themeCustom.js) | `enable-theme-custom` | ✓ |  |  |
-| **Updater** | [`updater.js`](../extension/gnomac@nayzer974.github.io/modules/updater.js) | `enable-updater` |  | `extension.updater` |  |
+| **Updater** | [`updater.js`](../extension/gnomac@nayzer974.github.io/modules/updater.js) | `enable-updater` | ✓ | `extension.updater` |  |
 | **GlassDebug** | [`glassDebug.js`](../extension/gnomac@nayzer974.github.io/modules/glassDebug.js) | `enable-glass-menus` | ✓ | `extension.glassDebug` |  |
-| **BootShutdown** | [`bootShutdown.js`](../extension/gnomac@nayzer974.github.io/modules/bootShutdown.js) | `enable-boot-shutdown` |  |  |  |
+| **BootShutdown** | [`bootShutdown.js`](../extension/gnomac@nayzer974.github.io/modules/bootShutdown.js) | `enable-boot-shutdown` | ✓ |  |  |
 | **LockScreen** | [`lockScreen.js`](../extension/gnomac@nayzer974.github.io/modules/lockScreen.js) | `enable-lock-screen` | tourne verrouillé |  |  |
 | **LoginScreen** | [`loginScreen.js`](../extension/gnomac@nayzer974.github.io/modules/loginScreen.js) | `enable-login-screen` | écran de connexion seulement |  |  |
 | **Launchpad** | [`launchpad.js`](../extension/gnomac@nayzer974.github.io/modules/launchpad.js) | `enable-launchpad` | ✓ | `extension.launchpad` |  |
-| **TopBar** | [`topbar.js`](../extension/gnomac@nayzer974.github.io/modules/topbar.js) | `enable-topbar` |  |  |  |
-| **AppMenus** | [`appMenus.js`](../extension/gnomac@nayzer974.github.io/modules/appMenus.js) | `enable-app-menus` |  |  |  |
-| **SecondaryBars** | [`secondaryBars.js`](../extension/gnomac@nayzer974.github.io/modules/secondaryBars.js) | `enable-topbar` |  |  |  |
+| **TopBar** | [`topbar.js`](../extension/gnomac@nayzer974.github.io/modules/topbar.js) | `enable-topbar` | ✓ |  |  |
+| **AppMenus** | [`appMenus.js`](../extension/gnomac@nayzer974.github.io/modules/appMenus.js) | `enable-app-menus` | ✓ |  |  |
+| **SecondaryBars** | [`secondaryBars.js`](../extension/gnomac@nayzer974.github.io/modules/secondaryBars.js) | `enable-topbar` | ✓ |  |  |
 | **Dock** | [`dock.js`](../extension/gnomac@nayzer974.github.io/modules/dock.js) | `enable-dock` | ✓ |  |  |
 | **Gaps** | [`gaps.js`](../extension/gnomac@nayzer974.github.io/modules/gaps.js) | `enable-dock` | ✓ |  |  |
 | **Spotlight** | [`spotlight.js`](../extension/gnomac@nayzer974.github.io/modules/spotlight.js) | `enable-spotlight` | ✓ |  | `spotlight-shortcut` |
@@ -50,13 +50,13 @@ Un module = une fonctionnalité visible, avec `enable()` et `disable()`, créé 
 | **WindowAnimations** | [`windowAnimations.js`](../extension/gnomac@nayzer974.github.io/modules/windowAnimations.js) | `enable-window-animations` | ✓ | `extension.windowMotion` | `mission-control-shortcut` |
 | **DynamicIsland** | [`dynamicIsland.js`](../extension/gnomac@nayzer974.github.io/modules/dynamicIsland.js) | `enable-dynamic-island` | ✓ |  |  |
 | **Notifications** | [`notifications.js`](../extension/gnomac@nayzer974.github.io/modules/notifications.js) | `enable-notifications` | ✓ |  |  |
-| **NotificationCenter** | [`notificationCenter.js`](../extension/gnomac@nayzer974.github.io/modules/notificationCenter.js) | `enable-notification-center` |  | `extension.notificationCenter` |  |
+| **NotificationCenter** | [`notificationCenter.js`](../extension/gnomac@nayzer974.github.io/modules/notificationCenter.js) | `enable-notification-center` | ✓ | `extension.notificationCenter` |  |
 | **Vibrancy** | [`vibrancy.js`](../extension/gnomac@nayzer974.github.io/modules/vibrancy.js) | `enable-vibrancy` | ✓ |  |  |
 | **Widgets** | [`widgets.js`](../extension/gnomac@nayzer974.github.io/modules/widgets.js) | `enable-widgets` | ✓ | `extension.widgets` |  |
 | **DesktopIcons** | [`desktopIcons.js`](../extension/gnomac@nayzer974.github.io/modules/desktopIcons.js) | `enable-desktop-icons` | ✓ | `extension.desktopIcons` |  |
 | **WallpaperPicker** | [`wallpaperPicker.js`](../extension/gnomac@nayzer974.github.io/modules/wallpaperPicker.js) | `enable-wallpaper-picker` | ✓ | `extension.wallpaperPicker` | `wallpaper-shortcut` |
-| **MenuBarIcons** | [`menuBarIcons.js`](../extension/gnomac@nayzer974.github.io/modules/menuBarIcons.js) | `enable-menubar-icons` |  |  |  |
-| **Appearance** | [`appearance.js`](../extension/gnomac@nayzer974.github.io/modules/appearance.js) | `enable-appearance` |  |  |  |
+| **MenuBarIcons** | [`menuBarIcons.js`](../extension/gnomac@nayzer974.github.io/modules/menuBarIcons.js) | `enable-menubar-icons` | ✓ |  |  |
+| **Appearance** | [`appearance.js`](../extension/gnomac@nayzer974.github.io/modules/appearance.js) | `enable-appearance` | ✓ |  |  |
 | **WindowLayout** | [`windowLayout.js`](../extension/gnomac@nayzer974.github.io/modules/windowLayout.js) | `enable-window-layout` | ✓ |  | `layout-shortcut`, `quit-shortcut` |
 | **StageManager** | [`stageManager.js`](../extension/gnomac@nayzer974.github.io/modules/stageManager.js) | `enable-window-layout` | ✓ |  | `stage-manager-shortcut` |
 

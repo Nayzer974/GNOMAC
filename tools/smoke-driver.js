@@ -477,7 +477,8 @@ export async function run(extension) {
                     above.map(a => `${a.name || a.constructor.name}(${a.width}x${a.height})`).join(', '));
                 ok(`${how}: the desktop modules stay built`, keepNames.every(n => find(n) === before[n] && before[n]),
                     keepNames.filter(n => find(n) !== before[n]).join());
-                ok(`${how}: the panel modules are stopped`, panelNames.every(n => !find(n)), panelNames.filter(n => find(n)).join());
+                ok(`${how}: the panel modules stay built too (nothing is rebuilt at a lock)`, panelNames.every(n => find(n) === before[n] && before[n]),
+                    panelNames.filter(n => find(n) !== before[n]).join());
 
                 reloadTimes.length = 0;
                 shield.deactivate(false);
@@ -486,9 +487,9 @@ export async function run(extension) {
                 for (let i = 0; i < 80 && (shield._gnomacUnlocking || shield.actor.visible); i++)
                     await wait(50);
                 await wait(800);
-                ok(`${how}: unlocking rebuilds only the panel modules (${reloadTimes.join(', ')} ms)`,
-                    keepNames.every(n => find(n) === before[n]) && panelNames.every(n => find(n)) && reloadTimes[0] < 120,
-                    `${keepNames.filter(n => find(n) !== before[n]).join()} ${reloadTimes}`);
+                ok(`${how}: unlocking rebuilds nothing (${reloadTimes.join(', ')} ms)`,
+                    [...keepNames, ...panelNames].every(n => find(n) === before[n]) && reloadTimes[0] < 120,
+                    `${[...keepNames, ...panelNames].filter(n => find(n) !== before[n]).join()} ${reloadTimes}`);
                 ok(`${how}: the chrome is back in its order`, order().join(',') === orderBefore, `${orderBefore} -> ${order().join(',')}`);
                 ok(`${how}: back on the desktop`, !shield.locked && Main.sessionMode.currentMode === 'user');
                 await wait(800);
