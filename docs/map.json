@@ -119,7 +119,9 @@
       "description": "macOS 27 lock screen on top of GNOME's UnlockDialog (authentication, PAM, notifications and user switching stay GNOME's): - date and a very large clock at the top, never flying away, - avatar, name and a glass password pill at the bottom, - the wallpaper is crisp at rest and frosts while the prompt is up, - prompt rises with a fade instead of GNOME's zoom crossfade.",
       "imports": [
         "extension/gnomac@nayzer974.github.io/lib/i18n.js",
-        "extension/gnomac@nayzer974.github.io/lib/reveal.js"
+        "extension/gnomac@nayzer974.github.io/lib/motionTokens.js",
+        "extension/gnomac@nayzer974.github.io/lib/reveal.js",
+        "extension/gnomac@nayzer974.github.io/lib/shakeSpec.js"
       ],
       "settings": [
         "enable-unlock-animation"
@@ -1287,6 +1289,7 @@
         "extension/gnomac@nayzer974.github.io/lib/whatsNew.js",
         "extension/gnomac@nayzer974.github.io/lib/windowMotion.js",
         "extension/gnomac@nayzer974.github.io/modules/dock.js",
+        "extension/gnomac@nayzer974.github.io/modules/lockScreen.js",
         "extension/gnomac@nayzer974.github.io/modules/notificationCenter.js",
         "extension/gnomac@nayzer974.github.io/modules/updater.js",
         "extension/gnomac@nayzer974.github.io/modules/wallpaperPicker.js",
@@ -1528,6 +1531,21 @@
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/lib/glass.js",
         "extension/gnomac@nayzer974.github.io/lib/lensEffect.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/shakeSpec.js",
+      "description": "The shake of a refused password (macOS: the password field shakes sideways). Pure: no gi:// import, so that node can test it. Three back-and-forths over SHAKE_MS, damped to nothing, so it ends exactly where it began.",
+      "exports": [
+        "SHAKE_MS",
+        "SHAKE_PX",
+        "shakeOffset"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/lockScreen.js"
       ]
     },
     {
@@ -3446,6 +3464,10 @@
     {
       "file": "tools/test-prayer.mjs",
       "description": "Checks lib/prayerTimes.js against reference timetables from the Aladhan API (api.aladhan.com, fetched for the dates below)."
+    },
+    {
+      "file": "tools/test-shake.mjs",
+      "description": "A refused password: three back-and-forths over 240 ms, damped, ending exactly where it began."
     },
     {
       "file": "tools/test-throttle.mjs",

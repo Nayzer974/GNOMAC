@@ -21,6 +21,8 @@ import {UnlockDialog} from 'resource:///org/gnome/shell/ui/unlockDialog.js';
 import {Avatar} from 'resource:///org/gnome/shell/ui/userWidget.js';
 
 import {t} from '../lib/i18n.js';
+import {reducedMotion} from '../lib/motionTokens.js';
+import {SHAKE_MS, shakeOffset} from '../lib/shakeSpec.js';
 import {hideDesktop, hideElements, prewarmDesktop, revealDesktop} from '../lib/reveal.js';
 
 // ---------------------------------------------------------------------------
@@ -255,6 +257,13 @@ function followPointer(dialog, mainBox) {
 function decorate(dialog) {
     dialog.add_style_class_name('gnomac-lock');
     dialog._gnomacProgress = 0;
+    // (the shake timer must not outlive the dialog it moves)
+    dialog.connect('destroy', () => {
+        if (dialog._gnomacShakeId) {
+            GLib.source_remove(dialog._gnomacShakeId);
+            dialog._gnomacShakeId = 0;
+        }
+    });
 
     // macOS shows the date above the time.
     const clock = dialog._clock;
@@ -297,6 +306,32 @@ function decorate(dialog) {
     mainBox.layout_manager = new MacUnlockLayout(dialog);
     followPointer(dialog, mainBox);
     dialog._setTransitionProgress(dialog._adjustment.value);
+}
+
+// A refused password shakes the field sideways, once (the box holding GNOME's field: GNOME destroys the field itself after a failure).
+// Nothing moves with "Reduce animation".
+function shakeField(dialog) {
+    const box = dialog._promptBox;
+    if (!box || reducedMotion())
+        return;
+    if (dialog._gnomacShakeId)
+        GLib.source_remove(dialog._gnomacShakeId);
+    const start = GLib.get_monotonic_time();
+    const step = () => {
+        const elapsed = (GLib.get_monotonic_time() - start) / 1000;
+        try {
+            box.translation_x = shakeOffset(elapsed);
+        } catch {
+            dialog._gnomacShakeId = 0;
+            return GLib.SOURCE_REMOVE;
+        }
+        if (elapsed < SHAKE_MS)
+            return GLib.SOURCE_CONTINUE;
+        dialog._gnomacShakeId = 0;
+        return GLib.SOURCE_REMOVE;
+    };
+    dialog._gnomacShakeId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, step);
+    step();
 }
 
 export class LockScreen {
@@ -396,6 +431,7 @@ export class LockScreen {
 
         this._saved = {
             _init: proto._init,
+            _ensureAuthPrompt: proto._ensureAuthPrompt,
             _setTransitionProgress: proto._setTransitionProgress,
             _updateBackgroundEffects: proto._updateBackgroundEffects,
             _updateBackgrounds: proto._updateBackgrounds,
@@ -409,6 +445,14 @@ export class LockScreen {
             } catch (e) {
                 logError(e, 'GNOMAC lock screen');
             }
+        };
+
+        proto._ensureAuthPrompt = function (...args) {
+            const fresh = !this._authPrompt;
+            const result = saved._ensureAuthPrompt.apply(this, args);
+            if (fresh && this._authPrompt && this._gnomacRest)
+                this._authPrompt.connect('failed', () => shakeField(this));
+            return result;
         };
 
         proto._setTransitionProgress = function (progress) {

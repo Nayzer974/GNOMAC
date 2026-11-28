@@ -93,7 +93,7 @@ Start-up and shut-down animations, after macOS 26/27.
 
 macOS 27 lock screen on top of GNOME's UnlockDialog (authentication, PAM, notifications and user switching stay GNOME's): - date and a very large clock at the top, never flying away, - avatar, name and a glass password pill at the bottom, - the wallpaper is crisp at rest and frosts while the prompt is up, - prompt rises with a fade instead of GNOME's zoom crossfade.
 
-- **Utilise** `i18n.js`, `reveal.js`
+- **Utilise** `i18n.js`, `motionTokens.js`, `reveal.js`, `shakeSpec.js`
 - **Réglages lus** `enable-unlock-animation`
 
 #### LoginScreen
@@ -293,6 +293,7 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`reveal.js`](../extension/gnomac@nayzer974.github.io/lib/reveal.js) |  | The desktop is REVEALED in two beats, shared by the unlock transition and the start-up: | `bootShutdown.js`, `lockScreen.js` |
 | [`session.js`](../extension/gnomac@nayzer974.github.io/lib/session.js) |  | Session actions for the system menu and Spotlight. | `spotlight.js`, `topbar.js` |
 | [`shaderEffect.js`](../extension/gnomac@nayzer974.github.io/lib/shaderEffect.js) |  | GLSLEffect: the base class of every GNOMAC shader. | `glass.js`, `lensEffect.js` |
+| [`shakeSpec.js`](../extension/gnomac@nayzer974.github.io/lib/shakeSpec.js) | ✓ | The shake of a refused password (macOS: the password field shakes sideways). | `lockScreen.js` |
 | [`spring.js`](../extension/gnomac@nayzer974.github.io/lib/spring.js) |  | Spring physics shared by every GNOMAC animation. | `extension.js`, `animationTimeline.js`, `motion.js`, `dock.js`, `dockExtras.js`, `dynamicIsland.js` … |
 | [`svgPath.js`](../extension/gnomac@nayzer974.github.io/lib/svgPath.js) | ✓ | A small SVG path reader for Cairo: absolute and relative M L H V C S Q T Z, curves flattened only to measure lengths. | `bootArt.js` |
 | [`throttle.js`](../extension/gnomac@nayzer974.github.io/lib/throttle.js) | ✓ | Lets an event handler run at most once per interval. | `glass.js` |
@@ -623,6 +624,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`test-island-logic.mjs`](../tools/test-island-logic.mjs) | Pure logic of the island that has no need of the shell: the transport buttons and the clipboard history. |
 | [`test-prayer-schedule.js`](../tools/test-prayer-schedule.js) | Checks lib/prayerSchedule.js: which prayer is current and next, the wall clock around a daylight-saving change, and the alerts. |
 | [`test-prayer.mjs`](../tools/test-prayer.mjs) | Checks lib/prayerTimes.js against reference timetables from the Aladhan API (api.aladhan.com, fetched for the dates below). |
+| [`test-shake.mjs`](../tools/test-shake.mjs) | A refused password: three back-and-forths over 240 ms, damped, ending exactly where it began. |
 | [`test-throttle.mjs`](../tools/test-throttle.mjs) | lib/throttle.js: at most one pass per interval, and enter/leave never dropped. |
 | [`test-weather.js`](../tools/test-weather.js) | The "Weather widget" setting must stop every request to wttr.in. |
 | [`trace_logo.py`](../tools/trace_logo.py) | Trace a black-on-light logo bitmap into smooth SVG Bezier paths. |
