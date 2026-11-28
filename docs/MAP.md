@@ -228,7 +228,7 @@ macOS 27 status items on the right of the menu bar: Wi-Fi fan (or the Ethernet "
 
 "Appearance" section of the Control Center, as in the macOS 27 Appearance settings: accent colour, light/dark/auto, Liquid Glass clear/tinted and the icon & widget style, all one click away from the menu bar.
 
-- **Utilise** `i18n.js`, `motion.js`
+- **Utilise** `i18n.js`, `motion.js`, `schemeFade.js`
 - **Réglages lus** `dock-icon-style`, `glass-tinted`
 
 #### WindowLayout
@@ -281,7 +281,7 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`missionControl.js`](../extension/gnomac@nayzer974.github.io/lib/missionControl.js) |  | MissionControl: the windows of the current workspace shrink and arrange themselves on a grid; a click on one brings it back to full size and focuses it. | `motionBench.js`, `spotlight.js`, `windowAnimations.js` |
 | [`motion.js`](../extension/gnomac@nayzer974.github.io/lib/motion.js) |  | Apple-style micro-interactions shared by the island, widgets and menus. | `about.js`, `notchPages.js`, `prayerPage.js`, `widgetExtras.js`, `widgetTypes.js`, `appearance.js` … |
 | [`motionBench.js`](../extension/gnomac@nayzer974.github.io/lib/motionBench.js) |  | Motion benchmark (Spotlight > "Motion Benchmark"): runs the real window animations on YOUR open windows and measures what the screen actually does. | `spotlight.js` |
-| [`motionTokens.js`](../extension/gnomac@nayzer974.github.io/lib/motionTokens.js) |  | Motion tokens: one set of durations and curves for the whole desktop, so a window, the dock, Spotlight, the island and a workspace change feel like one physical system. | `animationTimeline.js`, `diagnostics.js`, `missionControl.js`, `whatsNew.js`, `windowMotion.js`, `dock.js` … |
+| [`motionTokens.js`](../extension/gnomac@nayzer974.github.io/lib/motionTokens.js) |  | Motion tokens: one set of durations and curves for the whole desktop, so a window, the dock, Spotlight, the island and a workspace change feel like one physical system. | `animationTimeline.js`, `diagnostics.js`, `missionControl.js`, `schemeFade.js`, `whatsNew.js`, `windowMotion.js` … |
 | [`mprisClient.js`](../extension/gnomac@nayzer974.github.io/lib/mprisClient.js) |  | A small MPRIS client, straight over D-Bus, for the Dynamic Island. | `dynamicIsland.js` |
 | [`notchPages.js`](../extension/gnomac@nayzer974.github.io/lib/notchPages.js) |  | More Dynamic Island pages: system stats, quick actions, clipboard, and the "idle home" shown in place of the player when nothing is playing. | `widgetTypes.js`, `dynamicIsland.js` |
 | [`notchViews.js`](../extension/gnomac@nayzer974.github.io/lib/notchViews.js) |  | Extra views of the Dynamic Island, as in Alcove / Boring Notch: - MonthCalendar: the current month with today highlighted, - PomodoroTimer: focus/break countdown shown… | `widgetTypes.js`, `dynamicIsland.js` |
@@ -291,6 +291,7 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`prayerSchedule.js`](../extension/gnomac@nayzer974.github.io/lib/prayerSchedule.js) |  | The prayer times of a day as real moments (GLib.DateTime), which prayer is current and which is next, and the alerts that fire at each prayer. | `prayerPage.js`, `dynamicIsland.js` |
 | [`prayerTimes.js`](../extension/gnomac@nayzer974.github.io/lib/prayerTimes.js) | ✓ | Prayer times, computed on the machine from the sun's position: no network, no account. | `prayerPage.js`, `prayerPrefs.js`, `prayerSchedule.js`, `dynamicIsland.js` |
 | [`reveal.js`](../extension/gnomac@nayzer974.github.io/lib/reveal.js) |  | The desktop is REVEALED in two beats, shared by the unlock transition and the start-up: | `bootShutdown.js`, `lockScreen.js` |
+| [`schemeFade.js`](../extension/gnomac@nayzer974.github.io/lib/schemeFade.js) |  | The fade between light and dark (macOS): withFade(change) captures the frame as it is, lays that picture over the screen, runs `change` (which sets the colour scheme),… | `notchPages.js`, `appearance.js` |
 | [`session.js`](../extension/gnomac@nayzer974.github.io/lib/session.js) |  | Session actions for the system menu and Spotlight. | `spotlight.js`, `topbar.js` |
 | [`shaderEffect.js`](../extension/gnomac@nayzer974.github.io/lib/shaderEffect.js) |  | GLSLEffect: the base class of every GNOMAC shader. | `glass.js`, `lensEffect.js` |
 | [`shakeSpec.js`](../extension/gnomac@nayzer974.github.io/lib/shakeSpec.js) | ✓ | The shake of a refused password (macOS: the password field shakes sideways). | `lockScreen.js` |

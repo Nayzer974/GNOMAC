@@ -12,6 +12,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {press} from '../lib/motion.js';
+import {cancelFade, withFade} from '../lib/schemeFade.js';
 import {t} from '../lib/i18n.js';
 
 // macOS names and swatches, mapped to GNOME's accent-color enum.
@@ -61,7 +62,7 @@ export class Appearance {
             ['default', t('Auto', 'Auto')],
             ['prefer-light', t('Light', 'Clair')],
             ['prefer-dark', t('Dark', 'Sombre')],
-        ], value => this._interface.set_string('color-scheme', value));
+        ], value => withFade(() => this._interface.set_string('color-scheme', value)));
         this._root.add_child(this._scheme);
 
         this._root.add_child(new St.Label({style_class: 'gnomac-appearance-sub',
@@ -115,6 +116,7 @@ export class Appearance {
     }
 
     disable() {
+        cancelFade();
         for (const [object, id] of this._ids)
             object.disconnect(id);
         this._ids = [];

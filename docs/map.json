@@ -587,7 +587,8 @@
       "description": "\"Appearance\" section of the Control Center, as in the macOS 27 Appearance settings: accent colour, light/dark/auto, Liquid Glass clear/tinted and the icon & widget style, all one click away from the menu bar.",
       "imports": [
         "extension/gnomac@nayzer974.github.io/lib/i18n.js",
-        "extension/gnomac@nayzer974.github.io/lib/motion.js"
+        "extension/gnomac@nayzer974.github.io/lib/motion.js",
+        "extension/gnomac@nayzer974.github.io/lib/schemeFade.js"
       ],
       "settings": [
         "dock-icon-style",
@@ -1286,6 +1287,7 @@
         "extension/gnomac@nayzer974.github.io/lib/animationTimeline.js",
         "extension/gnomac@nayzer974.github.io/lib/diagnostics.js",
         "extension/gnomac@nayzer974.github.io/lib/missionControl.js",
+        "extension/gnomac@nayzer974.github.io/lib/schemeFade.js",
         "extension/gnomac@nayzer974.github.io/lib/whatsNew.js",
         "extension/gnomac@nayzer974.github.io/lib/windowMotion.js",
         "extension/gnomac@nayzer974.github.io/modules/dock.js",
@@ -1324,7 +1326,8 @@
       "imports": [
         "extension/gnomac@nayzer974.github.io/lib/clipboardHistory.js",
         "extension/gnomac@nayzer974.github.io/lib/i18n.js",
-        "extension/gnomac@nayzer974.github.io/lib/motion.js"
+        "extension/gnomac@nayzer974.github.io/lib/motion.js",
+        "extension/gnomac@nayzer974.github.io/lib/schemeFade.js"
       ],
       "settings": [],
       "usedBy": [
@@ -1498,6 +1501,23 @@
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/modules/bootShutdown.js",
         "extension/gnomac@nayzer974.github.io/modules/lockScreen.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/schemeFade.js",
+      "description": "The fade between light and dark (macOS): withFade(change) captures the frame as it is, lays that picture over the screen, runs `change` (which sets the colour scheme), and fades the picture out in 300 ms, so the new look comes up under it instead of replacing the old one in one frame. It only helps: the fade waits for the shell to come back from its theme reload; with \"Reduce animation\" `change` just runs, when the capture fails `change` just runs, and a second switch in the middle ends the first overlay. It covers the switches GNOMAC makes (the Appearance control, the island's Dark Mode); a switch made elsewhere (GNOME's own settings) is not seen before it happens, so it cannot be captured.",
+      "exports": [
+        "cancelFade",
+        "withFade"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/motionTokens.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/notchPages.js",
+        "extension/gnomac@nayzer974.github.io/modules/appearance.js"
       ]
     },
     {

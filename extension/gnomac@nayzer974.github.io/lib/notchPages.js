@@ -13,6 +13,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {clearClipboard, clipboardItems, copyText, onClipboardChange} from './clipboardHistory.js';
 import {COLORS, colorChip, css, lighten, press} from './motion.js';
 import {t} from './i18n.js';
+import {withFade} from './schemeFade.js';
 
 // ---------------------------------------------------------------- helpers
 
@@ -156,8 +157,8 @@ const TOGGLES = [
         id: 'dark', icon: 'weather-clear-night-symbolic', label: t('Dark Mode', 'Mode sombre'), color: COLORS.indigo,
         get: async () => new Gio.Settings({schema_id: 'org.gnome.desktop.interface'})
             .get_string('color-scheme') === 'prefer-dark',
-        set: async on => new Gio.Settings({schema_id: 'org.gnome.desktop.interface'})
-            .set_string('color-scheme', on ? 'prefer-dark' : 'default'),
+        set: async on => withFade(() => new Gio.Settings({schema_id: 'org.gnome.desktop.interface'})
+            .set_string('color-scheme', on ? 'prefer-dark' : 'default')),
     },
     {
         id: 'night', icon: 'night-light-symbolic', label: t('Night Shift', 'Lumière nocturne'), color: COLORS.orange,
