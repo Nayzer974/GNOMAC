@@ -68,6 +68,10 @@ for file in "$EXT/metadata.json" "$EXT/whatsnew.json"; do
     python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$file" || fail "${file#"$ROOT"/}"
 done
 
+step "Performance budget checker"
+python3 tools/test-perf-check.py >/dev/null || fail "tools/test-perf-check.py"
+echo "  perf check tests passed"
+
 step "Code map (docs/MAP.md, docs/map.json)"
 python3 "$ROOT/tools/gen-map.py" --check || fail "the code map is out of date: run make map and commit it"
 

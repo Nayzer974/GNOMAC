@@ -1,0 +1,27 @@
+{
+  "about": "The limits of the performance budget (tools/perf-check.sh). They are this machine's, with room: measured on 2026-11-28, three runs, a Ryzen laptop, the test shell at 1920x1080 with every module on. `measured` says what was seen so that a limit can be chosen again on purpose; change a limit only when the cost is meant to go up, and say why in the commit.",
+  "measured": {
+    "idle_cpu_pct": [0.83, 0.93, 0.83],
+    "idle_frames_per_s": [1, 1.07, 1],
+    "locked_cpu_pct": [0.9, 0.9, 0.9],
+    "locked_frames_per_s": [1, 1, 1],
+    "unlocked_cpu_pct": [0.9, 0.9, 0.9],
+    "rss_mb": [297.0, 295.7, 296.9],
+    "rss_growth_mb": [2.0, 2.3, 4.8],
+    "startup_ms": [485, 367, 368],
+    "startup_longest_block_ms": [57, 50, 52],
+    "startup_modules": [26, 26, 26]
+  },
+  "limits": {
+    "idle_cpu_pct": {"max": 2.0, "unit": "%", "why": "CPU of the shell, as a share of one core, over 30 s with nothing happening"},
+    "idle_frames_per_s": {"max": 2, "unit": "/s", "why": "frames painted at rest: the clock is one a second; a second thing that repaints shows here first"},
+    "locked_cpu_pct": {"max": 2.0, "unit": "%", "why": "the lock screen must not cost more than the desktop"},
+    "locked_frames_per_s": {"max": 2, "unit": "/s", "why": "the lock screen repaints its clock once a second and nothing else"},
+    "unlocked_cpu_pct": {"max": 2.0, "unit": "%", "why": "after an unlock nothing keeps running"},
+    "rss_mb": {"max": 450, "unit": "MB", "why": "resident memory of the shell at rest"},
+    "rss_growth_mb": {"max": 20, "unit": "MB", "why": "memory held after 5 locks and unlocks and a collection of the garbage (the noise seen is +-3)"},
+    "startup_ms": {"max": 900, "unit": "ms", "why": "all the modules built at login"},
+    "startup_longest_block_ms": {"max": 100, "unit": "ms", "why": "the longest stretch the shell was blocked while they were built: a module must not block"},
+    "startup_modules": {"min": 24, "unit": "", "why": "a module that no longer starts must not pass for a faster start-up"}
+  }
+}

@@ -31,6 +31,7 @@ tools/                tests, the smoke test harness, the map generator
 make check     # static checks + pure tests + installer test + GNOME API name check (tools/check.sh)
 make smoke     # a real headless GNOME Shell with this checkout's extension, driven by a script
 make map       # regenerate docs/MAP.md and docs/map.json
+tools/perf-check.sh      # the performance budget (tools/perf-budget.json): CPU and frames at rest, memory after locks, start-up; ~5 min on a quiet machine
 SMOKE_MONITORS='1920x1080 1280x800' make smoke     # several displays
 SMOKE_DRIVER=tools/probes/shortcuts.js tools/smoke-test.sh   # your own scenario (tools/probe-kit.js)
 ```

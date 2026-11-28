@@ -613,6 +613,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`gen-map.py`](../tools/gen-map.py) | Builds the map of GNOMAC from the code itself: docs/MAP.md (for people) and docs/map.json (for programs and AI agents). |
 | [`make_hello.py`](../tools/make_hello.py) | Turn greeting words into SVG path data using the OFL font Sacramento, so the extension can draw them (no font needs to be installed). |
 | [`make_plymouth_logo.py`](../tools/make_plymouth_logo.py) | Render plymouth/gnomac/logo.png from icons/apple.svg's path: glass-white body with a soft vertical shading and a fading reflection underneath (same look as the start-up animation). |
+| [`perf-check.sh`](../tools/perf-check.sh) | The performance budget: a real headless shell with this checkout's extension measures what it costs at rest (CPU and painted frames, on the desktop and under the lock screen), whether lock and unlock… |
 | [`prefs-smoke.js`](../tools/prefs-smoke.js) | Builds the prayer part of the preferences in a small window of its own and drives it, so a typing mistake or a broken search shows up in a test. |
 | [`probe-kit.js`](../tools/probe-kit.js) | Helpers for writing your own scenario for the headless GNOME Shell of tools/smoke-test.sh: wait, log, screenshots, a virtual keyboard and pointer, a real window, and a look at the modal grab that… |
 | [`smoke-driver.js`](../tools/smoke-driver.js) | Test driver for tools/smoke-test.sh. It is copied into a throw-away copy of the extension and run inside a headless GNOME Shell: it opens and closes every panel that has an open/close pair, turns… |
@@ -622,6 +623,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`test-install.sh`](../tools/test-install.sh) | Runs install.sh --update and uninstall.sh in a throw-away home (own D-Bus, in-memory settings), and the login screen sync script as an ordinary user, to check that: - a gnomac.css of your own… |
 | [`test-island-logic.js`](../tools/test-island-logic.js) | The transport buttons of the island (lib/mprisClient.js skipControl). |
 | [`test-island-logic.mjs`](../tools/test-island-logic.mjs) | Pure logic of the island that has no need of the shell: the transport buttons and the clipboard history. |
+| [`test-perf-check.py`](../tools/test-perf-check.py) | Tests of tools/perf/check.py on logs written here: nothing needs a shell. |
 | [`test-prayer-schedule.js`](../tools/test-prayer-schedule.js) | Checks lib/prayerSchedule.js: which prayer is current and next, the wall clock around a daylight-saving change, and the alerts. |
 | [`test-prayer.mjs`](../tools/test-prayer.mjs) | Checks lib/prayerTimes.js against reference timetables from the Aladhan API (api.aladhan.com, fetched for the dates below). |
 | [`test-shake.mjs`](../tools/test-shake.mjs) | A refused password: three back-and-forths over 240 ms, damped, ending exactly where it began. |

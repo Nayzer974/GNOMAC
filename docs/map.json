@@ -3422,6 +3422,10 @@
       "description": "Render plymouth/gnomac/logo.png from icons/apple.svg's path: glass-white body with a soft vertical shading and a fading reflection underneath (same look as the start-up animation)."
     },
     {
+      "file": "tools/perf-check.sh",
+      "description": "The performance budget: a real headless shell with this checkout's extension measures what it costs at rest (CPU and painted frames, on the desktop and under the lock screen), whether lock and unlock…"
+    },
+    {
       "file": "tools/prefs-smoke.js",
       "description": "Builds the prayer part of the preferences in a small window of its own and drives it, so a typing mistake or a broken search shows up in a test."
     },
@@ -3456,6 +3460,10 @@
     {
       "file": "tools/test-island-logic.mjs",
       "description": "Pure logic of the island that has no need of the shell: the transport buttons and the clipboard history."
+    },
+    {
+      "file": "tools/test-perf-check.py",
+      "description": "Tests of tools/perf/check.py on logs written here: nothing needs a shell."
     },
     {
       "file": "tools/test-prayer-schedule.js",
