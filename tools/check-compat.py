@@ -33,7 +33,8 @@ SEARCH = ["/usr/lib/gnome-shell", "/usr/lib/girepository-1.0",
 
 # Names the code already guards (it tests for them or falls back), and names
 # GJS provides itself without a typelib entry.
-GUARDED = {"Shell.GLSLEffect", "Shell.SnippetHook"}
+# (Gio.DesktopAppInfo moved to GioUnix in GLib 2.86: lib/notificationOpen.js and modules/breach.js try GioUnix first.)
+GUARDED = {"Shell.GLSLEffect", "Shell.SnippetHook", "Gio.DesktopAppInfo"}
 GJS_NATIVE = {"Gio.DBus"}
 GJS_NATIVE_NAMESPACES = {"cairo"}
 

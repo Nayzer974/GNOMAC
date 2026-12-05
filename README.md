@@ -206,6 +206,8 @@ Pochette, égaliseur teinté par la musique, minuteur, notifications (en file d'
 
 **Dix-sept types de widgets** : horloge, horloge analogique, horloge mondiale, batterie, calendrier, rappels, notes, météo, prévisions sur 3 jours, lecture en cours, système, activité (courbes processeur et mémoire en direct), minuteur, progression (jour, semaine, mois, année), compte à rebours, photo et raccourcis d'apps.
 
+**Coins actifs** (préférences › Coins actifs, rien par défaut) : pousser le pointeur dans un coin ouvre Mission Control, le bureau (puis ramène les fenêtres), le centre de notifications, les applications ou le Launchpad, verrouille ou éteint les écrans ; le même coin referme.
+
 Clic droit sur le bureau › **Modifier les widgets…** :
 
 - les tuiles frémissent au-dessus d'une **grille de points** ; le badge **−** retire, la poignée change la taille, la galerie ajoute ;
@@ -260,6 +262,14 @@ Dans la palette, on choisit avec la souris, avec les flèches puis Entrée, ou a
 | Encoche | Survol : tableau de bord (accueil, système, actions, presse-papiers, minuteur, étagère) |
 | Fonds d'écran | `Super + W` : carrousel et transition en cercle |
 | Écrans | `Super + Ctrl + D` : écran principal, placement (gauche, droite, haut, bas), miroir, un seul écran ; s'ouvre sur tous les écrans à la fois |
+| Thème complet | `Super + Ctrl + N` : active ou coupe le thème complet choisi (retour au thème de base) ; aussi dans Spotlight (« thème ») et les préférences |
+| Forcer à quitter | `Super + Alt + Échap` ou menu pomme : choisir une application qui ne répond plus, confirmer |
+| Menus d'app | Spotify, navigateurs, Fichiers, terminaux, VS Code, Sublime Text, Kate, VLC, LibreOffice (Writer, Calc, Impress), GIMP, Krita, Inkscape, Dolphin, Discord, Telegram |
+| Coins des fenêtres | Arrondis (14 px, réglable) sur toutes les fenêtres, même carrées ; carrés quand elles sont agrandies ou en plein écran |
+| Pipette | `Super + Alt + C` ou « pipette » dans Spotlight : la couleur sous le pointeur est copiée en `#RRGGBB` |
+| Garder éveillé | Tuile du Centre de contrôle ou « éveillé » dans Spotlight : l'écran ne se met plus en veille |
+| Émojis | Dans Spotlight, `:sourire` ou `emoji feu`, Entrée pour copier |
+| Clic sur le fond d'écran | En option : montre le bureau, un second clic ramène les fenêtres |
 | Capture | `Impr. écran` : barre de capture façon macOS |
 | Aperçu rapide | `Espace` sur un fichier dans Fichiers (installer `sushi` : `sudo pacman -S sushi`) |
 
@@ -346,8 +356,9 @@ Tous tes appareils reçoivent la mise à jour de la même façon : il suffit que
 
 ## Personnaliser le thème
 
-Trois niveaux, tous **sans se déconnecter** (guide complet : [docs/THEMING.md](docs/THEMING.md)) :
+Quatre niveaux, tous **sans se déconnecter** (guide complet : [docs/THEMING.md](docs/THEMING.md)) :
 
+0. **Un thème complet** (Préférences › Thème complet, `Super + Ctrl + N`, ou « thème » dans Spotlight) : couleurs, verre, formes, texte et vitesse changent d'un coup. **Un seul est actif à la fois** ; coupé, GNOMAC retrouve son allure de base. Le premier fourni est **Netrunner** (cyan glacial sur noir-bleu, verre net, angles coupés, texte monospace) ; il donne aussi ses couleurs à **kitty** (sans toucher à tes propres réglages, et elles reviennent quand tu coupes le thème). Les tiens se déposent dans `~/.config/gnomac/themes/` : un fichier `.json` par thème, au format décrit dans [docs/THEME-FORMAT.md](docs/THEME-FORMAT.md).
 1. **Préférences › Thème** : couleur d'accentuation, style des angles, ombres, taille du texte, police, densité des listes.
 2. **`~/.config/gnomac/user.css`** : ton propre CSS, créé au premier lancement avec des exemples ; il s'applique **dès que tu enregistres**, gagne toujours sur le thème d'origine, et une faute de syntaxe est ignorée avec une notification. Ouvre-le par Spotlight (« thème ») ou le bouton des préférences.
 3. **Le code** : `stylesheet.css`, `modules/`, `lib/` dans le dossier de l'extension, ou dans un clone du dépôt pour garder tes changements après une mise à jour.
@@ -438,6 +449,7 @@ L'extension est découpée en modules indépendants (`modules/dock.js`, `dynamic
 
 ## Crédits et licence
 
+- La réfraction pilotée par l'indice et les styles de reflet du Liquid Glass s'inspirent du plugin [hyprliquid](https://github.com/zaregototsukai/hyprliquid) (BSD-3-Clause, notice dans [docs/liquid-glass.md](docs/liquid-glass.md)).
 - Inspiré de [RevoShell](https://github.com/vzbc/revo-shell) (Hyprland / Quickshell) pour l'allure et de [Gnomintosh](https://github.com/jothi-prasath/gnomintosh) pour l'idée. L'analyse complète est dans [docs/ANALYSIS.md](docs/ANALYSIS.md) : GNOMAC ne dépend ni de Hyprland ni de Quickshell, et son installeur ne laisse aucun mot de passe sur le disque.
 - **GNOMAC n'est pas affilié à Apple.** « macOS », « Golden Gate », « Spotlight », « Launchpad », « Dynamic Island » et « Stage Manager » sont des marques d'Apple Inc., utilisées ici à titre descriptif. GNOMAC n'inclut ni la police SF Pro, ni les icônes, ni les fonds d'écran d'Apple : leur licence interdit de les redistribuer. L'installeur utilise la police **Inter**. Le logo pomme inclus est un simple symbole vectoriel ; remplace-le par le pont Golden Gate dans les préférences si tu préfères ne pas l'afficher.
 - Le logo (barre de menus, démarrage, Plymouth, extinction) est **tracé d'après une image de référence** par `tools/trace_logo.py` (recouvrement de 99,5 % avec l'original), avec un dégradé de verre et un reflet qui s'estompe dessous ; `tools/make_plymouth_logo.py` en tire l'image du démarrage Plymouth. Les mots d'accueil du démarrage sont tracés d'après la police script **Sacramento** (Astigmatic), sous licence **SIL Open Font License 1.1**, convertie en dessins vectoriels par `tools/make_hello.py`.

@@ -16,7 +16,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {GlassSurface} from './glass.js';
+import {GlassSurface, glassBlur} from './glass.js';
 import {GlassContainer} from './glassContainer.js';
 import {glassPerformance} from './glassPerformance.js';
 import {BenchCancelled, benchInterval, benchSleep} from './benchControl.js';
@@ -74,7 +74,7 @@ function build(root, n, grouped, blur, glass) {
 async function measure(n, grouped, settings) {
     const root = new St.Widget({reactive: false});
     Main.layoutManager.uiGroup.add_child(root);
-    const {list, groups} = build(root, n, grouped, settings.get_int('glass-blur'), {radius: 18});
+    const {list, groups} = build(root, n, grouped, glassBlur(settings), {radius: 18});
     let frames = 0;
     const stageId = global.stage.connect('after-paint', () => frames++);
     const stopRepaint = benchInterval(16, () => list.forEach(s => s.queue_redraw()));

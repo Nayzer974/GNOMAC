@@ -74,6 +74,17 @@ echo "  perf check tests passed"
 python3 tools/test-visual-compare.py >/dev/null || fail "tools/test-visual-compare.py"
 echo "  visual compare tests passed"
 
+step "No personal theme in the repository"
+# Themes inspired by a game or a brand are personal: they live in
+# ~/.config/gnomac/themes/ and never in the extension, its themes or its tools.
+# (A word here is enough to stop a commit; the list is short on purpose.)
+if grep -rIilE 'black[ _-]?ice|arasaka|netwatch|night ?city|militech|cyberpunk' "$EXT" tools --exclude=check.sh >"$TMP/brands"; then
+    fail "names of a game or a brand in the repository (personal themes go to ~/.config/gnomac/themes/):"
+    sed 's/^/    /' "$TMP/brands"
+else
+    echo "  none"
+fi
+
 step "Code map (docs/MAP.md, docs/map.json)"
 python3 "$ROOT/tools/gen-map.py" --check || fail "the code map is out of date: run make map and commit it"
 
@@ -93,7 +104,7 @@ else
     echo "  gjs not found, schedule test skipped"
 fi
 
-step "Island logic, display layouts, weather switch, covers"
+step "Island logic, display layouts, theme engine, weather switch, covers"
 if command -v node >/dev/null; then
     node tools/test-island-logic.mjs >/dev/null || fail "tools/test-island-logic.mjs"
     node tools/test-shake.mjs >/dev/null || fail "tools/test-shake.mjs"
@@ -102,10 +113,20 @@ if command -v node >/dev/null; then
     node tools/test-settings-port-spec.mjs >/dev/null || fail "tools/test-settings-port-spec.mjs"
     node tools/test-throttle.mjs >/dev/null || fail "tools/test-throttle.mjs"
     node tools/test-display-layout.mjs >/dev/null || fail "tools/test-display-layout.mjs"
+    node tools/test-theme-engine.mjs >/dev/null || fail "tools/test-theme-engine.mjs"
+    node tools/test-hud-text.mjs >/dev/null || fail "tools/test-hud-text.mjs"
+    node tools/test-sysinfo.mjs >/dev/null || fail "tools/test-sysinfo.mjs"
+    node tools/test-node-metrics.mjs >/dev/null || fail "tools/test-node-metrics.mjs"
+    node tools/test-settings-spec.mjs >/dev/null || fail "tools/test-settings-spec.mjs"
+    node tools/test-control-spec.mjs >/dev/null || fail "tools/test-control-spec.mjs"
+    node tools/test-breach-spec.mjs >/dev/null || fail "tools/test-breach-spec.mjs"
+    node tools/test-corners-spec.mjs >/dev/null || fail "tools/test-corners-spec.mjs"
+    node tools/test-app-menus.mjs >/dev/null || fail "tools/test-app-menus.mjs"
+    node tools/test-emoji.mjs >/dev/null || fail "tools/test-emoji.mjs"
     node tools/test-island-logic.mjs | tail -1
 fi
 if [[ "${CHECK_GJS:-1}" == 1 ]] && command -v gjs >/dev/null; then
-    for t in test-island-logic test-weather test-cover; do
+    for t in test-island-logic test-weather test-cover test-theme-import; do
         gjs -m "tools/$t.js" >"$TMP/$t.log" 2>&1 || { fail "tools/$t.js"; tail -8 "$TMP/$t.log"; continue; }
         echo "  $t: $(tail -n 1 "$TMP/$t.log")"
     done
@@ -119,6 +140,14 @@ if [[ "${CHECK_GJS:-1}" == 1 ]]; then
     tail -n 1 "$TMP/install.log"
 else
     echo "  skipped (CHECK_GJS=0)"
+fi
+
+step "Real-session deploy and restore (private bus, throw-away home)"
+if [[ "${CHECK_GJS:-1}" == 1 ]] && command -v dbus-run-session >/dev/null && command -v dconf >/dev/null; then
+    tools/test-real-session.sh >"$TMP/real-session.log" 2>&1 || { fail "tools/test-real-session.sh"; grep FAIL "$TMP/real-session.log"; }
+    grep -E "all real-session tests passed|FAILED" "$TMP/real-session.log" | tail -n 1
+else
+    echo "  skipped (needs dbus-run-session and dconf)"
 fi
 
 step "Names used from GNOME's libraries"

@@ -6,17 +6,62 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {WeatherSource} from './weather.js';
 import {COLORS, css} from './motion.js';
 import {t} from './i18n.js';
+import {themeState} from './themeState.js';
+import {moduleCode} from './hudText.js';
 
 const label = (text, styleClass) => new St.Label({text, style_class: styleClass});
 const column = () => new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, y_expand: true});
 
+// The code of the node being built ("CLK*01"): set by the widget manager just
+// before it calls a type's build(), read by titleLabel() while it runs.
+let nextCode = null;
+
+export function withCode(code, build) {
+    nextCode = code ?? null;
+    try {
+        return build();
+    } finally {
+        nextCode = null;
+    }
+}
+
 // A title in the widget's accent colour, as the system widgets of macOS do.
+// With a complete theme on it is a HUD label: an identifier, the title in
+// capitals, and a hairline under it.
 export function titleLabel(text, accent) {
+    if (themeState.nodes) {
+        // The head of a node, as on the mock-up: the code, the title under it in
+        // small steel capitals, and a hairline.
+        const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, style_class: 'gnomac-node-head'});
+        const code = label(nextCode ?? moduleCode(text), 'gnomac-node-code');
+        const title = label(text.toUpperCase(), 'gnomac-node-title');
+        for (const l of [code, title])
+            l.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+        box.add_child(code);
+        box.add_child(title);
+        box.add_child(new St.Widget({style_class: 'gnomac-hud-rule', x_expand: true}));
+        box.setTitle = value => {
+            title.text = value.toUpperCase();
+        };
+        return box;
+    }
+    if (themeState.palette) {
+        const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, style_class: 'gnomac-widget-hud-head'});
+        const row = new St.BoxLayout({x_expand: true});
+        for (const part of [label(nextCode ?? moduleCode(text), 'gnomac-widget-hud-code'), label(` // ${text.toUpperCase()}`, 'gnomac-widget-hud-title')]) {
+            part.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;   // an identifier is never cut
+            row.add_child(part);
+        }
+        box.add_child(row);
+        box.add_child(new St.Widget({style_class: 'gnomac-hud-rule', x_expand: true}));
+        return box;
+    }
     const title = label(text, 'gnomac-widget-title');
     if (accent)
         title.set_style(`color: ${css(accent, 0.95)};`);

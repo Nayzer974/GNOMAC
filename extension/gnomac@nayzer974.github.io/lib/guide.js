@@ -1,6 +1,6 @@
 // "Guide GNOMAC": a glass sheet with every shortcut and gesture of the
 // project, found by typing "guide" in Spotlight. Same content as the README. The keys that are settings (tile, layout, Stage Manager, Mission
-// Control, quit, Spotlight, wallpaper) are read from them when the Guide opens (lib/guideKeys.js): a row's third item is its id, the fourth a
+// Control, quit, force quit, Spotlight, wallpaper) are read from them when the Guide opens (lib/guideKeys.js): a row's third item is its id, the fourth a
 // suffix that stays as written.
 
 import Clutter from 'gi://Clutter';
@@ -22,7 +22,10 @@ const SECTIONS = () => [
         ['⌃⌘ T  ·  1–9', t('Pick a layout by its number', 'Choisir une disposition par son numéro'), 'layout', '  ·  1–9'],
         ['⌃⌘ M', t('Stage Manager: the active window on stage, the others in a strip', 'Stage Manager : la fenêtre active au centre, les autres en bande à gauche'), 'stage-manager'],
         ['⌘ F3', t('Mission Control: every window of the workspace in a grid', 'Mission Control : toutes les fenêtres de l’espace en grille'), 'mission-control'],
+        ['⌃⌘ D', t('Displays: main display, placement, mirror, one display only', 'Écrans : écran principal, placement, miroir, un seul écran')],
+        ['⌃⌘ N', t('Complete theme on / off (back to the base theme)', 'Thème complet activé / coupé (retour au thème de base)')],
         ['⌘ ⇥', t('Switch app', 'Changer d’application')],
+        ['⌥⌘ Esc', t('Force an app to quit', 'Forcer une app à quitter'), 'force-quit'],
         ['⌘ Q', t('Quit the active app', 'Quitter l’app active'), 'quit'],
         ['Space', t('Quick Look in Files (needs the sushi package)', 'Aperçu rapide dans Fichiers (paquet sushi requis)')],
     ]],

@@ -18,7 +18,7 @@ schemas:
 # Package for extensions.gnome.org.
 zip:
 	gnome-extensions pack --force --extra-source=lib --extra-source=modules \
-		--extra-source=icons --out-dir=dist $(SRC)
+		--extra-source=icons --extra-source=templates --extra-source=themes --out-dir=dist $(SRC)
 
 # Test inside a nested GNOME Shell window without logging out.
 nested: install

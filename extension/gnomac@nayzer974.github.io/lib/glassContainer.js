@@ -14,6 +14,7 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {themeState} from './themeState.js';
 import {GlassSurface, liveSurfaces} from './glass.js';
 import {TOKENS} from './glassTokens.js';
 
@@ -157,7 +158,7 @@ class GlassContainer extends GlassSurface {
         const radii = [];
         list.forEach((r, i) => {
             regions[i] = [r.bounds.x, r.bounds.y, Math.max(0, r.bounds.width), Math.max(0, r.bounds.height)];
-            radii[i] = r.radius;
+            radii[i] = themeState.radius(r.radius);
         });
         this._userParams.regions = regions;
         this._userParams.regionRadii = radii;

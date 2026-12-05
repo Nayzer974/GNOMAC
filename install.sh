@@ -83,6 +83,23 @@ mkdir -p "$EXT_DST"
 cp -r "$EXT_SRC/." "$EXT_DST/"
 glib-compile-schemas "$EXT_DST/schemas"
 
+# The theme's console (a program of its own, console/gnomac-console.js): a desktop entry so that the
+# dock and the shell know its windows. (It lives next to the extension and goes with it.)
+APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+mkdir -p "$APPS_DIR"
+cat > "$APPS_DIR/org.gnomac.Console.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Console
+Comment=A terminal drawn in the style of the GNOMAC theme
+Exec=gjs -m $EXT_DST/console/gnomac-console.js
+Icon=utilities-terminal
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupWMClass=org.gnomac.Console
+NoDisplay=true
+DESKTOP
+
 enable_extension() {
   local uuid="$1"
   # A freshly copied extension is unknown to a running Wayland session, so

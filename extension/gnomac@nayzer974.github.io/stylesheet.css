@@ -2528,6 +2528,42 @@
 }
 .gnomac-wn-button:hover { background-color: rgba(255, 255, 255, 0.32); }
 
+/* ------------------------------------------------------------ Force Quit */
+
+.gnomac-forcequit-list {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 4px;
+    spacing: 2px;
+}
+
+.gnomac-forcequit-row {
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: #f5f5f7;
+}
+
+.gnomac-forcequit-row:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.gnomac-forcequit-row:selected {
+    background-color: rgba(49, 91, 220, 0.88);
+}
+
+.gnomac-forcequit-line {
+    spacing: 10px;
+}
+
+/* (two classes: it must win over the plain panel button) */
+.gnomac-displays-button.gnomac-forcequit-quit {
+    background-color: rgba(215, 58, 48, 0.9);
+}
+
+.gnomac-displays-button.gnomac-forcequit-quit:hover {
+    background-color: rgba(230, 70, 60, 1);
+}
+
 /* ------------------------------------------------------------ Displays panel */
 
 .gnomac-displays-backdrop {
@@ -2611,3 +2647,60 @@
 .gnomac-displays-button:insensitive {
     color: rgba(255, 255, 255, 0.35);
 }
+
+/* HUD parts (complete themes): the head of a widget, a hairline, small labels. */
+.gnomac-widget-hud-head { spacing: 0; padding-bottom: 4px; }
+.gnomac-widget-hud-code { font-size: 7.5pt; font-weight: 700; color: rgba(255, 255, 255, 0.55); }
+.gnomac-widget-hud-title { font-size: 7.5pt; font-weight: 700; color: rgba(255, 255, 255, 0.8); }
+.gnomac-hud-rule { height: 1px; background-color: rgba(255, 255, 255, 0.2); margin-top: 3px; }
+.gnomac-hud-tag { font-size: 7pt; font-weight: 700; color: rgba(255, 255, 255, 0.5); }
+
+/* Node widgets (complete themes with widgets.style = "node"). */
+.gnomac-node-host { font-size: 15pt; font-weight: 700; color: white; padding: 2px 0 6px 0; }
+.gnomac-node-key { font-size: 9pt; font-weight: 600; color: rgba(255, 255, 255, 0.62); }
+.gnomac-node-val { font-size: 10.5pt; font-weight: 600; color: white; }
+.gnomac-node-small { font-size: 9pt; color: rgba(255, 255, 255, 0.62); }
+.gnomac-node-big { font-size: 34pt; font-weight: 700; color: white; padding-right: 14px; }
+.gnomac-node-gauge-row { spacing: 6px; padding: 3px 0; }
+.gnomac-node-tab { background-color: rgba(255, 255, 255, 0.9); padding: 5px 12px; spacing: 10px; }
+.gnomac-node-tab-key { font-size: 8pt; font-weight: 700; color: black; }
+.gnomac-node-tab-val { font-size: 15pt; font-weight: 700; color: black; }
+.gnomac-node-active .gnomac-node-big, .gnomac-node-active .gnomac-node-val, .gnomac-node-active .gnomac-node-small,
+.gnomac-node-active .gnomac-widget-hud-code, .gnomac-node-active .gnomac-widget-hud-title { color: black; }
+.gnomac-node-active .gnomac-hud-rule { background-color: rgba(0, 0, 0, 0.35); }
+.gnomac-node-clock { font-size: 56pt; font-weight: 700; color: white; font-feature-settings: "tnum"; padding-top: 4px; }
+.gnomac-node-clock-seconds { font-size: 22pt; font-weight: 600; color: white; padding: 12px 0 0 6px; }
+.gnomac-node-date { font-size: 11pt; color: rgba(255, 255, 255, 0.62); padding: 2px 0 6px 0; }
+.gnomac-node-dot { width: 9px; height: 9px; border: 2px solid rgba(255, 255, 255, 0.62); background-color: transparent; margin-right: 6px; }
+.gnomac-node-dot:checked { background-color: white; border-color: white; }
+.gnomac-node-head { spacing: 1px; padding-bottom: 6px; }
+.gnomac-node-code { font-size: 11pt; font-weight: 700; color: rgba(255, 255, 255, 0.85); letter-spacing: 1px; }
+.gnomac-node-title { font-size: 8.5pt; font-weight: 500; color: rgba(255, 255, 255, 0.6); }
+.gnomac-dock-key { font-size: 7.5pt; font-weight: 700; color: rgba(255, 255, 255, 0.6); }
+.gnomac-dock-name { font-size: 7pt; font-weight: 600; color: rgba(255, 255, 255, 0.6); letter-spacing: 1px; }
+.gnomac-dock-dot { background-color: white; }
+.gnomac-clock-seconds { font-size: 11pt; font-weight: 600; color: white; padding-left: 2px; }
+.gnomac-node-entry { background-color: rgba(0, 0, 0, 0.6); color: white; border: 1px solid rgba(255, 255, 255, 0.4); padding: 3px 6px; font-size: 10pt; }
+
+/* Node theme header: the menu bar is the mock-up's header (transparent, the notched line is
+   drawn under it by lib/hudOverlay.js); its sizes are set from the screen in topbar.js. */
+#panel.gnomac-nodes { background-color: transparent; border-bottom-width: 0; box-shadow: none; }
+#panel.gnomac-nodes .panel-button { padding: 0 6px; background-color: transparent; box-shadow: none; border-radius: 0; color: white; }
+#panel.gnomac-nodes .gnomac-apple-button { padding-left: 0; }
+#panel.gnomac-nodes .panel-button:hover, #panel.gnomac-nodes .panel-button:focus, #panel.gnomac-nodes .panel-button:active { background-color: rgba(255, 255, 255, 0.08); }
+#panel.gnomac-nodes .system-status-icon { icon-size: 16px; }
+#panel.gnomac-nodes .gnomac-brand-label { font-size: 11.25pt; font-weight: 600; letter-spacing: 2.5px; }
+#panel.gnomac-nodes .gnomac-clock { font-weight: 700; padding: 0; }
+.gnomac-clock-date { font-weight: 500; text-align: right; color: #777d80; padding-right: 22px; }
+#panel.gnomac-nodes .gnomac-clock-seconds { font-weight: 600; text-align: left; color: #ff263f; padding-left: 22px; }
+#panel.gnomac-nodes .gnomac-apple-button { -natural-hpadding: 0; -minimum-hpadding: 0; }
+
+/* Node theme banner: the face is drawn behind it (modules/notifications.js), so the banner
+   itself is transparent and square; its text sits on the solid face (dark on red). */
+.gnomac-notifications-node .notification-banner { width: 478px; margin: 8px 10px 14px 10px; border-radius: 0; background-color: rgba(0, 0, 0, 0); border: none; box-shadow: none; padding: 4px; color: #060708; }
+.gnomac-notifications-node .notification-banner .message-title { font-weight: 700; letter-spacing: 1.5px; color: #060708; }
+.gnomac-notifications-node .notification-banner .message-body, .gnomac-notifications-node .notification-banner .message-content { color: #060708; }
+.gnomac-notifications-node .notification-banner .event-time { color: rgba(6, 7, 8, 0.7); }
+.gnomac-notifications-node .notification-banner .message-close-button, .gnomac-notifications-node .notification-banner .notification-button { border-radius: 0; background-color: #060708; color: #e8e5df; border: none; }
+.gnomac-notifications-node .notification-banner .message-icon, .gnomac-notifications-node .notification-banner .message-media-control { color: #060708; }
+.gnomac-notifications-node .notification-banner .message-source-icon, .gnomac-notifications-node .notification-banner .message-source-title, .gnomac-notifications-node .notification-banner .message-expand-button { color: #060708; }

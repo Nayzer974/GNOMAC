@@ -1,11 +1,44 @@
 [
   {
-    "id": 6,
+    "id": 7,
     "title": [
-      "GNOMAC · a displays panel",
-      "GNOMAC · un panneau Écrans"
+      "GNOMAC · glass, corners and tools",
+      "GNOMAC · verre, coins et outils"
     ],
     "features": [
+      [
+        "Liquid Glass: continuous (squircle) corners, physical refraction with an index of refraction, highlight styles, and two new looks: “clear liquid” and “Revo” (a thick slab that gathers what is behind its edges). Preferences › Liquid Glass. A 2 px offset of the glass on GNOME 51 is fixed",
+        "Liquid Glass : coins continus (squircle), réfraction physique avec indice, styles de reflet, et deux nouveaux rendus : « liquide clair » et « Revo » (une dalle épaisse qui rassemble ce qui est derrière ses bords). Préférences › Liquid Glass. Un décalage de 2 px du verre sur GNOME 51 est corrigé"
+      ],
+      [
+        "Rounded corners on every window (14 px, adjustable); left to the Rounded Window Corners extension when it is on",
+        "Coins arrondis sur toutes les fenêtres (14 px, réglable) ; laissé à l’extension Rounded Window Corners quand elle est active"
+      ],
+      [
+        "Hot corners (Preferences › Hot corners), a Force Quit window (Super + Alt + Esc), menus for VS Code, VLC, LibreOffice, GIMP, Krita, Inkscape, Discord…",
+        "Coins actifs (Préférences › Coins actifs), une fenêtre « Forcer à quitter » (Super + Alt + Échap), des menus pour VS Code, VLC, LibreOffice, GIMP, Krita, Inkscape, Discord…"
+      ],
+      [
+        "Colour picker (Super + Alt + C), Keep Awake in the Control Center, emojis in Spotlight (“:smile”), an optional click on the wallpaper to show the desktop, a switch for each menu bar symbol",
+        "Pipette de couleur (Super + Alt + C), « Garder éveillé » dans le Centre de contrôle, émojis dans Spotlight (« :sourire »), clic sur le fond d’écran pour montrer le bureau (en option), un interrupteur pour chaque symbole de la barre de menus"
+      ]
+    ]
+  },
+  {
+    "id": 6,
+    "title": [
+      "GNOMAC · complete themes, a displays panel",
+      "GNOMAC · thèmes complets, un panneau Écrans"
+    ],
+    "features": [
+      [
+        "Complete themes: colours, glass, shapes, text and speed change at once. Only one theme is on at a time, and switching it off gives GNOMAC's base look back (Preferences › Complete theme, Super + Ctrl + N, or “theme” in Spotlight). The first one shipped is Netrunner: ice-cyan on blue-black, crisp glass, square-cut corners, monospace text. Your own go in ~/.config/gnomac/themes/ (docs/THEME-FORMAT.md)",
+        "Thèmes complets : couleurs, verre, formes, texte et vitesse changent d’un coup. Un seul thème est actif à la fois, et le couper rend à GNOMAC son allure de base (Préférences › Thème complet, Super + Ctrl + N, ou « thème » dans Spotlight). Le premier fourni est Netrunner : cyan glacial sur noir-bleu, verre net, angles coupés, texte monospace. Les tiens vont dans ~/.config/gnomac/themes/ (docs/THEME-FORMAT.md)"
+      ],
+      [
+        "Themes can colour the terminal: with a complete theme on, kitty gets its colours (a file of GNOMAC's included at the end of kitty.conf, your own lines are never touched); with no theme, or with “Apply to the terminal” off, your own colours come back",
+        "Les thèmes peuvent colorer le terminal : avec un thème complet actif, kitty prend ses couleurs (un fichier de GNOMAC inclus à la fin de kitty.conf, tes propres lignes ne sont jamais touchées) ; sans thème, ou « Appliquer aussi au terminal » coupé, tes couleurs reviennent"
+      ],
       [
         "Displays panel (Super + Ctrl + D, or “Displays…” in Spotlight): a map of your screens, make one the main display, place it on the left, right, above or below, turn one off or on, mirror, extend, or keep a single one. It opens on every display at once",
         "Panneau Écrans (Super + Ctrl + D, ou « Écrans… » dans Spotlight) : une carte de tes écrans, définir l’écran principal, placer un écran à gauche, à droite, au-dessus ou en dessous, éteindre ou allumer, dupliquer, étendre, ou n’en garder qu’un. Il s’ouvre sur tous les écrans à la fois"

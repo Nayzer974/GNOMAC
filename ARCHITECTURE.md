@@ -126,6 +126,16 @@ Tout le style est dans `stylesheet.css` (sections titrées par `/* ---------- Ti
 
 Voir [`docs/THEMING.md`](docs/THEMING.md) côté utilisateur. Les classes de GNOMAC commencent par `gnomac-`.
 
+### Les thèmes complets
+
+Au-dessus de ces deux feuilles, un **thème complet** (un fichier `.json`, [`docs/THEME-FORMAT.md`](docs/THEME-FORMAT.md)) change tout d'un coup. **Un seul est actif à la fois** (le réglage `theme-pack` est un identifiant unique) et un interrupteur (`theme-pack-enabled`) le coupe pour rendre l'allure de base :
+
+- `lib/themeEngine.js` (pur, testé par `tools/test-theme-engine.mjs`) valide le thème, refuse le CSS dangereux, et **remappe la feuille de style existante par rôle** (blanc → encre, noir → ombre, gris foncés → surface, bleus d'accent → accent, rayons, tailles de texte) : il n'y a pas de variables dans le CSS de GNOME Shell, donc le moteur substitue les valeurs au lieu de les référencer. Seules les déclarations qui changent sont écrites.
+- `lib/themeLibrary.js` liste les thèmes (fournis dans `themes/`, et ceux de l'utilisateur dans `~/.config/gnomac/themes/`).
+- `modules/themeCustom.js` charge la feuille compilée (fusionnée avec `user.css`, qui reste en dernier), règle l'état partagé `lib/themeState.js` et la vitesse des animations (`setMotionSpeed`), et **reconstruit les modules une fois** quand le verre ou la vitesse changent. Si la feuille est refusée par le shell, il revient seul au thème de base.
+- Le verre lit `themeState` (teinte, flou, réfraction, dispersion, rayons des surfaces) ; sans thème actif, rien n'est modifié.
+- Choix et interrupteur : `lib/themePrefs.js` (préférences), `Super + Ctrl + N`, actions Spotlight. Le plan de la suite : [`docs/PLAN-FULL-CUSTOM.md`](docs/PLAN-FULL-CUSTOM.md).
+
 ## Raccourcis clavier
 
 Un module déclare un raccourci par un réglage de type `as` (`spotlight-shortcut`…) et l'enregistre avec `Main.wm.addKeybinding(clé, réglages, drapeaux, modes, action)`. **Les modes comptent** : le shell ignore un raccourci dont le mode n'est pas celui du moment. Une fenêtre qui prend la main (`Main.pushModal(..., {actionMode: POPUP})`) coupe tous les raccourcis qui ne déclarent pas `POPUP`. Règle de GNOMAC : un raccourci qui ouvre une fenêtre déclare aussi `POPUP`, pour pouvoir la refermer ; les fenêtres d'information laissent passer les raccourcis (`NORMAL | POPUP`).

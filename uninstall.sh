@@ -5,7 +5,8 @@
 #   - the window buttons, fonts, icon/cursor theme, colour scheme, accent colour
 #     and shortcuts, put back to the values recorded at install time
 #     (~/.config/gnomac/backup.json; without it, GNOME's defaults),
-#   - the docks the installer turned off, turned back on.
+#   - the docks the installer turned off, turned back on,
+#   - the extensions a complete theme paused, turned back on.
 # Extensions installed with --extras and the icon/cursor themes stay on disk,
 # only the settings pointing at them are reverted.
 #
@@ -24,9 +25,20 @@ warn() { printf '\033[1;33m!!\033[0m %s\n' "$*" >&2; }
 
 [[ $EUID -ne 0 ]] || { warn "Run as your normal user, not root."; exit 1; }
 
+# A complete theme may have paused other extensions (the user said yes): they
+# come back now, before the settings that list them are gone.
+if [[ -d "$EXT_DST/schemas" ]]; then
+  paused="$(gsettings --schemadir "$EXT_DST/schemas" get org.gnome.shell.extensions.gnomac theme-paused-extensions 2>/dev/null || true)"
+  for ext in $(grep -o "'[^']*'" <<<"$paused" | tr -d "'"); do
+    info "Turning back on $ext (paused by a GNOMAC theme)"
+    gnome-extensions enable "$ext" 2>/dev/null || true
+  done
+fi
+
 info "Turning the extension off and removing it"
 gnome-extensions disable "$UUID" 2>/dev/null || true
 rm -rf "$EXT_DST"
+rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/applications/org.gnomac.Console.desktop"
 
 info "Removing the GTK window controls"
 for version in 3.0 4.0; do
@@ -47,6 +59,17 @@ for version in 3.0 4.0; do
   fi
   rm -f "$CONFIG/gtk-$version/gtk.css.gnomac-backup"
 done
+
+info "Giving kitty its own colours back (if a theme had changed them)"
+kitty_conf="$CONFIG/kitty/kitty.conf"
+if [[ -f "$kitty_conf" ]] && grep -qE '^[[:space:]]*include[[:space:]]+(\./)?gnomac-theme\.conf[[:space:]]*$' "$kitty_conf"; then
+  # Only the two lines GNOMAC added; then the blank line it left before them.
+  sed -i -e '/^# GNOMAC: the colours of the complete theme in use/d' \
+    -e '/^[[:space:]]*include[[:space:]]\+\(\.\/\)\?gnomac-theme\.conf[[:space:]]*$/d' "$kitty_conf"
+  sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$kitty_conf"
+fi
+rm -f "$CONFIG/kitty/gnomac-theme.conf"
+[[ -n "${GNOMAC_NO_RELOAD:-}" ]] || pkill -USR1 -x kitty 2>/dev/null || true
 
 info "Putting your previous GNOME settings back"
 if command -v dconf >/dev/null && command -v python3 >/dev/null; then

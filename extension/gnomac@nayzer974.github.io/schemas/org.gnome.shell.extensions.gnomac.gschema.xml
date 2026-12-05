@@ -17,9 +17,207 @@
       <default><![CDATA[['<Super>space']]]></default>
       <summary>Keyboard shortcut that toggles Spotlight</summary>
     </key>
+    <key name="theme-pack-enabled" type="b">
+      <default>false</default>
+      <summary>Use a complete theme (see theme-pack) instead of GNOMAC's base look; off gives the base look back</summary>
+    </key>
+    <key name="theme-pack" type="s">
+      <default>''</default>
+      <summary>The id of the complete theme to use when theme-pack-enabled is on (only one theme is ever active)</summary>
+    </key>
+    <key name="theme-terminal-sync" type="b">
+      <default>true</default>
+      <summary>Also give the terminal (kitty) the colours of the complete theme that is on</summary>
+    </key>
+    <key name="theme-profile" type="s">
+      <default>''</default>
+      <summary>Layout profile of the complete theme: empty = the theme's own, or corporate, netrunner, security</summary>
+    </key>
+    <key name="theme-ornaments" type="b">
+      <default>true</default>
+      <summary>HUD ornaments of the complete theme (corner indices, frame lines, real data on the screen edges), as its profile says</summary>
+    </key>
+    <key name="theme-settings-backup" type="s">
+      <default>''</default>
+      <summary>The user's own values of the settings a complete theme sets while it is on (JSON), given back when it is switched off</summary>
+    </key>
+    <key name="theme-paused-extensions" type="as">
+      <default>[]</default>
+      <summary>Extensions the complete theme paused (with the user's consent); they are turned back on when the theme is switched off</summary>
+    </key>
+    <key name="theme-toggle-shortcut" type="as">
+      <default><![CDATA[['<Super><Control>n']]]></default>
+      <summary>Keyboard shortcut that switches the complete theme on and off</summary>
+    </key>
+    <key name="enable-corners" type="b">
+      <default>true</default>
+      <summary>Hot corners: an action when the pointer is pushed into a corner of the screen</summary>
+    </key>
+    <key name="corner-top-left" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="mission-control"/>
+        <choice value="desktop"/>
+        <choice value="notifications"/>
+        <choice value="apps"/>
+        <choice value="launchpad"/>
+        <choice value="lock"/>
+        <choice value="display-sleep"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Action of the top left hot corner</summary>
+    </key>
+    <key name="corner-top-right" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="mission-control"/>
+        <choice value="desktop"/>
+        <choice value="notifications"/>
+        <choice value="apps"/>
+        <choice value="launchpad"/>
+        <choice value="lock"/>
+        <choice value="display-sleep"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Action of the top right hot corner</summary>
+    </key>
+    <key name="corner-bottom-left" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="mission-control"/>
+        <choice value="desktop"/>
+        <choice value="notifications"/>
+        <choice value="apps"/>
+        <choice value="launchpad"/>
+        <choice value="lock"/>
+        <choice value="display-sleep"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Action of the bottom left hot corner</summary>
+    </key>
+    <key name="corner-bottom-right" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="mission-control"/>
+        <choice value="desktop"/>
+        <choice value="notifications"/>
+        <choice value="apps"/>
+        <choice value="launchpad"/>
+        <choice value="lock"/>
+        <choice value="display-sleep"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Action of the bottom right hot corner</summary>
+    </key>
+    <key name="enable-force-quit" type="b">
+      <default>true</default>
+      <summary>The Force Quit Applications window</summary>
+    </key>
+    <key name="force-quit-shortcut" type="as">
+      <default><![CDATA[['<Super><Alt>Escape']]]></default>
+      <summary>Shortcut of the Force Quit Applications window</summary>
+    </key>
+    <key name="enable-window-corners" type="b">
+      <default>true</default>
+      <summary>Round the corners of every window (left to the Rounded Window Corners extension when it is on)</summary>
+    </key>
+    <key name="window-corner-radius" type="i">
+      <range min="4" max="30"/>
+      <default>14</default>
+      <summary>Radius of the window corners, in pixels</summary>
+    </key>
+    <key name="enable-color-picker" type="b">
+      <default>true</default>
+      <summary>The colour picker</summary>
+    </key>
+    <key name="enable-keep-awake" type="b">
+      <default>true</default>
+      <summary>Keep Awake in the quick settings</summary>
+    </key>
+    <key name="desktop-click-reveals" type="b">
+      <default>false</default>
+      <summary>A click on the wallpaper shows the desktop, as on macOS</summary>
+    </key>
+    <key name="menubar-wifi" type="b">
+      <default>true</default>
+      <summary>Network symbol in the menu bar</summary>
+    </key>
+    <key name="menubar-battery" type="b">
+      <default>true</default>
+      <summary>Battery in the menu bar</summary>
+    </key>
+    <key name="menubar-focus" type="b">
+      <default>true</default>
+      <summary>Do Not Disturb symbol in the menu bar</summary>
+    </key>
+    <key name="menubar-search" type="b">
+      <default>true</default>
+      <summary>Spotlight magnifier in the menu bar</summary>
+    </key>
+    <key name="menubar-keyboard" type="b">
+      <default>true</default>
+      <summary>Keyboard layout in the menu bar</summary>
+    </key>
+    <key name="pick-color-shortcut" type="as">
+      <default><![CDATA[['<Super><Alt>c']]]></default>
+      <summary>Shortcut of the colour picker</summary>
+    </key>
     <key name="enable-displays" type="b">
       <default>true</default>
       <summary>Displays panel (main display, placement, mirror)</summary>
+    </key>
+    <key name="enable-window-frames" type="b">
+      <default>true</default>
+      <summary>Window frames in the style of a node theme (cut corner, red contour)</summary>
+    </key>
+    <key name="window-frames" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="terminals"/>
+        <choice value="all"/>
+      </choices>
+      <default>'all'</default>
+      <summary>Which windows a node theme frames: none, terminals only, or all windows</summary>
+    </key>
+    <key name="window-frames-exclude" type="as">
+      <default>[]</default>
+      <summary>Applications (ids or window classes) that are never framed</summary>
+    </key>
+    <key name="extended-nodes" type="b">
+      <default>false</default>
+      <summary>Node widgets on the displays other than the main one (the extended mode keeps them off)</summary>
+    </key>
+    <key name="extended-dock" type="b">
+      <default>true</default>
+      <summary>A compact dock on the displays other than the main one (node themes)</summary>
+    </key>
+    <key name="enable-console" type="b">
+      <default>true</default>
+      <summary>The theme's own console (a real terminal, drawn in the theme's style)</summary>
+    </key>
+    <key name="settings-shortcut" type="as">
+      <default><![CDATA[['<Super>comma']]]></default>
+      <summary>Keyboard shortcut that opens the in-shell settings panel</summary>
+    </key>
+    <key name="breach-shortcut" type="as">
+      <default><![CDATA[['<Super>b']]]></default>
+      <summary>Keyboard shortcut that opens BREACH (the search protocol panel, interface only)</summary>
+    </key>
+    <key name="control-shortcut" type="as">
+      <default><![CDATA[['<Super><Shift>comma']]]></default>
+      <summary>Keyboard shortcut that opens SYSTEM CONTROL (the quick settings panel)</summary>
+    </key>
+    <key name="console-program" type="s">
+      <choices>
+        <choice value="kitty"/>
+        <choice value="builtin"/>
+      </choices>
+      <default>'kitty'</default>
+      <summary>The program the console shortcut starts: kitty (your own terminal, themed and framed like the others) or the built-in VTE console</summary>
+    </key>
+    <key name="console-shortcut" type="as">
+      <default><![CDATA[['<Super>Return']]]></default>
+      <summary>Keyboard shortcut that opens the console (or brings it forward)</summary>
     </key>
     <key name="displays-shortcut" type="as">
       <default><![CDATA[['<Super><Control>d']]]></default>
@@ -483,6 +681,46 @@
       <default>1.0</default>
       <summary>Strength of the Fresnel edge light of the glass</summary>
     </key>
+    <key name="glass-style" type="s">
+      <choices>
+        <choice value="frosted"/>
+        <choice value="liquid"/>
+        <choice value="revo"/>
+      </choices>
+      <default>'frosted'</default>
+      <summary>Look of the glass: frosted, clear liquid (little blur, a deep lens, strong bending), or Revo (revo-shell's glass: a thick slab, the rim gathers what is far inside)</summary>
+    </key>
+    <key name="glass-corners" type="s">
+      <choices>
+        <choice value="continuous"/>
+        <choice value="circular"/>
+      </choices>
+      <default>'continuous'</default>
+      <summary>Shape of the glass corners: continuous (superellipse, as on macOS) or circular</summary>
+    </key>
+    <key name="glass-optics" type="s">
+      <choices>
+        <choice value="physical"/>
+        <choice value="classic"/>
+      </choices>
+      <default>'physical'</default>
+      <summary>How the glass bends light: physical (Snell's law, an index per colour) or the classic lens</summary>
+    </key>
+    <key name="glass-ior" type="d">
+      <range min="1.05" max="2.2"/>
+      <default>1.5</default>
+      <summary>Index of refraction of the physical glass: higher bends the edges more</summary>
+    </key>
+    <key name="glass-highlight" type="s">
+      <choices>
+        <choice value="tahoe"/>
+        <choice value="uniform"/>
+        <choice value="diagonal"/>
+        <choice value="vertical"/>
+      </choices>
+      <default>'tahoe'</default>
+      <summary>Where the light sits on the edge of the glass</summary>
+    </key>
     <key name="glass-debug-mode" type="i">
       <range min="0" max="6"/>
       <default>0</default>
@@ -696,6 +934,7 @@
         <choice value="dark"/>
         <choice value="tinted"/>
         <choice value="clear"/>
+        <choice value="mono"/>
       </choices>
       <default>'default'</default>
       <summary>Dock icon style (macOS Tahoe icon and widget styles)</summary>
@@ -709,9 +948,10 @@
       <choices>
         <choice value="apple"/>
         <choice value="bridge"/>
+        <choice value="text"/>
       </choices>
       <default>'apple'</default>
-      <summary>Menu bar logo: Apple-style or Golden Gate bridge</summary>
+      <summary>Menu bar logo: Apple-style, Golden Gate bridge, or the active theme's brand name as text</summary>
     </key>
     <key name="enable-app-menus" type="b">
       <default>true</default>

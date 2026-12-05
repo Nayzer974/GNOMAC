@@ -9,6 +9,7 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import * as Mpris from 'resource:///org/gnome/shell/ui/mpris.js';
@@ -18,12 +19,18 @@ import {StatsPage} from './notchPages.js';
 import {WeatherSource} from './weather.js';
 import {COLORS, css, press} from './motion.js';
 import {t} from './i18n.js';
+import {themeState} from './themeState.js';
 import {WIDGET_EXTRAS, titleLabel} from './widgetExtras.js';
+import {NODE_TYPES} from './widgetNodes.js';
+import {CANVAS_TYPES} from './widgetCanvas.js';
 
 // One grid unit is CELL px; tiles span whole units and the gap is added
 // between units, like macOS widgets (small is a square, medium is twice as
 // wide, large is a 2x2, extra large is 3x2 mediums).
 export const CELL = 88;
+// The cell size in force: 88 px, or 75 px for a node theme (a module unit is then
+// exactly 150 px, as in the mock-up). modules/widgets.js sets it.
+export const grid = {cell: CELL};
 export const CELL_GAP = 14;
 
 // Grid span (columns x rows) in units for each size name.
@@ -34,6 +41,10 @@ export const SIZE_SPANS = {
     large: [4, 4],
     wide: [6, 2],
     xxl: [6, 4],
+    // Node themes: the calendar (4 x 2 units), the core (3 x 3), a bar (4 x 1).
+    cal: [8, 4],
+    core: [6, 6],
+    bar: [8, 2],
 };
 
 export const SIZE_TITLES = {
@@ -43,6 +54,9 @@ export const SIZE_TITLES = {
     large: t('Large', 'Grand'),
     wide: t('Wide', 'Large bandeau'),
     xxl: t('Extra Large', 'Très grand'),
+    cal: t('Calendar 4×2', 'Calendrier 4×2'),
+    core: t('Core 3×3', 'Cœur 3×3'),
+    bar: t('Bar 4×1', 'Bandeau 4×1'),
 };
 
 // The accent colours of macOS (plus "auto": the widget keeps its own look).
@@ -67,7 +81,12 @@ const UPOWER = `<node><interface name="org.freedesktop.UPower.Device">
 </interface></node>`;
 const UPowerProxy = Gio.DBusProxy.makeProxyWrapper(UPOWER);
 
-const label = (text, styleClass) => new St.Label({text, style_class: styleClass});
+const label = (text, styleClass) => {
+    const l = new St.Label({text, style_class: styleClass});
+    // (never "…": a theme's letter spacing is painted but not measured)
+    l.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+    return l;
+};
 const column = () => new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, y_expand: true});
 
 // ------------------------------------------------------------------ clock
@@ -115,6 +134,28 @@ function buildBattery({size, accent}) {
         const [w, h] = area.get_surface_size();
         const value = (proxy?.Percentage ?? 0) / 100;
         const charging = proxy?.State === 1;
+        if (themeState.palette) {
+            // A segmented gauge: 20 cells round, those that are lit in white (the
+            // theme's ink), the accent when low, steel when empty.
+            const cells = 20;
+            const lit = Math.round(value * cells);
+            const palette = themeState.palette;
+            const rgb = c => [c.r / 255, c.g / 255, c.b / 255];
+            cr.setLineWidth(6);
+            cr.setLineCap(0);
+            for (let i = 0; i < cells; i++) {
+                const from = -Math.PI / 2 + (2 * Math.PI * i) / cells + 0.04;
+                const to = -Math.PI / 2 + (2 * Math.PI * (i + 1)) / cells - 0.04;
+                if (i < lit)
+                    cr.setSourceRGBA(...(value <= 0.2 ? rgb(palette.accent) : rgb(palette.ink)), charging ? 1 : 0.95);
+                else
+                    cr.setSourceRGBA(...rgb(palette.steel ?? palette.ink), 0.45);
+                cr.arc(w / 2, h / 2, w / 2 - 5, from, to);
+                cr.stroke();
+            }
+            cr.$dispose();
+            return;
+        }
         cr.setLineWidth(6);
         cr.setSourceRGBA(1, 1, 1, 0.18);
         cr.arc(w / 2, h / 2, w / 2 - 5, 0, 2 * Math.PI);
@@ -377,7 +418,14 @@ export const WIDGET_TYPES = {
     shortcuts: {title: t('Shortcuts', 'Raccourcis'), icon: 'view-app-grid-symbolic',
         sizes: ['medium', 'large'], build: buildShortcuts},
     ...WIDGET_EXTRAS,
+    ...NODE_TYPES,
+    ...CANVAS_TYPES,
 };
+
+// The node theme uses some ordinary widgets in node sizes: same builders, their own
+// size lists, shown only with a node theme.
+for (const [id, from, sizes] of [['nmusic', 'music', ['bar', 'wide']], ['nweather', 'weather', ['medium']], ['nreminders', 'reminders', ['medium']]])
+    WIDGET_TYPES[id] = {...WIDGET_TYPES[from], sizes, nodeOnly: true};
 
 // Materials: how a tile's glass looks.
 export const MATERIALS = {

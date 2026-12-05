@@ -10,6 +10,7 @@ export const LIVE_ROWS = {
     'stage-manager': ['stage-manager-shortcut'],
     'mission-control': ['mission-control-shortcut'],
     'quit': ['quit-shortcut'],
+    'force-quit': ['force-quit-shortcut'],
     'spotlight': ['spotlight-shortcut'],
     'wallpaper': ['wallpaper-shortcut'],
 };

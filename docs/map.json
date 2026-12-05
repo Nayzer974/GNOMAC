@@ -16,17 +16,38 @@
       "runsWhileLocked": false,
       "greeterOnly": false,
       "description": "Theme customisation, live.",
-      "imports": [],
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/hudOverlay.js",
+        "extension/gnomac@nayzer974.github.io/lib/i18n.js",
+        "extension/gnomac@nayzer974.github.io/lib/motionTokens.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/terminalSync.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeEngine.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeLibrary.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeSettings.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
       "settings": [
         "theme-accent",
         "theme-corners",
         "theme-density",
         "theme-font",
+        "theme-ornaments",
+        "theme-pack",
+        "theme-pack-enabled",
+        "theme-paused-extensions",
+        "theme-profile",
         "theme-shadow",
-        "theme-text-scale"
+        "theme-terminal-sync",
+        "theme-text-scale",
+        "theme-toggle-shortcut"
       ],
-      "shortcuts": [],
-      "reachableAs": []
+      "shortcuts": [
+        "theme-toggle-shortcut"
+      ],
+      "reachableAs": [
+        "themeCustom"
+      ]
     },
     {
       "class": "Updater",
@@ -104,7 +125,8 @@
         "boot-hello-words",
         "boot-style",
         "enable-shutdown-animation",
-        "shutdown-duration"
+        "shutdown-duration",
+        "theme-pack-enabled"
       ],
       "shortcuts": [],
       "reachableAs": []
@@ -177,10 +199,12 @@
         "extension/gnomac@nayzer974.github.io/lib/about.js",
         "extension/gnomac@nayzer974.github.io/lib/glass.js",
         "extension/gnomac@nayzer974.github.io/lib/i18n.js",
-        "extension/gnomac@nayzer974.github.io/lib/session.js"
+        "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js",
+        "extension/gnomac@nayzer974.github.io/lib/session.js",
+        "extension/gnomac@nayzer974.github.io/lib/shutdown.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
       ],
       "settings": [
-        "glass-blur",
         "logo-style",
         "menu-icons",
         "panel-style"
@@ -197,6 +221,7 @@
       "greeterOnly": false,
       "description": "macOS menu bar menus for the focused app: File, Edit, View, (app extras such as Spotify's Playback), Window, Help. Like RevoShell's TopBar, the menus are described here rather than read from the app (GTK 4 apps no longer export menus); items send the app's real keyboard shortcut or act on its window through mutter, and show the shortcut macOS-style.",
       "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/appMenuSpec.js",
         "extension/gnomac@nayzer974.github.io/lib/i18n.js",
         "extension/gnomac@nayzer974.github.io/lib/keys.js"
       ],
@@ -213,7 +238,11 @@
       "greeterOnly": false,
       "description": "A menu bar on every screen but the primary one, as on macOS: the focused app's name on the left, the clock on the right. GNOME's own panel only exists on the primary monitor, so without this the other screens have none.",
       "imports": [
-        "extension/gnomac@nayzer974.github.io/lib/i18n.js"
+        "extension/gnomac@nayzer974.github.io/lib/i18n.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeColors.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
       ],
       "settings": [],
       "shortcuts": [],
@@ -231,9 +260,13 @@
         "extension/gnomac@nayzer974.github.io/lib/animationTimeline.js",
         "extension/gnomac@nayzer974.github.io/lib/glass.js",
         "extension/gnomac@nayzer974.github.io/lib/glassContainer.js",
+        "extension/gnomac@nayzer974.github.io/lib/hudFrame.js",
+        "extension/gnomac@nayzer974.github.io/lib/hudText.js",
         "extension/gnomac@nayzer974.github.io/lib/i18n.js",
         "extension/gnomac@nayzer974.github.io/lib/motionTokens.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js",
         "extension/gnomac@nayzer974.github.io/lib/spring.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js",
         "extension/gnomac@nayzer974.github.io/lib/ui.js",
         "extension/gnomac@nayzer974.github.io/modules/dockExtras.js"
       ],
@@ -246,10 +279,30 @@
         "dock-reserve-space",
         "dock-show-running",
         "glass-adaptive",
-        "glass-blur",
         "spring-damping",
         "spring-stiffness",
         "window-gap"
+      ],
+      "shortcuts": [],
+      "reachableAs": []
+    },
+    {
+      "class": "SecondaryDock",
+      "file": "extension/gnomac@nayzer974.github.io/modules/secondaryDock.js",
+      "setting": "enable-dock",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "A compact dock on every display but the primary one (EXTENDED MODE of a node theme): the favourites and the running applications as 44 px tiles in the notch of the bottom line (the same tiles and icons as the main dock, smaller, no names, no magnification, no drag). A click brings the application's window forward (the one on this display when there is one) or starts the application. The room it takes at the bottom is kept free of windows. Setting: `extended-dock`.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/hudText.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeColors.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
+      "settings": [
+        "extended-dock"
       ],
       "shortcuts": [],
       "reachableAs": []
@@ -284,6 +337,8 @@
         "extension/gnomac@nayzer974.github.io/lib/diagnostics.js",
         "extension/gnomac@nayzer974.github.io/lib/display.js",
         "extension/gnomac@nayzer974.github.io/lib/displayLayout.js",
+        "extension/gnomac@nayzer974.github.io/lib/emojiData.js",
+        "extension/gnomac@nayzer974.github.io/lib/emojiSearch.js",
         "extension/gnomac@nayzer974.github.io/lib/gdmInstall.js",
         "extension/gnomac@nayzer974.github.io/lib/glass.js",
         "extension/gnomac@nayzer974.github.io/lib/glassBench.js",
@@ -294,10 +349,10 @@
         "extension/gnomac@nayzer974.github.io/lib/motionBench.js",
         "extension/gnomac@nayzer974.github.io/lib/session.js",
         "extension/gnomac@nayzer974.github.io/lib/spring.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js",
         "extension/gnomac@nayzer974.github.io/modules/appMenus.js"
       ],
       "settings": [
-        "glass-blur",
         "glass-refraction",
         "spotlight-shortcut"
       ],
@@ -358,6 +413,158 @@
       ]
     },
     {
+      "class": "WindowFrames",
+      "file": "extension/gnomac@nayzer974.github.io/modules/windowFrames.js",
+      "setting": "enable-window-frames",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "Windows in the language of a node theme: a square dark face (the client's rounded corners disappear), a red contour with the top-right corner cut, a tinted strip along the top, a face behind it (the volume of a node) and a tag on the top edge (\"WIN CODE 02\", \"TTY*01 // NAME\"). Three layers per window: a shader that cuts the corner of the window itself, a drawn face UNDER it, a drawn contour OVER it. It works at the compositor, so the toolkit does not matter (GTK, Qt, Electron, X11 clients): nothing of the application is touched, it keeps its own title bar and buttons (the strip only tints it).",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/nodeCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeColors.js",
+        "extension/gnomac@nayzer974.github.io/lib/shaderEffect.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
+      "settings": [
+        "window-frames",
+        "window-frames-exclude"
+      ],
+      "shortcuts": [],
+      "reachableAs": []
+    },
+    {
+      "class": "ConsoleLauncher",
+      "file": "extension/gnomac@nayzer974.github.io/modules/consoleLauncher.js",
+      "setting": "enable-console",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "Starts the console and puts its window where the mock-up has it: the free zone of the node desktop. The setting `console-program` says which: kitty (the default: the user's own terminal, whose colours the theme already sets, framed by the window frames like any terminal) or the theme's built-in console (console/gnomac-console.js, a GTK 4 + VTE program that draws its own frame and gets the theme in its environment). The shell only starts it, finds its window and moves it once: from then on it is an ordinary window. Super+Return opens it, or brings it forward.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
+      "settings": [
+        "console-program",
+        "console-shortcut"
+      ],
+      "shortcuts": [
+        "console-shortcut"
+      ],
+      "reachableAs": [
+        "consoleLauncher"
+      ]
+    },
+    {
+      "class": "HotCorners",
+      "file": "extension/gnomac@nayzer974.github.io/modules/hotCorners.js",
+      "setting": "enable-corners",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "Hot corners, as in macOS (System Settings > Desktop & Dock): each of the four corners can run one action when the pointer is pushed into it: Mission Control, Show Desktop, Notification Center, the applications, Launchpad, lock the screen or put the displays to sleep. Nothing is assigned by default.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/cornersSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/showDesktop.js"
+      ],
+      "settings": [],
+      "shortcuts": [],
+      "reachableAs": []
+    },
+    {
+      "class": "ForceQuit",
+      "file": "extension/gnomac@nayzer974.github.io/modules/forceQuit.js",
+      "setting": "enable-force-quit",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "\"Force Quit Applications\" (Super + Alt + Escape, ⌥⌘⎋ on macOS, and in the system menu): the open applications, one selected (the one in front at the start), and Force Quit, which asks once more before it kills every window of that application. For an application that no longer answers: what was not saved is lost.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/i18n.js"
+      ],
+      "settings": [
+        "force-quit-shortcut"
+      ],
+      "shortcuts": [
+        "force-quit-shortcut"
+      ],
+      "reachableAs": []
+    },
+    {
+      "class": "WindowCorners",
+      "file": "extension/gnomac@nayzer974.github.io/modules/windowCorners.js",
+      "setting": "enable-window-corners",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "Rounded corners on every window, as revo-shell's desktop has them (Hyprland, 14 px): the corners of each window's frame are cut, square applications included; what lies outside the frame (the shadow an application draws) is left as it is. Maximised and full screen windows keep their square corners. The shape follows the glass setting (continuous or circular corners). When the \"Rounded Window Corners\" extension is on, it does the job and this stays idle; so does it under a complete theme, which gives the windows its own shape (modules/windowFrames.js).",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/glass.js",
+        "extension/gnomac@nayzer974.github.io/lib/glassTokens.js",
+        "extension/gnomac@nayzer974.github.io/lib/shaderEffect.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
+      "settings": [
+        "glass-corners",
+        "window-corner-radius"
+      ],
+      "shortcuts": [],
+      "reachableAs": []
+    },
+    {
+      "class": "ColorPicker",
+      "file": "extension/gnomac@nayzer974.github.io/modules/colorPicker.js",
+      "setting": "enable-color-picker",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "Colour picker (macOS' Digital Color Meter, in one gesture): GNOME's own pixel picker, then the colour is copied as #RRGGBB and told in a notification. From Spotlight (\"pick color\") or Super + Alt + C.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/i18n.js"
+      ],
+      "settings": [
+        "pick-color-shortcut"
+      ],
+      "shortcuts": [
+        "pick-color-shortcut"
+      ],
+      "reachableAs": []
+    },
+    {
+      "class": "KeepAwake",
+      "file": "extension/gnomac@nayzer974.github.io/modules/keepAwake.js",
+      "setting": "enable-keep-awake",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "Keep the screen awake: a tile in the quick settings (the Control Center) and an action in Spotlight. While it is on, the session is told not to go idle (GNOME's own inhibitor, as a video player does), and an eye stays in the menu bar.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/i18n.js"
+      ],
+      "settings": [],
+      "shortcuts": [],
+      "reachableAs": []
+    },
+    {
+      "class": "DesktopClick",
+      "file": "extension/gnomac@nayzer974.github.io/modules/desktopClick.js",
+      "setting": "desktop-click-reveals",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "\"Click wallpaper to reveal desktop\" (macOS, System Settings > Desktop & Dock): a click on the bare wallpaper moves every window aside, the next one brings them back. A drag (rubber-band selection of the desktop icons) is not a click.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/desktopLayer.js",
+        "extension/gnomac@nayzer974.github.io/lib/showDesktop.js"
+      ],
+      "settings": [
+        "desktop-click-reveals"
+      ],
+      "shortcuts": [],
+      "reachableAs": []
+    },
+    {
       "class": "GlassMenus",
       "file": "extension/gnomac@nayzer974.github.io/modules/glassMenus.js",
       "setting": "enable-glass-menus",
@@ -370,7 +577,6 @@
         "extension/gnomac@nayzer974.github.io/lib/spring.js"
       ],
       "settings": [
-        "glass-blur",
         "glass-refraction"
       ],
       "shortcuts": [],
@@ -465,11 +671,14 @@
       "description": "macOS notification banners: top-right corner, rounded Liquid Glass card that slides in under the menu bar. GNOME's banner logic (actions, reply, expansion, queueing) is untouched; only placement and material change.",
       "imports": [
         "extension/gnomac@nayzer974.github.io/lib/glass.js",
-        "extension/gnomac@nayzer974.github.io/lib/notificationOpen.js"
+        "extension/gnomac@nayzer974.github.io/lib/hudFrame.js",
+        "extension/gnomac@nayzer974.github.io/lib/hudText.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeColors.js",
+        "extension/gnomac@nayzer974.github.io/lib/notificationOpen.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
       ],
-      "settings": [
-        "glass-blur"
-      ],
+      "settings": [],
       "shortcuts": [],
       "reachableAs": []
     },
@@ -488,9 +697,7 @@
         "extension/gnomac@nayzer974.github.io/lib/motionTokens.js",
         "extension/gnomac@nayzer974.github.io/lib/notificationOpen.js"
       ],
-      "settings": [
-        "glass-blur"
-      ],
+      "settings": [],
       "shortcuts": [],
       "reachableAs": [
         "notificationCenter"
@@ -507,9 +714,7 @@
       "imports": [
         "extension/gnomac@nayzer974.github.io/lib/glass.js"
       ],
-      "settings": [
-        "glass-blur"
-      ],
+      "settings": [],
       "shortcuts": [],
       "reachableAs": []
     },
@@ -524,13 +729,21 @@
       "imports": [
         "extension/gnomac@nayzer974.github.io/lib/desktopLayer.js",
         "extension/gnomac@nayzer974.github.io/lib/glass.js",
+        "extension/gnomac@nayzer974.github.io/lib/hudFrame.js",
+        "extension/gnomac@nayzer974.github.io/lib/hudGeometry.js",
         "extension/gnomac@nayzer974.github.io/lib/i18n.js",
         "extension/gnomac@nayzer974.github.io/lib/motion.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeSurface.js",
         "extension/gnomac@nayzer974.github.io/lib/spring.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js",
         "extension/gnomac@nayzer974.github.io/lib/ui.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetNodes.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js"
       ],
       "settings": [
+        "widget-reminders",
         "widgets-anchor",
         "widgets-layout",
         "widgets-margin",
@@ -541,6 +754,26 @@
       "reachableAs": [
         "widgets"
       ]
+    },
+    {
+      "class": "SecondaryNodes",
+      "file": "extension/gnomac@nayzer974.github.io/modules/secondaryNodes.js",
+      "setting": "enable-widgets",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "(Optional, setting `extended-nodes`, off by default: the extended mode leaves the display to the applications.) The nodes of a node theme on every display but the primary one: the clock, the power and the weather in the left column, then the bottom row (security, network, processes, disk), drawn with the same drawings as the primary desktop (lib/widgetCanvas.js) at each display's own scale, in the mock-up's coordinates. The centre and the right side stay free for windows. They are plain nodes: no editing, no dragging; they tick with the widgets' own second (modules/widgets.js), so there is no timer of their own.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/desktopLayer.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js"
+      ],
+      "settings": [
+        "extended-nodes"
+      ],
+      "shortcuts": [],
+      "reachableAs": []
     },
     {
       "class": "DesktopIcons",
@@ -600,7 +833,12 @@
       "description": "macOS 27 status items on the right of the menu bar: Wi-Fi fan (or the Ethernet \"<···>\" glyph), a horizontal battery with its percentage, and the Control Center symbol. They live inside GNOME's quick settings button, so a click still opens the (glass) Control Center.",
       "imports": [],
       "settings": [
-        "menubar-hide-extras"
+        "menubar-battery",
+        "menubar-focus",
+        "menubar-hide-extras",
+        "menubar-keyboard",
+        "menubar-search",
+        "menubar-wifi"
       ],
       "shortcuts": [],
       "reachableAs": []
@@ -616,14 +854,98 @@
       "imports": [
         "extension/gnomac@nayzer974.github.io/lib/i18n.js",
         "extension/gnomac@nayzer974.github.io/lib/motion.js",
-        "extension/gnomac@nayzer974.github.io/lib/schemeFade.js"
+        "extension/gnomac@nayzer974.github.io/lib/schemeFade.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
       ],
       "settings": [
         "dock-icon-style",
-        "glass-tinted"
+        "glass-tinted",
+        "theme-ornaments",
+        "theme-profile"
       ],
       "shortcuts": [],
       "reachableAs": []
+    },
+    {
+      "class": "SettingsPanel",
+      "file": "extension/gnomac@nayzer974.github.io/modules/settingsPanel.js",
+      "setting": "enable-appearance",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "GNOMAC's settings panel (themed): the settings of GNOMAC and of GNOME in the shell, drawn like the mock-up docs/concept-v3 05-settings (1920 x 1080, scaled to the screen): eight tabs, a list of rows with ON/OFF controls (NON | OUI) and selectors with arrows, sections, a red scroll bar. EVERY row is a real setting (lib/settingsSpec.js, checked by tools/test-settings-spec.mjs): a click or a key writes it at once, and a change made elsewhere shows here.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/nodeCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeColors.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsStore.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
+      "settings": [
+        "settings-shortcut"
+      ],
+      "shortcuts": [
+        "settings-shortcut"
+      ],
+      "reachableAs": [
+        "settingsPanel"
+      ]
+    },
+    {
+      "class": "SystemControlPanel",
+      "file": "extension/gnomac@nayzer974.github.io/modules/systemControl.js",
+      "setting": "enable-appearance",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "SYSTEM CONTROL: the quick settings of the machine in the shell, drawn like the mock-up docs/concept-v3 02-control-center (a 760 x 860 panel on the right of the 1920 x 1080 composition, scaled to the screen): six tiles (Wi-Fi, Bluetooth, VPN, do not disturb, night light, power saving), three gauges (volume, brightness, microphone), the audio output and the power profile, the profile of the theme, two switches, and lock / suspend / power off.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/controlSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeColors.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js",
+        "extension/gnomac@nayzer974.github.io/lib/systemControl.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
+      "settings": [
+        "control-shortcut",
+        "enable-notifications",
+        "theme-ornaments"
+      ],
+      "shortcuts": [
+        "control-shortcut"
+      ],
+      "reachableAs": [
+        "systemControl"
+      ]
+    },
+    {
+      "class": "Breach",
+      "file": "extension/gnomac@nayzer974.github.io/modules/breach.js",
+      "setting": "enable-appearance",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "BREACH: the \"search protocol\" panel of the mock-up docs/concept-v3 04-netrunner-breach (1920 x 1080, scaled to the screen): a query line, the applications found, a code matrix, a buffer, four sequences, the recent applications, the clipboard and the system actions.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/breachSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/hudText.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeColors.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js",
+        "extension/gnomac@nayzer974.github.io/lib/spring.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
+      "settings": [
+        "breach-shortcut"
+      ],
+      "shortcuts": [
+        "breach-shortcut"
+      ],
+      "reachableAs": [
+        "breach"
+      ]
     },
     {
       "class": "WindowLayout",
@@ -735,6 +1057,20 @@
       ]
     },
     {
+      "file": "extension/gnomac@nayzer974.github.io/lib/appMenuSpec.js",
+      "description": "The menus of particular applications, as plain data (no gi:// import: tools/test-app-menus.mjs runs it with node). modules/appMenus.js shows them between View and Window. An entry is [English, French, shortcut] (the shortcut is the application's own default one, sent to its window) or null for a separator.",
+      "exports": [
+        "APP_MENUS",
+        "appMenusFor"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/appMenus.js"
+      ]
+    },
+    {
       "file": "extension/gnomac@nayzer974.github.io/lib/backupPrefs.js",
       "description": "The backup part of the preferences (prefs.js): export every setting to a file and import the last export back (lib/settingsPort.js writes and reads, lib/settingsPortSpec.js decides what is left out and what is accepted). Imported by prefs.js, which runs in the preferences process: no shell import. Import asks first: the first press reads the newest export and says what it would do, the second one (within 8 s) does it.",
       "exports": [
@@ -791,6 +1127,35 @@
       ]
     },
     {
+      "file": "extension/gnomac@nayzer974.github.io/lib/breachSpec.js",
+      "description": "BREACH (modules/breach.js), INTERFACE ONLY: what the panel shows and how a query finds an application. Nothing here (or anywhere in BREACH) starts a program, scans, connects or changes the machine: the sequences and the system actions are listed as UNAVAILABLE, on purpose, and the panel says so. The applications found are the installed ones (read only); ICE TRACE (the code grid) and the buffer are decoration (they say so).",
+      "exports": [
+        "BANNER",
+        "GRID",
+        "REFUSALS",
+        "SEQUENCES",
+        "SYSTEM_ACTIONS",
+        "bufferCodes",
+        "cellBox",
+        "cellText",
+        "gridBody",
+        "matrixCodes",
+        "normalize",
+        "rankApps",
+        "revealAt",
+        "scoreMatch",
+        "selectionBands"
+      ],
+      "pure": true,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/sysinfo.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/breach.js"
+      ]
+    },
+    {
       "file": "extension/gnomac@nayzer974.github.io/lib/calculator.js",
       "description": "Tiny arithmetic evaluator for Spotlight. Never uses eval(): a recursive descent parser over + - * / % ^ and parentheses, accepting × ÷ and a decimal comma so \"12,5 × 4\" works with a French keyboard.",
       "exports": [
@@ -842,6 +1207,51 @@
       ]
     },
     {
+      "file": "extension/gnomac@nayzer974.github.io/lib/controlSpec.js",
+      "description": "SYSTEM CONTROL (modules/systemControl.js): what the panel shows and how a state becomes text and cells, in the mock-up's words (docs/concept-v3 02-control-center). The state of each control is read from the system by lib/systemControl.js; here are only the labels and the arithmetic.",
+      "exports": [
+        "ACTIONS",
+        "POWER_PROFILES",
+        "PROFILES",
+        "SLIDERS",
+        "TILES",
+        "formatHour",
+        "litCells",
+        "percentText",
+        "stepList",
+        "tileCells",
+        "tileTexts",
+        "unreadText",
+        "valueFromX"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/systemControl.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/cornersSpec.js",
+      "description": "Where the hot corners are and what they can do, as plain data (no gi:// import: tools/test-corners-spec.mjs runs it with node). Used by modules/hotCorners.js and prefs.js.",
+      "exports": [
+        "ACTIONS",
+        "CORNERS",
+        "ZONE",
+        "cornerPixel",
+        "hotZones",
+        "isCorner",
+        "settingKey"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/hotCorners.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
       "file": "extension/gnomac@nayzer974.github.io/lib/coverArt.js",
       "description": "Album covers for the Dynamic Island.",
       "exports": [
@@ -870,7 +1280,9 @@
       "settings": [],
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/lib/diagnostics.js",
+        "extension/gnomac@nayzer974.github.io/modules/desktopClick.js",
         "extension/gnomac@nayzer974.github.io/modules/desktopIcons.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryNodes.js",
         "extension/gnomac@nayzer974.github.io/modules/widgets.js"
       ]
     },
@@ -943,6 +1355,37 @@
       ]
     },
     {
+      "file": "extension/gnomac@nayzer974.github.io/lib/emojiData.js",
+      "description": "GTK's emoji table (names and keywords in English and in the user's language), read once on the first search. It ships with GTK 4 as one resource per language; without it Spotlight simply offers no emojis.",
+      "exports": [
+        "emojiEntries"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/emojiSearch.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/spotlight.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/emojiSearch.js",
+      "description": "Finding an emoji by its name or its keywords, as plain data (no gi:// import: tools/test-emoji.mjs runs it with node). lib/emojiData.js feeds it GTK's table.",
+      "exports": [
+        "emojiEntry",
+        "emojiQuery",
+        "searchEmoji"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/emojiData.js",
+        "extension/gnomac@nayzer974.github.io/modules/spotlight.js"
+      ]
+    },
+    {
       "file": "extension/gnomac@nayzer974.github.io/lib/filePicker.js",
       "description": "Choose files from inside the shell, through the desktop portal (org.freedesktop.portal.FileChooser), the same dialog every app uses. The shell cannot open a GTK dialog itself; the portal can, and needs nothing installed beyond xdg-desktop-portal-gnome (part of GNOME).",
       "exports": [
@@ -1009,10 +1452,13 @@
       "exports": [
         "GlassEffect",
         "GlassSurface",
+        "HIGHLIGHT_STYLES",
         "clearGlassParams",
+        "glassBlur",
         "glassIsOpaque",
         "glassParamsFromSettings",
-        "liveSurfaces"
+        "liveSurfaces",
+        "offscreenAxis"
       ],
       "pure": false,
       "imports": [
@@ -1020,17 +1466,24 @@
         "extension/gnomac@nayzer974.github.io/lib/glassPerformance.js",
         "extension/gnomac@nayzer974.github.io/lib/glassTokens.js",
         "extension/gnomac@nayzer974.github.io/lib/shaderEffect.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js",
         "extension/gnomac@nayzer974.github.io/lib/throttle.js"
       ],
       "settings": [
         "glass-adaptive",
+        "glass-blur",
         "glass-chroma",
+        "glass-corners",
         "glass-dark",
         "glass-debug-mode",
         "glass-fresnel",
+        "glass-highlight",
         "glass-intensity",
+        "glass-ior",
+        "glass-optics",
         "glass-refraction",
         "glass-rim",
+        "glass-style",
         "glass-tinted",
         "reduce-transparency"
       ],
@@ -1049,7 +1502,8 @@
         "extension/gnomac@nayzer974.github.io/modules/spotlight.js",
         "extension/gnomac@nayzer974.github.io/modules/topbar.js",
         "extension/gnomac@nayzer974.github.io/modules/vibrancy.js",
-        "extension/gnomac@nayzer974.github.io/modules/widgets.js"
+        "extension/gnomac@nayzer974.github.io/modules/widgets.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowCorners.js"
       ]
     },
     {
@@ -1066,7 +1520,6 @@
         "extension/gnomac@nayzer974.github.io/lib/glassPerformance.js"
       ],
       "settings": [
-        "glass-blur",
         "glass-quality"
       ],
       "usedBy": [
@@ -1084,7 +1537,8 @@
       "pure": false,
       "imports": [
         "extension/gnomac@nayzer974.github.io/lib/glass.js",
-        "extension/gnomac@nayzer974.github.io/lib/glassTokens.js"
+        "extension/gnomac@nayzer974.github.io/lib/glassTokens.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
       ],
       "settings": [],
       "usedBy": [
@@ -1136,12 +1590,14 @@
         "extension/gnomac@nayzer974.github.io/lib/glass.js",
         "extension/gnomac@nayzer974.github.io/lib/glassContainer.js",
         "extension/gnomac@nayzer974.github.io/lib/glassPerformance.js",
-        "extension/gnomac@nayzer974.github.io/lib/reveal.js"
+        "extension/gnomac@nayzer974.github.io/lib/motionTokens.js",
+        "extension/gnomac@nayzer974.github.io/lib/reveal.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowCorners.js"
       ]
     },
     {
       "file": "extension/gnomac@nayzer974.github.io/lib/guide.js",
-      "description": "\"Guide GNOMAC\": a glass sheet with every shortcut and gesture of the project, found by typing \"guide\" in Spotlight. Same content as the README. The keys that are settings (tile, layout, Stage Manager, Mission Control, quit, Spotlight, wallpaper) are read from them when the Guide opens (lib/guideKeys.js): a row's third item is its id, the fourth a suffix that stays as written.",
+      "description": "\"Guide GNOMAC\": a glass sheet with every shortcut and gesture of the project, found by typing \"guide\" in Spotlight. Same content as the README. The keys that are settings (tile, layout, Stage Manager, Mission Control, quit, force quit, Spotlight, wallpaper) are read from them when the Guide opens (lib/guideKeys.js): a row's third item is its id, the fourth a suffix that stays as written.",
       "exports": [
         "closeGuide",
         "showGuide"
@@ -1171,6 +1627,7 @@
       "pure": true,
       "imports": [],
       "settings": [
+        "force-quit-shortcut",
         "layout-shortcut",
         "mission-control-shortcut",
         "quit-shortcut",
@@ -1202,6 +1659,81 @@
       ]
     },
     {
+      "file": "extension/gnomac@nayzer974.github.io/lib/hudFrame.js",
+      "description": "A HUD frame: the corner brackets (and one useful tag) that a complete theme draws on its panels, in the theme's accent. A transparent drawing area that takes no input and is redrawn only when its size or tag changes: no timer. The geometry is lib/hudGeometry.js (pure, tested).",
+      "exports": [
+        "createHudFrame"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/hudGeometry.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/dock.js",
+        "extension/gnomac@nayzer974.github.io/modules/notifications.js",
+        "extension/gnomac@nayzer974.github.io/modules/widgets.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/hudGeometry.js",
+      "description": "The geometry of a HUD frame, as pure functions (no GNOME library: tools/test-hud-text.mjs tests them with node). lib/hudFrame.js draws it.",
+      "exports": [
+        "bracketSegments",
+        "isoWeek",
+        "tagSpan",
+        "widgetTag"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/hudFrame.js",
+        "extension/gnomac@nayzer974.github.io/modules/widgets.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/hudOverlay.js",
+      "description": "The HUD ornaments of a complete theme: what frames the whole screen in the game interfaces the themes are modelled on. Drawn once (Cairo) on a layer just above the wallpaper and below every window, one drawing per display, redrawn only when the displays change: no timer, no cost at rest.",
+      "exports": [
+        "HudOverlay"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/nodeCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeColors.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js",
+        "extension/gnomac@nayzer974.github.io/lib/shutdown.js",
+        "extension/gnomac@nayzer974.github.io/lib/sysinfo.js",
+        "extension/gnomac@nayzer974.github.io/lib/sysread.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/hudText.js",
+      "description": "The small words of a complete theme's HUD, decided by pure functions (no GNOME library: tools/test-hud-text.mjs tests them with node): the identifier of a widget, the category of a notification, the role of an app in the dock.",
+      "exports": [
+        "appRole",
+        "moduleCode",
+        "notificationCategory"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
+        "extension/gnomac@nayzer974.github.io/modules/breach.js",
+        "extension/gnomac@nayzer974.github.io/modules/dock.js",
+        "extension/gnomac@nayzer974.github.io/modules/notifications.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryDock.js"
+      ]
+    },
+    {
       "file": "extension/gnomac@nayzer974.github.io/lib/i18n.js",
       "description": "Minimal two-language strings until proper gettext catalogs exist.",
       "exports": [
@@ -1222,15 +1754,19 @@
         "extension/gnomac@nayzer974.github.io/lib/prayerSchedule.js",
         "extension/gnomac@nayzer974.github.io/lib/whatsNew.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetNodes.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
         "extension/gnomac@nayzer974.github.io/modules/appMenus.js",
         "extension/gnomac@nayzer974.github.io/modules/appearance.js",
         "extension/gnomac@nayzer974.github.io/modules/bootShutdown.js",
+        "extension/gnomac@nayzer974.github.io/modules/colorPicker.js",
         "extension/gnomac@nayzer974.github.io/modules/desktopIcons.js",
         "extension/gnomac@nayzer974.github.io/modules/displays.js",
         "extension/gnomac@nayzer974.github.io/modules/dock.js",
         "extension/gnomac@nayzer974.github.io/modules/dockExtras.js",
         "extension/gnomac@nayzer974.github.io/modules/dynamicIsland.js",
+        "extension/gnomac@nayzer974.github.io/modules/forceQuit.js",
+        "extension/gnomac@nayzer974.github.io/modules/keepAwake.js",
         "extension/gnomac@nayzer974.github.io/modules/launchpad.js",
         "extension/gnomac@nayzer974.github.io/modules/lockScreen.js",
         "extension/gnomac@nayzer974.github.io/modules/loginScreen.js",
@@ -1238,6 +1774,7 @@
         "extension/gnomac@nayzer974.github.io/modules/secondaryBars.js",
         "extension/gnomac@nayzer974.github.io/modules/spotlight.js",
         "extension/gnomac@nayzer974.github.io/modules/stageManager.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js",
         "extension/gnomac@nayzer974.github.io/modules/topbar.js",
         "extension/gnomac@nayzer974.github.io/modules/updater.js",
         "extension/gnomac@nayzer974.github.io/modules/wallpaperPicker.js",
@@ -1327,7 +1864,8 @@
       ],
       "pure": false,
       "imports": [
-        "extension/gnomac@nayzer974.github.io/lib/spring.js"
+        "extension/gnomac@nayzer974.github.io/lib/spring.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
       ],
       "settings": [],
       "usedBy": [
@@ -1371,10 +1909,13 @@
         "Easing",
         "MotionTokens",
         "motionMs",
-        "reducedMotion"
+        "reducedMotion",
+        "setMotionSpeed"
       ],
       "pure": false,
-      "imports": [],
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/glassTokens.js"
+      ],
       "settings": [],
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/lib/animationTimeline.js",
@@ -1386,6 +1927,7 @@
         "extension/gnomac@nayzer974.github.io/modules/dock.js",
         "extension/gnomac@nayzer974.github.io/modules/lockScreen.js",
         "extension/gnomac@nayzer974.github.io/modules/notificationCenter.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js",
         "extension/gnomac@nayzer974.github.io/modules/updater.js",
         "extension/gnomac@nayzer974.github.io/modules/wallpaperPicker.js",
         "extension/gnomac@nayzer974.github.io/modules/windowAnimations.js"
@@ -1404,6 +1946,130 @@
       "settings": [],
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/modules/dynamicIsland.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/nodeCanvas.js",
+      "description": "The drawing primitives of the node desktop, a port of the mock-up's own drawing code (docs/concept-v3/bi.py) to Cairo + Pango: the same calls, the same coordinates, in the mock-up's pixels (the caller scales the context). A node is drawn by ONE function that reads like the mock-up's: that is how the real desktop gets the same shapes, proportions and details instead of an approximation made of ordinary widgets. It imports no shell library: tools/render-nodes.js draws the nodes with the mock-up's example values under plain gjs, to compare them with the mock-up image.",
+      "exports": [
+        "NodeCanvas"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/hudOverlay.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
+        "extension/gnomac@nayzer974.github.io/modules/breach.js",
+        "extension/gnomac@nayzer974.github.io/modules/notifications.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryBars.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryDock.js",
+        "extension/gnomac@nayzer974.github.io/modules/settingsPanel.js",
+        "extension/gnomac@nayzer974.github.io/modules/systemControl.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowFrames.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/nodeColors.js",
+      "description": "The colours the drawn parts of a node theme are painted with, from the theme's palette. (Shared by the node widgets and the frame of the desktop.)",
+      "exports": [
+        "nodeColors"
+      ],
+      "pure": true,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/hudOverlay.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
+        "extension/gnomac@nayzer974.github.io/modules/breach.js",
+        "extension/gnomac@nayzer974.github.io/modules/notifications.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryBars.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryDock.js",
+        "extension/gnomac@nayzer974.github.io/modules/settingsPanel.js",
+        "extension/gnomac@nayzer974.github.io/modules/systemControl.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowFrames.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/nodeMetrics.js",
+      "description": "The numbers of the node desktop that several files must agree on: the mock-up is a 1920 x 1080 composition, scaled to the screen (smallest ratio, centred). Pure: no gi:// import, so that node can test it.",
+      "exports": [
+        "CONSOLE_ZONE",
+        "HEADER",
+        "MIN_TEXT_PX",
+        "MOCK",
+        "consoleZone",
+        "fontPx",
+        "nodeOffset",
+        "nodeScale",
+        "textFloor"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/hudOverlay.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeCanvas.js",
+        "extension/gnomac@nayzer974.github.io/modules/breach.js",
+        "extension/gnomac@nayzer974.github.io/modules/consoleLauncher.js",
+        "extension/gnomac@nayzer974.github.io/modules/dock.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryBars.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryDock.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryNodes.js",
+        "extension/gnomac@nayzer974.github.io/modules/settingsPanel.js",
+        "extension/gnomac@nayzer974.github.io/modules/systemControl.js",
+        "extension/gnomac@nayzer974.github.io/modules/topbar.js",
+        "extension/gnomac@nayzer974.github.io/modules/widgets.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/nodePanels.js",
+      "description": "The nodes of the desktop, each drawn by one function that is the mock-up's own drawing code (docs/concept-v3/make_all.py, desktop()) with the example values replaced by data. `c` is a NodeCanvas, `d` the data, (x, y) the node's origin and (w, h) its size in the mock-up's pixels. No shell library: it runs under plain gjs too (tools/render-nodes.js).",
+      "exports": [
+        "MEDIA_BUTTONS",
+        "MOCK",
+        "REMINDER_ROWS",
+        "drawCalendar",
+        "drawClock",
+        "drawCore",
+        "drawDisk",
+        "drawMedia",
+        "drawMessages",
+        "drawNetwork",
+        "drawPower",
+        "drawProcesses",
+        "drawReminders",
+        "drawSecurity",
+        "drawWeather",
+        "mediaButtonBoxes",
+        "reminderRowBox"
+      ],
+      "pure": true,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/nodeSurface.js",
+      "description": "The \"node\" material of a complete theme whose widgets are nodes (theme field widgets.style = \"node\"): what replaces the glass behind a widget. A translucent face in the theme's accent with a cut corner, a darker face behind it offset down and right (the volume of the cube tiles of a system-check screen), a lit edge on the top and the left, and on the big nodes a second contour inside. An ACTIVE node (one that asks for attention) is solid. Drawn once, redrawn only when it changes: no timer. Same small interface as GlassSurface for what the widget manager calls (setStageOrigin, followPointer).",
+      "exports": [
+        "NodeSurface"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/widgets.js"
       ]
     },
     {
@@ -1683,6 +2349,105 @@
       ]
     },
     {
+      "file": "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+      "description": "What the in-shell settings panel (modules/settingsPanel.js) shows: eight tabs, each a list of rows, and EVERY row is bound to a real setting of GNOMAC or of GNOME (a schema and a key): there is no decorative control. tools/test-settings-spec.mjs checks every key against the schema, and every option value against the key's type and its choices.",
+      "exports": [
+        "GNOMAC",
+        "TABS",
+        "allBindings",
+        "formatAccelerator",
+        "formatInfo",
+        "optionIndex",
+        "optionLabel",
+        "rowHeight",
+        "shortcutHints",
+        "stepOption"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [
+        "breach-shortcut",
+        "close-animation",
+        "console-program",
+        "console-shortcut",
+        "control-shortcut",
+        "desktop-icons-visible",
+        "displays-shortcut",
+        "dock-auto-size",
+        "dock-badges",
+        "dock-icon-size",
+        "dock-icon-style",
+        "dock-magnification",
+        "dock-reserve-space",
+        "dock-show-running",
+        "enable-app-menus",
+        "enable-console",
+        "enable-dock",
+        "enable-notification-center",
+        "enable-notifications",
+        "enable-widgets",
+        "enable-window-animations",
+        "enable-window-frames",
+        "extended-dock",
+        "extended-nodes",
+        "glass-quality",
+        "layout-shortcut",
+        "menubar-hide-extras",
+        "minimize-effect",
+        "mission-control-shortcut",
+        "open-animation",
+        "prayer-sound",
+        "quit-shortcut",
+        "reduce-transparency",
+        "settings-shortcut",
+        "spotlight-shortcut",
+        "stage-manager-shortcut",
+        "theme-corners",
+        "theme-ornaments",
+        "theme-pack",
+        "theme-pack-enabled",
+        "theme-profile",
+        "theme-shadow",
+        "theme-terminal-sync",
+        "theme-toggle-shortcut",
+        "tile-bottom",
+        "tile-center",
+        "tile-fill",
+        "tile-left",
+        "tile-right",
+        "tile-top",
+        "update-hours",
+        "update-mode",
+        "wallpaper-shortcut",
+        "widget-weather",
+        "widget-weather-city",
+        "widgets-scale",
+        "window-frames",
+        "window-frames-exclude",
+        "window-gap"
+      ],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsStore.js",
+        "extension/gnomac@nayzer974.github.io/modules/settingsPanel.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/settingsStore.js",
+      "description": "Reads and writes the settings a row of the panel is bound to (lib/settingsSpec.js), GNOMAC's own and GNOME's. A schema that is not installed, or a key it does not have, makes the row \"unavailable\" instead of raising: the panel greys it out and never touches anything else.",
+      "exports": [
+        "SettingsStore"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/settingsPanel.js"
+      ]
+    },
+    {
       "file": "extension/gnomac@nayzer974.github.io/lib/shaderEffect.js",
       "description": "GLSLEffect: the base class of every GNOMAC shader.",
       "exports": [
@@ -1694,7 +2459,9 @@
       "settings": [],
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/lib/glass.js",
-        "extension/gnomac@nayzer974.github.io/lib/lensEffect.js"
+        "extension/gnomac@nayzer974.github.io/lib/lensEffect.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowCorners.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowFrames.js"
       ]
     },
     {
@@ -1713,6 +2480,38 @@
       ]
     },
     {
+      "file": "extension/gnomac@nayzer974.github.io/lib/showDesktop.js",
+      "description": "\"Show Desktop\": every window of the workspace steps aside (minimised), and the next call brings back the ones that were hidden, in the order they were stacked. Used by the hot corners and the click on the wallpaper.",
+      "exports": [
+        "forgetDesktop",
+        "toggleDesktop"
+      ],
+      "pure": false,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/desktopClick.js",
+        "extension/gnomac@nayzer974.github.io/modules/hotCorners.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/shutdown.js",
+      "description": "Knows when the shell is closing. While it exits, the stage destroys the actors one after the other but GLib timers and repaints still fire: a clock label or the menu bar's boxes are then already disposed (\"has been already disposed\" and clutter_text_* criticals). Callbacks that run on a timer or a repaint ask `shellClosing()` first and do nothing once it is true.",
+      "exports": [
+        "shellClosing",
+        "unwatchShutdown",
+        "watchShutdown"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/hudOverlay.js",
+        "extension/gnomac@nayzer974.github.io/modules/topbar.js"
+      ]
+    },
+    {
       "file": "extension/gnomac@nayzer974.github.io/lib/spring.js",
       "description": "Spring physics shared by every GNOMAC animation.",
       "exports": [
@@ -1727,6 +2526,7 @@
         "extension/gnomac@nayzer974.github.io/extension.js",
         "extension/gnomac@nayzer974.github.io/lib/animationTimeline.js",
         "extension/gnomac@nayzer974.github.io/lib/motion.js",
+        "extension/gnomac@nayzer974.github.io/modules/breach.js",
         "extension/gnomac@nayzer974.github.io/modules/dock.js",
         "extension/gnomac@nayzer974.github.io/modules/dockExtras.js",
         "extension/gnomac@nayzer974.github.io/modules/dynamicIsland.js",
@@ -1749,6 +2549,261 @@
       "settings": [],
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/lib/bootArt.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/sysinfo.js",
+      "description": "What the machine says about itself, as pure functions (no GNOME library: tools/test-sysinfo.mjs tests them with node). lib/sysread.js reads the files and calls these; the node widgets (lib/widgetNodes.js) draw the results. Every number here comes from /proc, /sys or the file system: nothing invented, and a missing file gives null, never a made-up value.",
+      "exports": [
+        "busiestInterface",
+        "countListening",
+        "cpuPercent",
+        "dayOfYear",
+        "firewallState",
+        "formatBytes",
+        "formatRate",
+        "formatUptime",
+        "hexMatrix",
+        "litCells",
+        "memPercent",
+        "netRates",
+        "parseBattery",
+        "parseCpuStat",
+        "parseDefaultGateway",
+        "parseMeminfo",
+        "parseNetDev",
+        "parseNmcliActive",
+        "parseOsRelease",
+        "parsePing",
+        "parseProcStat",
+        "parseUptime",
+        "sparkline",
+        "topProcesses",
+        "vpnInterfaces"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/breachSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/hudOverlay.js",
+        "extension/gnomac@nayzer974.github.io/lib/sysread.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetNodes.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/sysread.js",
+      "description": "Reads the machine's own numbers (/proc, /sys, the file system) and gives them to the node widgets as one snapshot, sampled AT MOST once every 1.9 s however many widgets ask: the cost is a few small file reads, and only while a widget that shows them exists. The parsing is lib/sysinfo.js (pure, tested). A value the machine does not give (no AMD GPU file, no temperature sensor) is null: the widgets then show \"—\", never an invented number.",
+      "exports": [
+        "readText",
+        "sampler"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/sysinfo.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/hudOverlay.js",
+        "extension/gnomac@nayzer974.github.io/lib/systemControl.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetNodes.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/systemControl.js",
+      "description": "The system behind SYSTEM CONTROL (modules/systemControl.js): the state of the machine read from where it really lives, and the actions that change it.",
+      "exports": [
+        "DRY_RUN",
+        "SystemControl"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/sysread.js"
+      ],
+      "settings": [
+        "enable-notifications",
+        "theme-ornaments",
+        "theme-profile"
+      ],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/systemControl.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/terminalSync.js",
+      "description": "Gives the terminal the colours of the complete theme that is on (kitty only).",
+      "exports": [
+        "KITTY_FILE",
+        "removeKitty",
+        "syncKitty"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/themeEngine.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/themeEngine.js",
+      "description": "The theme engine: a theme file in, a stylesheet and a few numbers out. It is pure (no GNOME library), so tools/test-theme-engine.mjs can test it with node; modules/themeCustom.js is what loads the result into the shell.",
+      "exports": [
+        "FORMAT",
+        "FORMATS",
+        "ICON_ROLES",
+        "MAX_CSS",
+        "MAX_IMPORT_BYTES",
+        "MAX_IMPORT_FILES",
+        "MAX_THEME",
+        "PROFILES",
+        "THEME_SETTINGS",
+        "checkThemeFiles",
+        "compileKitty",
+        "compileTheme",
+        "fingerprint",
+        "formatColor",
+        "formatFamily",
+        "parseColor",
+        "pausePlan",
+        "remapColor",
+        "restorePlan",
+        "runtimeOf",
+        "safeAssetPath",
+        "shapedRadius",
+        "toHsl",
+        "unsafeCss",
+        "validateTheme"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [
+        "dock-icon-style",
+        "dock-magnification",
+        "dock-show-running",
+        "enable-app-menus",
+        "island-rest-style",
+        "logo-style",
+        "menu-icons"
+      ],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/terminalSync.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeLibrary.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/themeLibrary.js",
+      "description": "The complete themes that can be chosen: the ones shipped with the extension (themes/*.json) and the user's own in ~/.config/gnomac/themes/: a single <id>.json, or a FOLDER <id>/ holding theme.json and its files (assets/: logo, pictures, fonts…). A theme of yours with the same id as a shipped one replaces it. Also importing (a folder or an archive, checked before anything is copied), exporting (an archive) and removing a theme of yours. lib/themeEngine.js decides what a theme is, modules/themeCustom.js applies it. It needs only GLib and Gio, so the preferences window uses it too.",
+      "exports": [
+        "exportTheme",
+        "findTheme",
+        "importTheme",
+        "listThemes",
+        "readBaseCss",
+        "removeTheme",
+        "themeAsset",
+        "themeFontsDir",
+        "userThemesDir"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/themeEngine.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/themePrefs.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeSettings.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/themePrefs.js",
+      "description": "The \"Thème complet\" group of the preferences window: the switch that turns a complete theme on and off (off gives GNOMAC's base look back), the list of themes, of which only ONE can be chosen (a radio group), and what to do with them: import a folder or an archive, export one as an archive, remove one of yours. Also the layout profile and the HUD ornaments of the theme in use. Like prayerPrefs.js it runs in the preferences process (GTK, no shell): it imports no shell module.",
+      "exports": [
+        "addThemePackPreferences"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/themeLibrary.js"
+      ],
+      "settings": [
+        "theme-ornaments",
+        "theme-pack",
+        "theme-pack-enabled",
+        "theme-profile",
+        "theme-terminal-sync"
+      ],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/themeSettings.js",
+      "description": "The GNOMAC settings a complete theme sets while it is on (lib/themeEngine.js THEME_SETTINGS: the logo of the menu bar, the notch, the app menus, the dock). The user's own values are remembered the first time and given back, exactly, as soon as the theme no longer sets them (setting `theme-settings-backup`).",
+      "exports": [
+        "syncActiveThemeSettings",
+        "syncThemeSettings"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/themeLibrary.js"
+      ],
+      "settings": [
+        "theme-pack",
+        "theme-pack-enabled",
+        "theme-settings-backup"
+      ],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/themeState.js",
+      "description": "The complete theme that is active right now, as the few numbers the shell code reads while it works (the glass material; the motion speed is applied to the motion tokens). modules/themeCustom.js sets it; nothing else does. It has no link to GNOME, so every module and library can import it freely.",
+      "exports": [
+        "setThemeRuntime",
+        "themeState"
+      ],
+      "pure": true,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/themeEngine.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/glass.js",
+        "extension/gnomac@nayzer974.github.io/lib/glassContainer.js",
+        "extension/gnomac@nayzer974.github.io/lib/hudFrame.js",
+        "extension/gnomac@nayzer974.github.io/lib/hudOverlay.js",
+        "extension/gnomac@nayzer974.github.io/lib/motion.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeColors.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodePanels.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeSurface.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetNodes.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
+        "extension/gnomac@nayzer974.github.io/modules/appearance.js",
+        "extension/gnomac@nayzer974.github.io/modules/breach.js",
+        "extension/gnomac@nayzer974.github.io/modules/consoleLauncher.js",
+        "extension/gnomac@nayzer974.github.io/modules/dock.js",
+        "extension/gnomac@nayzer974.github.io/modules/notifications.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryBars.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryDock.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryNodes.js",
+        "extension/gnomac@nayzer974.github.io/modules/settingsPanel.js",
+        "extension/gnomac@nayzer974.github.io/modules/spotlight.js",
+        "extension/gnomac@nayzer974.github.io/modules/systemControl.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js",
+        "extension/gnomac@nayzer974.github.io/modules/topbar.js",
+        "extension/gnomac@nayzer974.github.io/modules/widgets.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowCorners.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowFrames.js"
       ]
     },
     {
@@ -1797,6 +2852,7 @@
         "widget-weather-city"
       ],
       "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js"
       ]
@@ -1818,11 +2874,38 @@
         "extension/gnomac@nayzer974.github.io/lib/motionTokens.js"
       ],
       "settings": [
-        "glass-blur",
         "whatsnew-seen"
       ],
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/modules/updater.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
+      "description": "The nodes that are DRAWN, not assembled (CORE*00, MED*08, CAL*03 so far): each one is a single drawing area whose content is lib/nodePanels.js, the mock-up's own drawing code, fed with the machine's real data. A node repaints only when its data changes (the data is compared before anything is drawn): no repaint at rest.",
+      "exports": [
+        "CANVAS_TYPES",
+        "drawnAreas",
+        "shutdownEvents"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/nodeCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodeColors.js",
+        "extension/gnomac@nayzer974.github.io/lib/nodePanels.js",
+        "extension/gnomac@nayzer974.github.io/lib/sysinfo.js",
+        "extension/gnomac@nayzer974.github.io/lib/sysread.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js",
+        "extension/gnomac@nayzer974.github.io/lib/weather.js"
+      ],
+      "settings": [
+        "widget-reminders",
+        "widget-weather-city"
+      ],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryNodes.js"
       ]
     },
     {
@@ -1835,12 +2918,15 @@
         "parseZones",
         "photoToUri",
         "titleLabel",
+        "withCode",
         "zonesToText"
       ],
       "pure": false,
       "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/hudText.js",
         "extension/gnomac@nayzer974.github.io/lib/i18n.js",
         "extension/gnomac@nayzer974.github.io/lib/motion.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js",
         "extension/gnomac@nayzer974.github.io/lib/weather.js"
       ],
       "settings": [
@@ -1848,7 +2934,31 @@
         "widget-weather-city"
       ],
       "usedBy": [
-        "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js"
+        "extension/gnomac@nayzer974.github.io/lib/widgetNodes.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
+        "extension/gnomac@nayzer974.github.io/modules/widgets.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/widgetNodes.js",
+      "description": "The widgets of the node desktop (complete themes with widgets.style = \"node\"): the machine's state (CORE), the network (NET), the busiest processes (PRC), the disk (DSK) and the unread messages (MSG). Same contract as lib/widgetTypes.js: build(ctx) -> {actor, update?, tick?, destroy?}. Every number is read from the machine (lib/sysread.js, lib/sysinfo.js): a value the machine does not give is shown as \"—\". `ctx.node` is the node surface behind the tile (MSG makes it solid when something is waiting).",
+      "exports": [
+        "NODE_CODES",
+        "NODE_TYPES",
+        "nodeLayout"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/i18n.js",
+        "extension/gnomac@nayzer974.github.io/lib/sysinfo.js",
+        "extension/gnomac@nayzer974.github.io/lib/sysread.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
+        "extension/gnomac@nayzer974.github.io/modules/widgets.js"
       ]
     },
     {
@@ -1863,7 +2973,8 @@
         "SIZE_TITLES",
         "WIDGET_TYPES",
         "accentCss",
-        "defaultLayout"
+        "defaultLayout",
+        "grid"
       ],
       "pure": false,
       "imports": [
@@ -1871,8 +2982,11 @@
         "extension/gnomac@nayzer974.github.io/lib/motion.js",
         "extension/gnomac@nayzer974.github.io/lib/notchPages.js",
         "extension/gnomac@nayzer974.github.io/lib/notchViews.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeState.js",
         "extension/gnomac@nayzer974.github.io/lib/weather.js",
-        "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js"
+        "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetNodes.js"
       ],
       "settings": [
         "widget-reminders",
@@ -1911,6 +3025,7 @@
       "summary": "Show the GNOMAC dock",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
     },
@@ -1921,7 +3036,8 @@
       "default": "true",
       "summary": "Notification Center: a bell in the menu bar opens a glass panel with every notification",
       "usedIn": [
-        "extension/gnomac@nayzer974.github.io/extension.js"
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js"
       ]
     },
     {
@@ -1943,7 +3059,293 @@
       "summary": "Keyboard shortcut that toggles Spotlight",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/spotlight.js"
+      ]
+    },
+    {
+      "name": "theme-pack-enabled",
+      "group": "theme",
+      "type": "b",
+      "default": "false",
+      "summary": "Use a complete theme (see theme-pack) instead of GNOMAC's base look; off gives the base look back",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/themePrefs.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeSettings.js",
+        "extension/gnomac@nayzer974.github.io/modules/bootShutdown.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "name": "theme-pack",
+      "group": "theme",
+      "type": "s",
+      "default": "''",
+      "summary": "The id of the complete theme to use when theme-pack-enabled is on (only one theme is ever active)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/themePrefs.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeSettings.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "name": "theme-terminal-sync",
+      "group": "theme",
+      "type": "b",
+      "default": "true",
+      "summary": "Also give the terminal (kitty) the colours of the complete theme that is on",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/themePrefs.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "name": "theme-profile",
+      "group": "theme",
+      "type": "s",
+      "default": "''",
+      "summary": "Layout profile of the complete theme: empty = the theme's own, or corporate, netrunner, security",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/systemControl.js",
+        "extension/gnomac@nayzer974.github.io/lib/themePrefs.js",
+        "extension/gnomac@nayzer974.github.io/modules/appearance.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "name": "theme-ornaments",
+      "group": "theme",
+      "type": "b",
+      "default": "true",
+      "summary": "HUD ornaments of the complete theme (corner indices, frame lines, real data on the screen edges), as its profile says",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/systemControl.js",
+        "extension/gnomac@nayzer974.github.io/lib/themePrefs.js",
+        "extension/gnomac@nayzer974.github.io/modules/appearance.js",
+        "extension/gnomac@nayzer974.github.io/modules/systemControl.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "name": "theme-settings-backup",
+      "group": "theme",
+      "type": "s",
+      "default": "''",
+      "summary": "The user's own values of the settings a complete theme sets while it is on (JSON), given back when it is switched off",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/themeSettings.js"
+      ]
+    },
+    {
+      "name": "theme-paused-extensions",
+      "group": "theme",
+      "type": "as",
+      "default": "[]",
+      "summary": "Extensions the complete theme paused (with the user's consent); they are turned back on when the theme is switched off",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "name": "theme-toggle-shortcut",
+      "group": "shortcuts",
+      "type": "as",
+      "default": "['<Super><Control>n']",
+      "summary": "Keyboard shortcut that switches the complete theme on and off",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/modules/themeCustom.js"
+      ]
+    },
+    {
+      "name": "enable-corners",
+      "group": "enable",
+      "type": "b",
+      "default": "true",
+      "summary": "Hot corners: an action when the pointer is pushed into a corner of the screen",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "corner-top-left",
+      "group": "other",
+      "type": "s",
+      "default": "'none'",
+      "summary": "Action of the top left hot corner",
+      "usedIn": []
+    },
+    {
+      "name": "corner-top-right",
+      "group": "other",
+      "type": "s",
+      "default": "'none'",
+      "summary": "Action of the top right hot corner",
+      "usedIn": []
+    },
+    {
+      "name": "corner-bottom-left",
+      "group": "other",
+      "type": "s",
+      "default": "'none'",
+      "summary": "Action of the bottom left hot corner",
+      "usedIn": []
+    },
+    {
+      "name": "corner-bottom-right",
+      "group": "other",
+      "type": "s",
+      "default": "'none'",
+      "summary": "Action of the bottom right hot corner",
+      "usedIn": []
+    },
+    {
+      "name": "enable-force-quit",
+      "group": "enable",
+      "type": "b",
+      "default": "true",
+      "summary": "The Force Quit Applications window",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "force-quit-shortcut",
+      "group": "shortcuts",
+      "type": "as",
+      "default": "['<Super><Alt>Escape']",
+      "summary": "Shortcut of the Force Quit Applications window",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/modules/forceQuit.js"
+      ]
+    },
+    {
+      "name": "enable-window-corners",
+      "group": "enable",
+      "type": "b",
+      "default": "true",
+      "summary": "Round the corners of every window (left to the Rounded Window Corners extension when it is on)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "window-corner-radius",
+      "group": "window",
+      "type": "i",
+      "default": "14",
+      "summary": "Radius of the window corners, in pixels",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/windowCorners.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "enable-color-picker",
+      "group": "enable",
+      "type": "b",
+      "default": "true",
+      "summary": "The colour picker",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "enable-keep-awake",
+      "group": "enable",
+      "type": "b",
+      "default": "true",
+      "summary": "Keep Awake in the quick settings",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "desktop-click-reveals",
+      "group": "desktop",
+      "type": "b",
+      "default": "false",
+      "summary": "A click on the wallpaper shows the desktop, as on macOS",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/modules/desktopClick.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "menubar-wifi",
+      "group": "other",
+      "type": "b",
+      "default": "true",
+      "summary": "Network symbol in the menu bar",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/menuBarIcons.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "menubar-battery",
+      "group": "other",
+      "type": "b",
+      "default": "true",
+      "summary": "Battery in the menu bar",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/menuBarIcons.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "menubar-focus",
+      "group": "other",
+      "type": "b",
+      "default": "true",
+      "summary": "Do Not Disturb symbol in the menu bar",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/menuBarIcons.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "menubar-search",
+      "group": "other",
+      "type": "b",
+      "default": "true",
+      "summary": "Spotlight magnifier in the menu bar",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/menuBarIcons.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "menubar-keyboard",
+      "group": "other",
+      "type": "b",
+      "default": "true",
+      "summary": "Keyboard layout in the menu bar",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/menuBarIcons.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "pick-color-shortcut",
+      "group": "shortcuts",
+      "type": "as",
+      "default": "['<Super><Alt>c']",
+      "summary": "Shortcut of the colour picker",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/colorPicker.js"
       ]
     },
     {
@@ -1958,12 +3360,139 @@
       ]
     },
     {
+      "name": "enable-window-frames",
+      "group": "enable",
+      "type": "b",
+      "default": "true",
+      "summary": "Window frames in the style of a node theme (cut corner, red contour)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "window-frames",
+      "group": "window",
+      "type": "s",
+      "default": "'all'",
+      "summary": "Which windows a node theme frames: none, terminals only, or all windows",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowFrames.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "window-frames-exclude",
+      "group": "window",
+      "type": "as",
+      "default": "[]",
+      "summary": "Applications (ids or window classes) that are never framed",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowFrames.js"
+      ]
+    },
+    {
+      "name": "extended-nodes",
+      "group": "other",
+      "type": "b",
+      "default": "false",
+      "summary": "Node widgets on the displays other than the main one (the extended mode keeps them off)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryNodes.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "extended-dock",
+      "group": "other",
+      "type": "b",
+      "default": "true",
+      "summary": "A compact dock on the displays other than the main one (node themes)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/modules/secondaryDock.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "enable-console",
+      "group": "enable",
+      "type": "b",
+      "default": "true",
+      "summary": "The theme's own console (a real terminal, drawn in the theme's style)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "settings-shortcut",
+      "group": "shortcuts",
+      "type": "as",
+      "default": "['<Super>comma']",
+      "summary": "Keyboard shortcut that opens the in-shell settings panel",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/modules/settingsPanel.js"
+      ]
+    },
+    {
+      "name": "breach-shortcut",
+      "group": "shortcuts",
+      "type": "as",
+      "default": "['<Super>b']",
+      "summary": "Keyboard shortcut that opens BREACH (the search protocol panel, interface only)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/modules/breach.js"
+      ]
+    },
+    {
+      "name": "control-shortcut",
+      "group": "shortcuts",
+      "type": "as",
+      "default": "['<Super><Shift>comma']",
+      "summary": "Keyboard shortcut that opens SYSTEM CONTROL (the quick settings panel)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/modules/systemControl.js"
+      ]
+    },
+    {
+      "name": "console-program",
+      "group": "other",
+      "type": "s",
+      "default": "'kitty'",
+      "summary": "The program the console shortcut starts: kitty (your own terminal, themed and framed like the others) or the built-in VTE console",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/modules/consoleLauncher.js"
+      ]
+    },
+    {
+      "name": "console-shortcut",
+      "group": "shortcuts",
+      "type": "as",
+      "default": "['<Super>Return']",
+      "summary": "Keyboard shortcut that opens the console (or brings it forward)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/modules/consoleLauncher.js"
+      ]
+    },
+    {
       "name": "displays-shortcut",
       "group": "shortcuts",
       "type": "as",
       "default": "['<Super><Control>d']",
       "summary": "Keyboard shortcut that opens the displays panel",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/displays.js"
       ]
     },
@@ -1986,6 +3515,7 @@
       "summary": "macOS window animations (open, close, Genie minimize)",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
     },
@@ -2038,6 +3568,9 @@
       "summary": "macOS-style glass notification banners in the top-right corner",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/systemControl.js",
+        "extension/gnomac@nayzer974.github.io/modules/systemControl.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
     },
@@ -2104,6 +3637,7 @@
       "summary": "Keyboard shortcut that opens the wallpaper picker",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/wallpaperPicker.js"
       ]
     },
@@ -2115,6 +3649,7 @@
       "summary": "Desktop widgets (battery, calendar, reminders)",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
     },
@@ -2146,6 +3681,7 @@
       "default": "true",
       "summary": "Weather widget (asks wttr.in for the forecast)",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/lib/weather.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
@@ -2160,7 +3696,9 @@
       "summary": "City for the weather widget; empty means locate by IP address",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/lib/weather.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
@@ -2175,7 +3713,9 @@
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
         "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
-        "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js"
+        "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
+        "extension/gnomac@nayzer974.github.io/modules/widgets.js"
       ]
     },
     {
@@ -2185,6 +3725,7 @@
       "default": "true",
       "summary": "Collapse app tray icons behind a chevron in the menu bar",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/menuBarIcons.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -2394,6 +3935,7 @@
       "summary": "Open the window layout palette",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2405,6 +3947,7 @@
       "summary": "Tile the focused window: left",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2416,6 +3959,7 @@
       "summary": "Tile the focused window: right",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2427,6 +3971,7 @@
       "summary": "Tile the focused window: top",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2438,6 +3983,7 @@
       "summary": "Tile the focused window: bottom",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2450,6 +3996,7 @@
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/guide.js",
         "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2462,6 +4009,7 @@
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/guide.js",
         "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2484,6 +4032,7 @@
       "summary": "Toggle Stage Manager",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/stageManager.js"
       ]
     },
@@ -2495,6 +4044,7 @@
       "summary": "Show all windows (Mission Control)",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/windowAnimations.js"
       ]
     },
@@ -2570,6 +4120,7 @@
       "default": "'notch'",
       "summary": "Folded island: always visible, only when it has something to show, or invisible until used",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/themeEngine.js",
         "extension/gnomac@nayzer974.github.io/modules/dynamicIsland.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -2769,6 +4320,7 @@
       "default": "1.0",
       "summary": "Size of the desktop widgets",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/widgets.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -2791,6 +4343,7 @@
       "default": "'dock'",
       "summary": "Opening a window: it grows out of its dock icon, or pops in from 90 percent",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/windowAnimations.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -2802,6 +4355,7 @@
       "default": "'genie'",
       "summary": "Minimise, restore and close: a curved path into the dock icon, or the Genie funnel",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/windowAnimations.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -2834,6 +4388,7 @@
       "default": "'genie'",
       "summary": "Closing a window: Genie into the dock, or GNOME's own animation",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/windowAnimations.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -2845,6 +4400,7 @@
       "default": "true",
       "summary": "Red notification counters on the dock icons",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/dock.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -2857,6 +4413,7 @@
       "summary": "Quit the focused application (closes all its windows)",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/guideKeys.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/windowLayout.js"
       ]
     },
@@ -2911,6 +4468,7 @@
       "default": "'round'",
       "summary": "Corner style of GNOMAC cards, buttons and tiles",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/themeCustom.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -2922,6 +4480,7 @@
       "default": "'soft'",
       "summary": "Shadow under the floating panels",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/themeCustom.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -2970,6 +4529,7 @@
         "extension/gnomac@nayzer974.github.io/lib/glassBench.js",
         "extension/gnomac@nayzer974.github.io/lib/glassPerformance.js",
         "extension/gnomac@nayzer974.github.io/lib/glassTokens.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/glassDebug.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -2992,6 +4552,62 @@
       "type": "d",
       "default": "1.0",
       "summary": "Strength of the Fresnel edge light of the glass",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/glass.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "glass-style",
+      "group": "glass",
+      "type": "s",
+      "default": "'frosted'",
+      "summary": "Look of the glass: frosted, clear liquid (little blur, a deep lens, strong bending), or Revo (revo-shell's glass: a thick slab, the rim gathers what is far inside)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/glass.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "glass-corners",
+      "group": "glass",
+      "type": "s",
+      "default": "'continuous'",
+      "summary": "Shape of the glass corners: continuous (superellipse, as on macOS) or circular",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/glass.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowCorners.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "glass-optics",
+      "group": "glass",
+      "type": "s",
+      "default": "'physical'",
+      "summary": "How the glass bends light: physical (Snell's law, an index per colour) or the classic lens",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/glass.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "glass-ior",
+      "group": "glass",
+      "type": "d",
+      "default": "1.5",
+      "summary": "Index of refraction of the physical glass: higher bends the edges more",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/glass.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "glass-highlight",
+      "group": "glass",
+      "type": "s",
+      "default": "'tahoe'",
+      "summary": "Where the light sits on the edge of the glass",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/glass.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
@@ -3167,7 +4783,8 @@
       "summary": "Play a short sound with the prayer notification",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/prayerPrefs.js",
-        "extension/gnomac@nayzer974.github.io/lib/prayerSchedule.js"
+        "extension/gnomac@nayzer974.github.io/lib/prayerSchedule.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js"
       ]
     },
     {
@@ -3190,6 +4807,7 @@
       "summary": "Show the desktop items (the right-click menu toggles it)",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/desktopIcons.js"
       ]
     },
@@ -3245,6 +4863,7 @@
       "default": "'notify'",
       "summary": "New version found: tell me (notify), install it (auto), or do nothing (off)",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/updater.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -3256,6 +4875,7 @@
       "default": "6",
       "summary": "Hours between two checks",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/updater.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -3378,6 +4998,7 @@
       "default": "true",
       "summary": "Size the dock from the screen height instead of a fixed pixel size",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/lib/ui.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -3400,6 +5021,7 @@
       "default": "48",
       "summary": "Dock icon size in pixels",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/lib/ui.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -3411,6 +5033,8 @@
       "default": "true",
       "summary": "Magnify dock icons under the pointer",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeEngine.js",
         "extension/gnomac@nayzer974.github.io/modules/dock.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -3433,6 +5057,7 @@
       "default": "true",
       "summary": "Keep maximized windows above the dock",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/dock.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -3444,6 +5069,8 @@
       "default": "'default'",
       "summary": "Dock icon style (macOS Tahoe icon and widget styles)",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeEngine.js",
         "extension/gnomac@nayzer974.github.io/modules/appearance.js",
         "extension/gnomac@nayzer974.github.io/modules/dock.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
@@ -3456,6 +5083,8 @@
       "default": "true",
       "summary": "Show a dot under running apps",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeEngine.js",
         "extension/gnomac@nayzer974.github.io/modules/dock.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -3465,8 +5094,9 @@
       "group": "other",
       "type": "s",
       "default": "'apple'",
-      "summary": "Menu bar logo: Apple-style or Golden Gate bridge",
+      "summary": "Menu bar logo: Apple-style, Golden Gate bridge, or the active theme's brand name as text",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/themeEngine.js",
         "extension/gnomac@nayzer974.github.io/modules/topbar.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -3479,6 +5109,8 @@
       "summary": "macOS app menus (File, Edit, View, Window, Help) in the menu bar",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/themeEngine.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
     },
@@ -3489,6 +5121,7 @@
       "default": "10",
       "summary": "Gap between maximized windows and the screen edges / dock",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/dock.js",
         "extension/gnomac@nayzer974.github.io/modules/gaps.js",
         "extension/gnomac@nayzer974.github.io/modules/widgets.js",
@@ -3514,15 +5147,7 @@
       "default": "5",
       "summary": "Backdrop blur radius",
       "usedIn": [
-        "extension/gnomac@nayzer974.github.io/lib/glassBench.js",
-        "extension/gnomac@nayzer974.github.io/lib/whatsNew.js",
-        "extension/gnomac@nayzer974.github.io/modules/dock.js",
-        "extension/gnomac@nayzer974.github.io/modules/glassMenus.js",
-        "extension/gnomac@nayzer974.github.io/modules/notificationCenter.js",
-        "extension/gnomac@nayzer974.github.io/modules/notifications.js",
-        "extension/gnomac@nayzer974.github.io/modules/spotlight.js",
-        "extension/gnomac@nayzer974.github.io/modules/topbar.js",
-        "extension/gnomac@nayzer974.github.io/modules/vibrancy.js",
+        "extension/gnomac@nayzer974.github.io/lib/glass.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
     },
@@ -3579,6 +5204,7 @@
       "default": "false",
       "summary": "Show a symbol before each item of the Apple menu (macOS Tahoe style; Golden Gate removed most of them)",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/themeEngine.js",
         "extension/gnomac@nayzer974.github.io/modules/topbar.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
@@ -3591,6 +5217,7 @@
       "summary": "Reduce transparency: glass becomes an opaque pane (also on when GNOME's high contrast is on)",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/glass.js",
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
     },
@@ -3686,6 +5313,10 @@
   },
   "tools": [
     {
+      "file": "tools/audit-theme.mjs",
+      "description": "What a theme does to GNOMAC's stylesheet, and what it leaves alone: for every colour of the stylesheet, the role it plays and what the theme makes of it."
+    },
+    {
       "file": "tools/check-compat.py",
       "description": "Check the GObject Introspection names used by the extension against the typelibs installed on this machine."
     },
@@ -3726,12 +5357,36 @@
       "description": "Helpers for writing your own scenario for the headless GNOME Shell of tools/smoke-test.sh: wait, log, screenshots, a virtual keyboard and pointer, a real window, and a look at the modal grab that…"
     },
     {
+      "file": "tools/real-session.sh",
+      "description": "Puts this checkout's extension in the REAL session in a way that can always be undone, and takes it out again."
+    },
+    {
+      "file": "tools/render-nodes.js",
+      "description": "Draws the nodes of lib/nodePanels.js with the MOCK-UP's example values (plain gjs, no shell) into PNG files, to compare them with the mock-up image:"
+    },
+    {
       "file": "tools/smoke-driver.js",
       "description": "Test driver for tools/smoke-test.sh. It is copied into a throw-away copy of the extension and run inside a headless GNOME Shell: it opens and closes every panel that has an open/close pair, turns…"
     },
     {
       "file": "tools/smoke-test.sh",
       "description": "Start GNOME Shell headless with the extension from this checkout, in a throw-away session (own D-Bus, own settings, own data dir), drive it with tools/smoke-driver.js and report what GNOMAC logs."
+    },
+    {
+      "file": "tools/test-app-menus.mjs",
+      "description": "The menus of particular applications (lib/appMenuSpec.js): the right application gets them, nobody else."
+    },
+    {
+      "file": "tools/test-breach-spec.mjs",
+      "description": "BREACH is an interface only (lib/breachSpec.js): the search, the decoration and, above all, the guarantee that nothing is wired: every sequence and action is listed, none carries a command."
+    },
+    {
+      "file": "tools/test-control-spec.mjs",
+      "description": "The words and the arithmetic of SYSTEM CONTROL (lib/controlSpec.js)."
+    },
+    {
+      "file": "tools/test-corners-spec.mjs",
+      "description": "Hot corners (lib/cornersSpec.js): which squares listen, on one and on two monitors."
     },
     {
       "file": "tools/test-cover.js",
@@ -3742,12 +5397,20 @@
       "description": "lib/displayLayout.js: what is asked of Mutter for each multi-monitor action."
     },
     {
+      "file": "tools/test-emoji.mjs",
+      "description": "Emoji search (lib/emojiSearch.js) on rows shaped like GTK's table."
+    },
+    {
       "file": "tools/test-focus-spec.mjs",
       "description": "---- the modes: what each one changes (real settings, nothing more)"
     },
     {
       "file": "tools/test-guide-keys.mjs",
       "description": "---- glyphLabel: an accelerator as the Guide prints it (macOS order: control, option, shift, command)"
+    },
+    {
+      "file": "tools/test-hud-text.mjs",
+      "description": "lib/hudText.js: the identifier of a widget, the category of a notification and the role of an app."
     },
     {
       "file": "tools/test-install.sh",
@@ -3762,6 +5425,10 @@
       "description": "Pure logic of the island that has no need of the shell: the transport buttons and the clipboard history."
     },
     {
+      "file": "tools/test-node-metrics.mjs",
+      "description": "The numbers the node desktop's files must agree on (lib/nodeMetrics.js): the mock-up's own coordinates at 1920 x 1080, and the scaling to other screens."
+    },
+    {
       "file": "tools/test-perf-check.py",
       "description": "Tests of tools/perf/check.py on logs written here: nothing needs a shell."
     },
@@ -3774,12 +5441,36 @@
       "description": "Checks lib/prayerTimes.js against reference timetables from the Aladhan API (api.aladhan.com, fetched for the dates below)."
     },
     {
+      "file": "tools/test-real-session.inner.sh",
+      "description": "(the body of tools/test-real-session.sh, run inside its own session bus)"
+    },
+    {
+      "file": "tools/test-real-session.sh",
+      "description": "Tries tools/real-session.sh end to end in a throw-away home with its own session bus and its own settings: backup, verify, a dry run that changes nothing, the deploy, a damaged backup that is…"
+    },
+    {
       "file": "tools/test-settings-port-spec.mjs",
       "description": "---- what is never exported: state of this machine and what can place or name its owner"
     },
     {
+      "file": "tools/test-settings-spec.mjs",
+      "description": "The settings panel has no decorative control: every row of lib/settingsSpec.js must be a real setting, of the right type, with option values that the setting accepts."
+    },
+    {
       "file": "tools/test-shake.mjs",
       "description": "A refused password: three back-and-forths over 240 ms, damped, ending exactly where it began."
+    },
+    {
+      "file": "tools/test-sysinfo.mjs",
+      "description": "lib/sysinfo.js: what the machine says about itself, parsed (pure functions)."
+    },
+    {
+      "file": "tools/test-theme-engine.mjs",
+      "description": "lib/themeEngine.js: reading and checking a theme, remapping the stylesheet by role, refusing what is unsafe, and every theme shipped with the extension."
+    },
+    {
+      "file": "tools/test-theme-import.js",
+      "description": "Checks lib/themeLibrary.js with real files: listing theme folders, importing a folder or an archive (and refusing a bad one before anything is copied), exporting and importing back, removing."
     },
     {
       "file": "tools/test-throttle.mjs",
@@ -3886,12 +5577,28 @@
       "title": "Analyse : RevoShell, Gnomintosh, macOS 27 Golden Gate"
     },
     {
+      "file": "docs/LISTE-REVO-SHELL.md",
+      "title": "revo-shell et GNOMAC : ce qu'on peut ajouter, ce qu'on peut améliorer"
+    },
+    {
       "file": "docs/MODIFY.md",
       "title": "Modifier GNOMAC : « je veux changer… »"
     },
     {
       "file": "docs/PLAN-CONCENTRATION.md",
       "title": "Plan : modes de concentration (point 14)"
+    },
+    {
+      "file": "docs/PLAN-FULL-CUSTOM.md",
+      "title": "Plan : le mode « Full Custom »"
+    },
+    {
+      "file": "docs/PLAN-REVO-SHELL.md",
+      "title": "Ce que revo-shell a de plus que GNOMAC : analyse et plan"
+    },
+    {
+      "file": "docs/THEME-FORMAT.md",
+      "title": "Le format d'un thème complet"
     },
     {
       "file": "docs/THEMING.md",

@@ -22,6 +22,8 @@
 // "Shutting down…" and a bar, and only then is the real
 // ConfirmedShutdown/Reboot/Logout signal sent to gnome-session.
 //
+// It plays only with the GNOMAC (macOS) look: while a complete theme is on (setting `theme-pack-enabled`) it does not.
+//
 // The shutdown overlay is only shown for real: tests set
 // `globalThis.GNOMAC_DRY_RUN` and the original `_confirm` is then replaced
 // by a no-op after the animation, so nothing is ever powered off.
@@ -769,7 +771,8 @@ export class BootShutdown {
         const saved = this._savedConfirm;
         const self = this;
         proto._confirm = async function (signal) {
-            if (!self._settings.get_boolean('enable-shutdown-animation') || !MESSAGES[signal])
+            // The shut-down animation is the macOS theme's: a complete theme has its own, so with one on this one stays out.
+            if (!self._settings.get_boolean('enable-shutdown-animation') || !MESSAGES[signal] || self._settings.get_boolean('theme-pack-enabled'))
                 return saved.call(this, signal);
             // The dialog closes itself; the animation covers what follows.
             await self._playShutdown(signal);

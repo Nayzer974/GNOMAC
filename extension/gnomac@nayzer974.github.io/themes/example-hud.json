@@ -1,0 +1,64 @@
+{
+  "format": 2,
+  "id": "example-hud",
+  "name": "HUD (exemple)",
+  "author": "GNOMAC",
+  "version": "1.0",
+  "description": "Thème d'exemple du format 2 : coins coupés, liseré orange sur verre sombre, titres compacts, profil NETRUNNER. Une base à copier pour écrire le tien.",
+  "palette": {
+    "accent": "#f28c28",
+    "accentStrong": "#6e3a0c",
+    "accent2": "#c9ced4",
+    "ink": "#e8e9ea",
+    "surface": "#121417",
+    "shade": "#060708",
+    "amber": "#e6a23c",
+    "steel": "#3b4046"
+  },
+  "glass": {
+    "tint": [0.07, 0.078, 0.09, 0.84],
+    "blur": 18,
+    "refraction": 0,
+    "chroma": 0,
+    "rim": 0,
+    "fresnel": 0,
+    "intensity": 1,
+    "adaptive": false,
+    "dark": true,
+    "rimColor": "#f28c28",
+    "rimWidth": 1,
+    "rimGlow": 0.3
+  },
+  "shape": {
+    "corners": "cut",
+    "cut": 12,
+    "cutSmall": 6,
+    "cutCorners": ["tr", "bl"]
+  },
+  "type": {
+    "family": "Inter, Cantarell, sans-serif",
+    "display": "Oxanium, Inter, Cantarell, sans-serif",
+    "displayTracking": 1.2
+  },
+  "motion": {
+    "speed": 1.3
+  },
+  "profile": "netrunner",
+  "labels": {
+    "code": "EXAMPLE HUD"
+  },
+  "terminal": {
+    "background": "#060708",
+    "foreground": "#e8e9ea",
+    "cursor": "#f28c28",
+    "cursorText": "#060708",
+    "selectionBackground": "#6e3a0c",
+    "selectionForeground": "#e8e9ea",
+    "ansi": ["#121417", "#e5484d", "#46a758", "#e6a23c", "#8b939c", "#c2408a", "#c9ced4", "#b4b8bd",
+      "#3b4046", "#ff6369", "#65ba74", "#f2b85c", "#a6adb5", "#d65fa1", "#dfe3e7", "#ffffff"],
+    "border": {"active": "#f28c28", "inactive": "#3b4046"},
+    "tab": {"activeBackground": "#6e3a0c", "activeForeground": "#e8e9ea", "inactiveBackground": "#121417",
+      "inactiveForeground": "#8b939c", "barBackground": "#060708"}
+  },
+  "css": "/* HUD example: thin lines, one accent, nothing soft. */\n#panel.gnomac-panel { border-bottom: 1px solid rgba(242, 140, 40, 0.45); }\n.gnomac-dock-tooltip { background-color: rgba(6, 7, 8, 0.95); color: #e8e9ea; border: 1px solid #f28c28; }\n.gnomac-spotlight-row:selected, .gnomac-spotlight-row:selected:hover { background-color: rgba(110, 58, 12, 0.85); box-shadow: inset 3px 0 0 #f28c28; }\n"
+}

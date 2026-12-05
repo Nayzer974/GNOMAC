@@ -31,7 +31,7 @@ sandbox() {   # sandbox NAME -> prints the HOME
 run() {       # run HOME script args...
     local home="$1"; shift
     env -i PATH="$PATH" HOME="$home" XDG_CONFIG_HOME="$home/config" XDG_DATA_HOME="$home/data" \
-        GSETTINGS_BACKEND=memory DCONF_PROFILE=/dev/null \
+        GSETTINGS_BACKEND=memory DCONF_PROFILE=/dev/null GNOMAC_NO_RELOAD=1 \
         dbus-run-session -- "$@" >"$home/out.log" 2>&1
 }
 
@@ -75,6 +75,23 @@ for v in 3.0 4.0; do
     grep -qF '@import url("gnomac.css");' "$h/config/gtk-$v/gtk.css" 2>/dev/null && r=ok || r=bad
     check "and leaves the import line you already had (gtk-$v)" "$r"
 done
+
+# 2b. kitty: a theme's colours are removed, the user's own configuration is not touched.
+h="$(sandbox kitty)"
+mkdir -p "$h/config/kitty"
+printf 'font_size 11.5\ninclude ./my-colours.conf\nbackground_opacity 0.7\n' > "$h/config/kitty/kitty.conf"
+cp "$h/config/kitty/kitty.conf" "$h/kitty-own.conf"
+printf 'background #000000\n' > "$h/config/kitty/gnomac-theme.conf"
+printf '\n# GNOMAC: the colours of the complete theme in use (empty when none). Managed by GNOMAC.\ninclude ./gnomac-theme.conf\n' >> "$h/config/kitty/kitty.conf"
+run "$h" "$ROOT/uninstall.sh"
+r="$(same "$h/kitty-own.conf" "$h/config/kitty/kitty.conf")"
+check "uninstall removes GNOMAC's two lines from kitty.conf and nothing else" "$r" "$(cat "$h/config/kitty/kitty.conf")"
+[[ ! -e "$h/config/kitty/gnomac-theme.conf" ]] && r=ok || r=bad
+check "and removes gnomac-theme.conf" "$r"
+h="$(sandbox nokitty)"
+run "$h" "$ROOT/uninstall.sh"
+[[ ! -e "$h/config/kitty" ]] && r=ok || r=bad
+check "uninstall creates nothing for someone without kitty" "$r" "$(ls "$h/config" 2>&1)"
 
 # 3. Login screen sync with a data folder that is not ~/.local/share.
 h="$(sandbox gdm)"

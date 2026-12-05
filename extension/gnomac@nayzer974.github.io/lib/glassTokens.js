@@ -15,6 +15,28 @@ export const TOKENS = {
     specularIntensity: 1.0,
     specularSharpness: 1.0,
     rimIntensity: 0.55,
+    // Continuous corners (a superellipse of this exponent): they start earlier along the edges than a circle of the same
+    // radius and meet it on the diagonal. Where there is no room (a pill, a disc) they stay circular.
+    cornerExponent: 3.2,
+    // Physical optics: the slab of glass under the bevel, as a fraction of the lip's width, and the index of
+    // refraction the strength setting is expressed at.
+    glassSlab: 0.5,
+    referenceIor: 1.5,
+    // The "clear liquid" style: no surface blurs more than this, the lip of the lens is this much deeper and bends this
+    // much more, the tint thins and what is behind gets more vivid.
+    liquidBlur: 5,
+    liquidDepth: 1.35,
+    liquidRefraction: 1.3,
+    liquidTint: 0.7,
+    liquidSaturation: 1.25,
+    // The "Revo" style: the numbers revo-shell gives the hyprliquid plugin for its dock. A lens as deep as the corner
+    // radius, a light index of refraction and a very thick slab of glass under the bevel (in pixels), so that the rim
+    // gathers what is far inside. Little blur, a faint tint, the light on the top and the bottom.
+    revoIor: 1.18,
+    revoSlab: 500,
+    revoBlur: 6,
+    revoTint: 0.4,
+    revoSaturation: 1.1,
     shadowOpacity: 0.35,
     shadowBlur: 30,
     // Motion (milliseconds)

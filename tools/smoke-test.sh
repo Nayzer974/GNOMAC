@@ -11,6 +11,10 @@
 #   SMOKE_APPS=150 tools/smoke-test.sh      add launchers, to see how the Launchpad copes
 #   SMOKE_CACHE_DIR=DIR tools/smoke-test.sh keep the cache between runs (second login of a session)
 #   SMOKE_DRIVER=tools/probes/shortcuts.js tools/smoke-test.sh   run your own scenario (tools/probe-kit.js)
+#   SMOKE_WALLPAPER=/path/picture.png tools/smoke-test.sh   the desktop picture of the test session
+#   SMOKE_THEME_DIR=~/.config/gnomac/themes/mine tools/smoke-test.sh   a theme FOLDER of yours, copied into
+#                                           the test session and ON from the start (its fonts too): see it
+#                                           without installing anything (SMOKE_DRIVER=tools/probes/theme-preview.js)
 #   SMOKE_TOLERATE='regex'                  messages a scenario provokes on purpose (every other scenario stays strict)
 #
 # Exit status: 0 = loaded, driven to the end, no error; 1 = errors or the
@@ -87,9 +91,32 @@ for app in org.gnome.Nautilus org.gnome.Console org.gnome.TextEditor org.gnome.C
     [[ -f "/usr/share/applications/$app.desktop" ]] && favorites+="'$app.desktop', "
 done
 
+# SMOKE_REAL_EXTENSIONS=1: the other extensions of the real session (the ones in its enabled list that sit in
+# ~/.local/share/gnome-shell/extensions) are COPIED into the test session and enabled there next to GNOMAC, to
+# see GNOMAC among the neighbours of a real machine. The real list is only read; nothing is written back.
+ENABLED_LIST="'$UUID'"
+if [[ "${SMOKE_REAL_EXTENSIONS:-0}" == 1 || -n "${SMOKE_EXTENSIONS:-}" ]]; then
+    if [[ -n "${SMOKE_EXTENSIONS:-}" ]]; then
+        real_list="$(tr ' ' '\n' <<<"$SMOKE_EXTENSIONS")"      # (SMOKE_EXTENSIONS="uuid uuid": just these)
+    else
+        real_list="$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null | tr -d "[]'" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -v '^$' || true)"
+    fi
+    while IFS= read -r other; do
+        [[ -n "$other" && "$other" != "$UUID" ]] || continue
+        if [[ -d "${HOME}/.local/share/gnome-shell/extensions/$other" ]]; then
+            cp -r "${HOME}/.local/share/gnome-shell/extensions/$other" "$WORK/data/gnome-shell/extensions/$other"
+        fi
+        ENABLED_LIST+=", '$other'"
+    done <<<"$real_list"
+fi
+# SMOKE_KITTY=1: the user's kitty configuration is copied into the test session (the theme writes its colours there).
+if [[ "${SMOKE_KITTY:-0}" == 1 && -d "$HOME/.config/kitty" ]]; then
+    cp -r "$HOME/.config/kitty" "$WORK/config/kitty"
+fi
+
 cat > "$WORK/config/glib-2.0/settings/keyfile" <<EOF
 [org/gnome/shell]
-enabled-extensions=['$UUID']
+enabled-extensions=[$ENABLED_LIST]
 disable-user-extensions=false
 welcome-dialog-last-shown-version='999'
 favorite-apps=[${favorites%, }]
@@ -97,11 +124,43 @@ favorite-apps=[${favorites%, }]
 [org/gnome/shell/extensions/gnomac]
 whatsnew-seen=999
 EOF
+# SMOKE_WALLPAPER=/path/to/picture.png: the desktop picture of the test session.
+if [[ -n "${SMOKE_WALLPAPER:-}" ]]; then
+    cat >> "$WORK/config/glib-2.0/settings/keyfile" <<EOF
+
+[org/gnome/desktop/background]
+picture-uri='file://$SMOKE_WALLPAPER'
+picture-uri-dark='file://$SMOKE_WALLPAPER'
+picture-options='zoom'
+EOF
+fi
+# SMOKE_THEME_DIR=/path/to/theme-folder: copied into the test session's own
+# config (never the real one), switched on in its settings, its fonts made
+# available to it. Nothing of your session is touched.
+if [[ -n "${SMOKE_THEME_DIR:-}" ]]; then
+    [[ -f "$SMOKE_THEME_DIR/theme.json" ]] || { echo "SMOKE_THEME_DIR: no theme.json in $SMOKE_THEME_DIR" >&2; exit 2; }
+    theme_id="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$SMOKE_THEME_DIR/theme.json")"
+    mkdir -p "$WORK/config/gnomac/themes"
+    cp -r "$SMOKE_THEME_DIR" "$WORK/config/gnomac/themes/$theme_id"
+    if [[ -d "$SMOKE_THEME_DIR/assets/fonts" ]]; then
+        mkdir -p "$WORK/data/fonts"
+        find "$SMOKE_THEME_DIR/assets/fonts" -type f \( -name '*.ttf' -o -name '*.otf' \) -exec cp {} "$WORK/data/fonts/" \;
+    fi
+    cat >> "$WORK/config/glib-2.0/settings/keyfile" <<EOF
+
+[org/gnome/shell/extensions/gnomac]
+theme-pack-enabled=true
+theme-pack='$theme_id'
+EOF
+fi
 {
     echo "XDG_DESKTOP_DIR=\"$WORK/Desktop\""
     echo "XDG_PICTURES_DIR=\"$WORK/Pictures\""
 } > "$WORK/config/user-dirs.dirs"
 
+# SMOKE_REAL_EXTENSIONS=1 copies the real session's other extensions into the test session (read-only on the real one).
+# SMOKE_KITTY=1 copies your kitty configuration into it.
+# SMOKE_WRAP=<program> starts the shell through that program (a gdb wrapper to find who logs a critical).
 # SMOKE_MONITORS="1280x800 1920x1080" runs with several virtual monitors.
 MONITOR_ARGS=()
 for size in ${SMOKE_MONITORS:-1280x800}; do
@@ -110,9 +169,9 @@ done
 
 LOG="$WORK/shell.log"
 env XDG_DATA_HOME="$WORK/data" XDG_CONFIG_HOME="$WORK/config" XDG_CACHE_HOME="${SMOKE_CACHE_DIR:-$WORK/cache}" \
-    GSETTINGS_BACKEND=keyfile GTK_A11Y=none NO_AT_BRIDGE=1 \
+    GSETTINGS_BACKEND=keyfile GTK_A11Y=none NO_AT_BRIDGE=1 GNOMAC_SMOKE=1 \
     timeout "$((MAX_SECONDS + 15))" dbus-run-session -- \
-    timeout "$MAX_SECONDS" gnome-shell --headless --wayland --no-x11 \
+    timeout "$MAX_SECONDS" ${SMOKE_WRAP:-} gnome-shell --headless --wayland --no-x11 \
         --wayland-display gnomac-smoke "${MONITOR_ARGS[@]}" > "$LOG" 2>&1
 
 if [[ "${SMOKE_KEEP:-0}" == 1 ]]; then

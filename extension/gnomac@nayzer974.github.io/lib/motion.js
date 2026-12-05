@@ -13,9 +13,10 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {Spring, getTicker} from './spring.js';
+import {themeState} from './themeState.js';
 
 // macOS system colours.
-export const COLORS = {
+const SYSTEM_COLORS = {
     blue: [0.039, 0.518, 1.0],
     purple: [0.749, 0.353, 0.949],
     orange: [1.0, 0.624, 0.039],
@@ -24,6 +25,27 @@ export const COLORS = {
     red: [1.0, 0.271, 0.227],
     gray: [0.56, 0.56, 0.58],
 };
+
+// With a complete theme on, the system colours are the theme's: whatever a
+// widget or a gauge asks for (blue, green, purple…) it gets the theme's accent,
+// its ink or its steel, so that no colour of the old look survives. The
+// theme's own palette decides (palette.amber: warnings, accent2: the rare one).
+const rgb01 = c => [c.r / 255, c.g / 255, c.b / 255];
+const THEMED = {
+    blue: 'accent', purple: 'accent2', orange: 'accent', indigo: 'steel', green: 'ink', red: 'accent', gray: 'steel',
+};
+
+export const COLORS = new Proxy(SYSTEM_COLORS, {
+    get(target, name) {
+        const palette = themeState.palette;
+        const role = THEMED[name];
+        if (palette && role) {
+            const c = palette[role] ?? palette.ink;
+            return rgb01(c);
+        }
+        return target[name];
+    },
+});
 
 export const css = ([r, g, b], alpha = 1) =>
     `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${alpha})`;

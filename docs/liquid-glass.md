@@ -121,6 +121,54 @@ Tout paramètre omis prend la valeur du conteneur. **`blur` n'est pas par régio
 
 Principes : pas de boucle de rendu permanente (le shader ne s'anime que pendant une matérialisation ou un survol), un seul flou par surface, un seul conteneur de fond partagé par surface, mesure du fond d'écran une seule fois par changement. Le débogage montre le nombre de surfaces vivantes.
 
+## Coins continus, réfraction physique et reflets
+
+| Réglage | Valeurs | Effet |
+|---|---|---|
+| `glass-style` = `revo` | — | le verre de revo-shell tel que le plugin hyprliquid le dessine pour son dock : lentille aussi profonde que le rayon, indice `revoIor` (1,18), une dalle de `revoSlab` (500) pixels sous le biseau (le bord rassemble ce qui est loin à l'intérieur), flou `revoBlur`, teinte faible, lumière en haut et en bas. Remplace les réglages de réfraction, d'indice et de reflet |
+| `glass-style` | `frosted` (défaut), `liquid` | « liquide clair » : aucune surface ne floute à plus de `liquidBlur` (même les widgets, dont chaque matériau a son flou), la lentille est plus profonde (`liquidDepth`) et plie davantage (`liquidRefraction`), la teinte s'allège et le fond est plus vif |
+| `glass-corners` | `continuous` (défaut), `circular` | coins en superellipse (exposant `cornerExponent`) : ils commencent plus tôt sur les bords qu'un cercle de même rayon et le rejoignent sur la diagonale. Là où le rayon prend toute la demi-hauteur (pastilles, disques), ils restent circulaires |
+| `glass-optics` | `physical` (défaut), `classic` | `physical` : le biseau est un quart de cercle posé sur une dalle (`glassSlab`) ; la lumière se plie selon la loi de Snell, avec un indice par couleur (dispersion) et un Fresnel de Schlick tiré de l'indice. `classic` : l'ancienne lentille |
+| `glass-ior` | 1,05 à 2,2 (défaut 1,5) | indice du verre physique : plus haut, les bords plient davantage. La force réglée par `glass-refraction` vaut pour l'indice 1,5 (`referenceIor`) |
+| `glass-highlight` | `tahoe` (défaut), `uniform`, `diagonal`, `vertical` | où la lumière se pose sur le bord |
+
+**Le décalage de GNOME 51.** Clutter dessine un effet hors écran dans une image un peu plus grande que l'acteur (3 pixels de plus, l'acteur commence à environ 2 pixels du bord). Le shader la prenait pour l'acteur : les coins étaient plus serrés que demandé et le liseré du haut et de gauche sortait en partie. `offscreenAxis()` (`lib/glass.js`) rend au shader les pixels de l'acteur, et rien n'est plus échantillonné dans la marge vide.
+
+Vérifié pixel par pixel sur un vrai rendu : `SMOKE_DRIVER=tools/probes/glass-shape.js tools/smoke-test.sh 150`.
+
+L'idée d'une lentille pilotée par l'indice de réfraction et les styles de reflet viennent du plugin Hyprland [hyprliquid](https://github.com/zaregototsukai/hyprliquid). Le code de GNOMAC est le sien ; la notice de ce projet est reproduite ci-dessous.
+
+```
+BSD 3-Clause License
+
+Copyright (c) 2026, zaregototsukai
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
 ## Réglages
 
 Dans `lib/glassTokens.js` (valeurs par défaut) et dans les préférences (verre : flou, réfraction, dispersion, lumière de bord, intensité, teinte, qualité, adaptatif, Fresnel). Chaque nombre du matériau et du mouvement est un jeton ; aucun composant n'a ses propres valeurs.
@@ -133,6 +181,9 @@ Dans `lib/glassTokens.js` (valeurs par défaut) et dans les préférences (verre
 | `fresnelIntensity`, `fresnelPower` | lumière de bord |
 | `specularIntensity`, `specularSharpness` | reflet |
 | `rimIntensity` | liseré du contour |
+| `cornerExponent`, `glassSlab`, `referenceIor` | coins continus et verre physique (voir plus haut) |
+| `liquidBlur`, `liquidDepth`, `liquidRefraction`, `liquidTint`, `liquidSaturation` | le style « liquide clair » |
+| `revoIor`, `revoSlab`, `revoBlur`, `revoTint`, `revoSaturation` | le style « Revo » |
 | `shadowOpacity`, `shadowBlur` | ombre sous les panneaux |
 | `animationFast / Normal / Slow` | 180 / 320 / 520 ms |
 | `materializeBoost`, `materializeScale`, `materializeBlurBoost` | amplitude de la matérialisation |

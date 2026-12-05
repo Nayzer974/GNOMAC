@@ -11,7 +11,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {GlassSurface, clearGlassParams} from './glass.js';
+import {GlassSurface, clearGlassParams, glassBlur} from './glass.js';
 import {Easing, MotionTokens} from './motionTokens.js';
 import {timelines} from './animationTimeline.js';
 import {t} from './i18n.js';
@@ -57,7 +57,7 @@ export function showWhatsNew(extension, releases, {markSeen = true} = {}) {
     Main.layoutManager.uiGroup.add_child(root);
     const card = new St.Widget({style_class: 'gnomac-wn-card', width: WIDTH, height,
         x: monitor.x + Math.round((monitor.width - WIDTH) / 2), y: monitor.y + Math.round((monitor.height - height) / 2)});
-    const glass = new GlassSurface({backdrop: 'windows', blur: Math.max(settings.get_int('glass-blur'), 12),
+    const glass = new GlassSurface({backdrop: 'windows', blur: Math.max(glassBlur(settings), 12),
         glass: clearGlassParams(settings, 30)});
     glass.set_size(WIDTH, height);
     card.add_child(glass);

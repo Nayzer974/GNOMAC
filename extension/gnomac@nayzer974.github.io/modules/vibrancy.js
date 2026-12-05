@@ -12,7 +12,7 @@ import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
-import {GlassSurface, glassParamsFromSettings} from '../lib/glass.js';
+import {GlassSurface, glassParamsFromSettings, glassBlur} from '../lib/glass.js';
 
 const APPS = new Set(['org.gnome.Nautilus.desktop']);
 const RADIUS = 15; // libadwaita window corners
@@ -59,7 +59,7 @@ export class Vibrancy {
 
         const glass = new GlassSurface({
             backdrop: 'wallpaper',
-            blur: Math.max(this._settings.get_int('glass-blur'), 50),
+            blur: Math.max(glassBlur(this._settings), 50),
             glass: {
                 ...glassParamsFromSettings(this._settings, RADIUS),
                 refraction: 0,

@@ -79,6 +79,13 @@ export function pointer() {
             device.notify_absolute_motion(GLib.get_monotonic_time(), x + 3, y + 3);
             await wait(250);
         },
+        // A click of the left button at the current position.
+        async click(hold = 80) {
+            device.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+            await wait(hold);
+            device.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+            await wait(250);
+        },
     };
 }
 

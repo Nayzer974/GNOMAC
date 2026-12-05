@@ -65,7 +65,9 @@ export class WeatherSource {
         if (!this._session || !this._enabled())
             return;
         const city = encodeURIComponent(this._settings.get_string('widget-weather-city').trim());
-        const message = Soup.Message.new('GET', `https://wttr.in/${city}?format=j1`);
+        // (the description in the user's language when wttr.in has it: lang_fr)
+        const fr = (GLib.getenv('LANG') ?? '').startsWith('fr');
+        const message = Soup.Message.new('GET', `https://wttr.in/${city}?format=j1${fr ? '&lang=fr' : ''}`);
         message.request_headers.append('User-Agent', 'curl/8 GNOMAC');
         this._session.send_and_read_async(message, GLib.PRIORITY_DEFAULT, null, (session, result) => {
             try {
@@ -75,7 +77,8 @@ export class WeatherSource {
                 const today = json.weather[0];
                 this.data = {
                     temp: Number(current.temp_C),
-                    description: current.weatherDesc?.[0]?.value ?? '',
+                    description: (fr ? current.lang_fr?.[0]?.value : '') || current.weatherDesc?.[0]?.value || '',
+                    wind: Number.isFinite(Number(current.windspeedKmph)) ? Number(current.windspeedKmph) : null,
                     icon: iconFor(current.weatherCode),
                     high: Number(today.maxtempC),
                     low: Number(today.mintempC),

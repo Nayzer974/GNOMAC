@@ -933,6 +933,192 @@ export async function run(extension) {
         await wait(1500);
         log(`after reloads: ${names().length} modules running`);
 
+        // Last, because switching a theme rebuilds the modules (the steps above hold
+        // on to the modules they started with).
+        // Complete themes: one on at a time, a refused one never loads, the
+        //     shortcut and the switch give the base look back, and nothing of the
+        //     theme is left (glass, motion speed).
+        try {
+            const {MotionTokens} = await import('./lib/motionTokens.js');
+            const {themeState} = await import('./lib/themeState.js');
+            const themes = extension.themeCustom;
+            const cfg = extension._settings;
+            const check = (label, ok, detail = '') => log(ok ? `themes: ${label} ok` : `FAIL themes: ${label} ${detail}`);
+            const baseShort = MotionTokens.short;
+            check('the shipped theme is found and valid', themes?.list().some(e => e.id === 'example-hud' && e.theme));
+
+            // Two more of yours: a good one and one that must be refused (it fetches from the web).
+            const dir = GLib.build_filenamev([GLib.get_user_config_dir(), 'gnomac', 'themes']);
+            GLib.mkdir_with_parents(dir, 0o755);
+            const second = {format: 1, id: 'test-two', name: 'Test two', palette: {accent: '#ff00aa', ink: '#ffffff', surface: '#101010', shade: '#000000'}};
+            GLib.file_set_contents(`${dir}/test-two.json`, JSON.stringify(second));
+            GLib.file_set_contents(`${dir}/evil.json`, JSON.stringify({...second, id: 'evil', css: '.a { background: url(http://evil.example/x.png); }'}));
+            themes.refresh();
+            check('your themes are listed, the unsafe one is marked unusable', themes.list().some(e => e.id === 'test-two' && e.theme) &&
+                themes.list().some(e => e.id === 'evil' && !e.theme));
+
+            check('the base look is on at the start', !themes.active() && themeState.id === null && MotionTokens.short === baseShort);
+            check('a theme can be turned on', themes.activate('example-hud') && themes.active()?.id === 'example-hud');
+            await wait(3500);
+            check('its glass and speed are in force, the modules rebuilt', themeState.id === 'example-hud' && themeState.glass?.blur === 18 &&
+                MotionTokens.short < baseShort && extension._modules.length >= 26, `short ${MotionTokens.short}`);
+            check('an unusable theme cannot be turned on, the active one stays', themes.activate('evil') === false && themes.active()?.id === 'example-hud');
+
+            // Format 2: cut corners and a neon rim on every glass surface, the
+            // profile's HUD ornaments under the windows.
+            check('cut corners and a rim colour are in force', themeState.cornerMode === 1 && themeState.cutMask.join() === '0,1,0,1' &&
+                themeState.rimColor?.[3] === 1 && themeState.radius(22) === 12 && themeState.profile === 'netrunner');
+            const glassEffects = [];
+            const visit = actor => {
+                for (const effect of actor.get_effects?.() ?? []) {
+                    if (effect.constructor.name.includes('GlassEffect'))
+                        glassEffects.push(effect);
+                }
+                for (const child of actor.get_children?.() ?? [])
+                    visit(child);
+            };
+            visit(global.stage);
+            // The uniforms are what the shader reads: they must hold the theme's shape and rim.
+            check('every glass surface carries the cut and the rim', glassEffects.length > 0 && glassEffects.every(e => {
+                const v = e._pValues;
+                return v.get('corner_mode')?.values[0] === 1 && v.get('cut_mask')?.values.join() === '0,1,0,1' &&
+                    v.get('rim_color')?.values[3] === 1 && v.get('rim_width')?.values[0] === 1;
+            }), `${glassEffects.length} glass effects`);
+            const overlay = () => global.window_group.get_children().find(a => a.name === 'gnomacHudOverlay') ?? null;
+            const underEveryWindow = () => {
+                const kids = global.window_group.get_children();
+                const at = kids.indexOf(overlay());
+                return at >= 0 && kids.every((a, i) => i > at || !(a instanceof Meta.WindowActor));
+            };
+            check('the NETRUNNER profile draws the HUD ornaments, under every window', !!overlay() && underEveryWindow(),
+                global.window_group.get_children().map(a => `${a.name || a.constructor.name}`).join(' | '));
+            await shot('9a-theme-hud-desktop', log);
+            const spotlightModule = extension._modules.find(m => m.constructor.name === 'Spotlight');
+            spotlightModule?.open?.();
+            await wait(900);
+            await shot('9b-theme-hud-spotlight', log);
+            spotlightModule?.close?.();
+            await wait(600);
+            Main.notify('BLACK', 'A test notification with the theme on');
+            await wait(900);
+            await shot('9c-theme-hud-notification', log);
+            cfg.set_string('theme-profile', 'security');
+            await wait(3500);
+            check('the SECURITY profile, forced here, wins over the theme\'s', themeState.profile === 'security' && !!overlay());
+            await shot('9d-theme-hud-security', log);
+            cfg.set_string('theme-profile', 'corporate');
+            await wait(3500);
+            check('the CORPORATE profile draws no ornament', themeState.profile === 'corporate' && !overlay());
+            cfg.set_string('theme-profile', '');
+            await wait(3500);
+            cfg.set_boolean('theme-ornaments', false);
+            await wait(1500);
+            check('ornaments switched off: none drawn', !overlay());
+            cfg.set_boolean('theme-ornaments', true);
+            await wait(1500);
+            check('ornaments back on: drawn again', !!overlay());
+
+            // A theme FOLDER of yours, with a font: listed, usable, its font made
+            // available to the session; extensions it names that are not
+            // installed are not asked about.
+            const folder = GLib.build_filenamev([dir, 'folder-test']);
+            GLib.mkdir_with_parents(`${folder}/assets/fonts`, 0o755);
+            GLib.file_set_contents(`${folder}/theme.json`, JSON.stringify({format: 2, id: 'folder-test', name: 'Folder test',
+                palette: {accent: '#ff263f', ink: '#e7e8e9', surface: '#101316', shade: '#070809'}, shape: {corners: 'cut'},
+                profile: 'security', extensionsToPause: ['not-installed@nowhere']}));
+            GLib.file_set_contents(`${folder}/assets/fonts/Test-Font.ttf`, 'not really a font');
+            themes.refresh();
+            check('a theme folder is listed and usable', themes.list().some(e => e.id === 'folder-test' && e.theme && e.dir === folder));
+            check('it can be turned on', themes.activate('folder-test') && themes.active()?.id === 'folder-test');
+            await wait(3500);
+            const fontCopy = GLib.build_filenamev([GLib.get_user_data_dir(), 'fonts', 'gnomac', 'folder-test', 'Test-Font.ttf']);
+            check('its fonts are made available to the session', GLib.file_test(fontCopy, GLib.FileTest.EXISTS), fontCopy);
+            check('an extension that is not installed is neither asked about nor paused', themes._pauseNotification === null &&
+                cfg.get_strv('theme-paused-extensions').length === 0 && themes.pauseExtensions(['not-installed@nowhere']).length === 0);
+            themes.activate('example-hud');
+            await wait(3500);
+            check('turning another on replaces it: only one is active', themes.activate('test-two') && themes.active()?.id === 'test-two' &&
+                cfg.get_string('theme-pack') === 'test-two');
+            await wait(3500);
+
+            const keyboard = global.stage.context.get_backend().get_default_seat().create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
+            const press = async (mods, key) => {
+                for (const m of mods) {
+                    keyboard.notify_keyval(GLib.get_monotonic_time(), m, Clutter.KeyState.PRESSED);
+                    await wait(20);
+                }
+                keyboard.notify_keyval(GLib.get_monotonic_time(), key, Clutter.KeyState.PRESSED);
+                await wait(50);
+                keyboard.notify_keyval(GLib.get_monotonic_time(), key, Clutter.KeyState.RELEASED);
+                await wait(20);
+                for (const m of [...mods].reverse()) {
+                    keyboard.notify_keyval(GLib.get_monotonic_time(), m, Clutter.KeyState.RELEASED);
+                    await wait(20);
+                }
+            };
+            await press([Clutter.KEY_Super_L, Clutter.KEY_Control_L], Clutter.KEY_n);
+            await wait(3500);
+            check('Super+Ctrl+N gives the base look back', !themes.active() && themeState.id === null && themeState.glass === null && MotionTokens.short === baseShort,
+                `active ${themes.active()?.id}, short ${MotionTokens.short}`);
+            await press([Clutter.KEY_Super_L, Clutter.KEY_Control_L], Clutter.KEY_n);
+            await wait(3500);
+            check('pressed again it turns the remembered theme back on', themes.active()?.id === 'test-two');
+            themes.deactivate();
+            await wait(3500);
+            check('the switch off gives the base look back, the choice is remembered', !themes.active() &&
+                cfg.get_string('theme-pack') === 'test-two' && MotionTokens.short === baseShort && extension._modules.length >= 26);
+
+            // kitty: the theme's colours go in a file of GNOMAC's, included by one line
+            // at the end of kitty.conf; the user's own lines are never touched.
+            const kdir = GLib.build_filenamev([GLib.get_user_config_dir(), 'kitty']);
+            const text = path => {
+                try {
+                    return new TextDecoder().decode(GLib.file_get_contents(path)[1]);
+                } catch {
+                    return null;
+                }
+            };
+            themes.activate('example-hud');
+            await wait(3500);
+            check('someone without kitty gets no kitty folder', !GLib.file_test(kdir, GLib.FileTest.EXISTS));
+            themes.deactivate();
+            await wait(3000);
+            GLib.mkdir_with_parents(kdir, 0o755);
+            const own = 'font_size 11\ninclude ./mine.conf\n';
+            GLib.file_set_contents(`${kdir}/kitty.conf`, own);
+            themes.activate('example-hud');
+            await wait(3500);
+            const themed = text(`${kdir}/gnomac-theme.conf`) ?? '';
+            const conf = text(`${kdir}/kitty.conf`) ?? '';
+            check('kitty gets the theme colours', themed.includes('background #060708') && themed.includes('color14 #dfe3e7'), themed.slice(0, 120));
+            check('kitty.conf: one include at the end, your lines intact', conf.startsWith(own) &&
+                conf.trimEnd().endsWith('include ./gnomac-theme.conf') && conf.split('include ./gnomac-theme.conf').length === 2, conf);
+            themes.activate('test-two');
+            await wait(3500);
+            check('a theme without terminal colours gives kitty your own back', !(text(`${kdir}/gnomac-theme.conf`) ?? '').includes('background '));
+            themes.activate('example-hud');
+            await wait(3500);
+            check('turning a theme on again adds no second include', (text(`${kdir}/kitty.conf`) ?? '').split('include ./gnomac-theme.conf').length === 2);
+            cfg.set_boolean('theme-terminal-sync', false);
+            await wait(1500);
+            check('"apply to the terminal" off gives kitty your own colours back', !(text(`${kdir}/gnomac-theme.conf`) ?? '').includes('background '));
+            cfg.set_boolean('theme-terminal-sync', true);
+            await wait(1500);
+            check('and on again gives it the theme', (text(`${kdir}/gnomac-theme.conf`) ?? '').includes('background #060708'));
+            themes.deactivate();
+            await wait(3500);
+            check('the base look gives kitty your own colours back, your file is unchanged but for the include',
+                !(text(`${kdir}/gnomac-theme.conf`) ?? '').includes('background ') && (text(`${kdir}/kitty.conf`) ?? '').startsWith(own));
+            GLib.unlink(`${kdir}/gnomac-theme.conf`);
+            GLib.unlink(`${kdir}/kitty.conf`);
+            GLib.rmdir(kdir);
+            GLib.unlink(`${dir}/test-two.json`);
+            GLib.unlink(`${dir}/evil.json`);
+            GLib.spawn_command_line_sync(`rm -rf '${folder}' '${GLib.path_get_dirname(fontCopy)}'`);
+        } catch (e) {
+            log(`FAIL themes: ${e}\n${e.stack ?? ''}`);
+        }
+
         log('done');
     } catch (e) {
         log(`FAIL driver: ${e}\n${e.stack ?? ''}`);

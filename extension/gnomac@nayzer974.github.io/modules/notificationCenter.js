@@ -22,7 +22,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
-import {GlassSurface, clearGlassParams} from '../lib/glass.js';
+import {GlassSurface, clearGlassParams, glassBlur} from '../lib/glass.js';
 import {Easing, MotionTokens} from '../lib/motionTokens.js';
 import {timelines} from '../lib/animationTimeline.js';
 import {installOpenFallback, removeOpenFallback} from '../lib/notificationOpen.js';
@@ -173,7 +173,7 @@ export class NotificationCenter {
             width: WIDTH, height});
         this._glass = new GlassSurface({
             backdrop: 'windows',
-            blur: Math.max(this._settings.get_int('glass-blur'), 9),
+            blur: Math.max(glassBlur(this._settings), 9),
             glass: clearGlassParams(this._settings, RADIUS),
         });
         this._glass.set_size(WIDTH, height);

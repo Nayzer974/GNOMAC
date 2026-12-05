@@ -100,6 +100,10 @@ C'est le plus gros changement : l'exemple complet est l'onglet **Prières** (`EX
 3. Pour **tester sans toucher au code** : copie la règle dans `~/.config/gnomac/user.css` ; elle s'applique dès l'enregistrement et gagne toujours.
 4. Une couleur ou un arrondi qui doit suivre le **thème de l'utilisateur** : `EXT/modules/themeCustom.js` (`buildCss`) produit le CSS à partir des réglages de thème ; ajoute-y ta règle.
 
+### Créer un thème complet
+
+Un thème est un fichier `.json` ou un dossier avec `theme.json` et ses fichiers (données seulement) : [`THEME-FORMAT.md`](THEME-FORMAT.md). Pars d'`EXT/themes/example-hud.json`, règle les quatre couleurs de base (`accent`, `ink`, `surface`, `shade`), puis `glass`, `shape`, `type`, `motion`, et ajoute ton identité dans `css`. `node tools/audit-theme.mjs ton-theme.json` montre ce que le thème touche et ce qu'il laisse. Pour qu'il soit **fourni** avec GNOMAC : mets-le dans `EXT/themes/` (nom du fichier = `id`) ; `make check` vérifie que tous les thèmes fournis sont valides et compilent la feuille de style entière. Pour qu'un composant suive les thèmes, lis `themeState` (`lib/themeState.js`) ou passe par `glassParamsFromSettings` / `glassBlur` plutôt que de lire les réglages de verre directement.
+
 ### Ajouter une traduction
 
 Il n'y a pas de catalogue gettext : chaque texte est `t('English', 'Français')` (`lib/i18n.js`). Les préférences sont écrites directement en français.

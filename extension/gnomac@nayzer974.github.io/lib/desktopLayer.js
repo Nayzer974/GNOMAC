@@ -30,6 +30,7 @@ function run(argv) {
     }
 }
 
+const CLICK_SLOP = 5; // px: beyond this a press and release is a drag
 const WALLPAPER_WINDOW = /hidamari|wallpaper|paperview|xwinwrap|mpvpaper|komorebi|livewallpaper/i;
 
 class DesktopLayer {
@@ -37,6 +38,7 @@ class DesktopLayer {
         this._users = new Set();
         this.actor = null;
         this.pressHandlers = new Set();     // (event) => true when it took the press
+        this.clickHandlers = new Set();     // () => a primary click on the bare desktop, released where it was pressed
         this.menuProviders = new Set();     // (menu, add, separator) => void, in order
         this.keyHandlers = new Set();       // (event) => EVENT_STOP / EVENT_PROPAGATE
     }
@@ -227,6 +229,7 @@ class DesktopLayer {
             this._menuAt = [x, y];
             return Clutter.EVENT_STOP;
         }
+        this._clickAt = event.get_button() === Clutter.BUTTON_PRIMARY && !this._menu ? [x, y] : null;
         this.closeMenu();
         for (const handler of this.pressHandlers) {
             if (handler(event))
@@ -238,6 +241,14 @@ class DesktopLayer {
     // The menu opens when the right button is RELEASED (as GNOME's own does):
     // opened on the press, the release would land on its first entry.
     _onRelease(event) {
+        if (event.get_button() === Clutter.BUTTON_PRIMARY && this._clickAt && !this._seenBefore(event)) {
+            const [x, y] = event.get_coords();
+            const [px, py] = this._clickAt;
+            this._clickAt = null;
+            if (Math.abs(x - px) <= CLICK_SLOP && Math.abs(y - py) <= CLICK_SLOP)
+                this.clickHandlers.forEach(handler => handler());
+            return Clutter.EVENT_PROPAGATE;
+        }
         if (event.get_button() !== Clutter.BUTTON_SECONDARY || !this._menuAt || this._seenBefore(event))
             return Clutter.EVENT_PROPAGATE;
         const [x, y] = this._menuAt;

@@ -6,6 +6,8 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
+import {TOKENS} from './glassTokens.js';
+
 export const MotionTokens = {
     micro: 120,    // a press, a highlight
     short: 180,    // a hover, a small reveal
@@ -13,6 +15,20 @@ export const MotionTokens = {
     long: 420,     // a window travelling to or from the dock, a maximise
     system: 600,   // the unlock / start-up reveal
 };
+
+// A complete theme can make the whole desktop quicker or slower: speed 1 is
+// the base, 1.35 shortens every duration by about a quarter. The tokens are read
+// where they are used, so changing them here changes everything at once.
+const BASE_DURATIONS = {...MotionTokens};
+const BASE_GLASS_DURATIONS = {animationFast: TOKENS.animationFast, animationNormal: TOKENS.animationNormal, animationSlow: TOKENS.animationSlow};
+
+export function setMotionSpeed(speed = 1) {
+    const factor = speed > 0 ? 1 / speed : 1;
+    for (const [key, value] of Object.entries(BASE_DURATIONS))
+        MotionTokens[key] = Math.max(1, Math.round(value * factor));
+    for (const [key, value] of Object.entries(BASE_GLASS_DURATIONS))
+        TOKENS[key] = Math.max(1, Math.round(value * factor));
+}
 
 // t in 0..1 -> progress in 0..1. All are monotonic and end exactly at 1.
 const SPRING_OMEGA = 8;

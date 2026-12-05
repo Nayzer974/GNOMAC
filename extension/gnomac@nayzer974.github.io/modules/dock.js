@@ -9,6 +9,7 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import Mtk from 'gi://Mtk';
 import Shell from 'gi://Shell';
+import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
@@ -18,12 +19,16 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
 
-import {glassParamsFromSettings} from '../lib/glass.js';
+import {glassParamsFromSettings, glassBlur} from '../lib/glass.js';
 import {GlassContainer} from '../lib/glassContainer.js';
 import {DownloadsStack, TrashWatcher, confirmEmptyTrash, downloadsDir, openTrash} from './dockExtras.js';
 import {Spring, getTicker} from '../lib/spring.js';
 import {t} from '../lib/i18n.js';
+import {appRole} from '../lib/hudText.js';
+import {themeState} from '../lib/themeState.js';
+import {createHudFrame} from '../lib/hudFrame.js';
 import {dockBaseSize} from '../lib/ui.js';
+import {fontPx, nodeScale} from '../lib/nodeMetrics.js';
 import {Easing, MotionTokens} from '../lib/motionTokens.js';
 import {timelines} from '../lib/animationTimeline.js';
 
@@ -45,7 +50,7 @@ export function dockMagnification(distance, sigma = SIGMA) {
 function applyIconStyle(icon, style) {
     if (style === 'default')
         return;
-    const desaturate = {dark: 0.35, tinted: 1.0, clear: 1.0}[style] ?? 0;
+    const desaturate = {dark: 0.35, tinted: 1.0, clear: 1.0, mono: 1.0}[style] ?? 0;
     if (desaturate)
         icon.add_effect(new Clutter.DesaturateEffect({factor: desaturate}));
     const bc = new Clutter.BrightnessContrastEffect();
@@ -55,7 +60,9 @@ function applyIconStyle(icon, style) {
         bc.set_brightness_full(-0.12, -0.12, -0.08);
     else if (style === 'clear')
         bc.set_brightness_full(0.18, 0.18, 0.2);
-    bc.set_contrast(style === 'clear' ? -0.15 : 0.08);
+    else if (style === 'mono')
+        bc.set_brightness_full(0.05, 0.05, 0.05);   // monochrome, lifted a little: a line icon on a dark tile
+    bc.set_contrast(style === 'clear' ? -0.15 : (style === 'mono' ? 0.25 : 0.08));
     icon.add_effect(bc);
     if (style === 'clear')
         icon.opacity = 215;
@@ -79,7 +86,13 @@ class DockItem extends St.Widget {
         this.menu = null;
         this._delegate = this;
 
-        if (app) {
+        // A complete theme can draw its own icon for this role (DATAVAULT, the
+        // grid, the bin…): a picture of its folder, shown as it is.
+        const themed = themeState.palette ? themeState.iconFile(this.role) : null;
+        if (themed && GLib.file_test(themed, GLib.FileTest.IS_REGULAR)) {
+            this.icon = new St.Icon({gicon: new Gio.FileIcon({file: Gio.File.new_for_path(themed)}), icon_size: dock.renderSize});
+            this.themedIcon = true;
+        } else if (app) {
             this.icon = app.create_icon_texture(dock.renderSize);
         } else {
             const names = {
@@ -94,8 +107,24 @@ class DockItem extends St.Widget {
             });
         }
         this.icon.set_pivot_point(0.5, 1.0);
-        applyIconStyle(this.icon, dock.iconStyle);
+        if (!this.themedIcon)
+            applyIconStyle(this.icon, dock.iconStyle);
         this.add_child(this.icon);
+        // A complete theme draws every icon on its own cut-corner tile.
+        if (themeState.palette) {
+            this.tile = new St.DrawingArea({reactive: false});
+            this.tile.connect('repaint', area => this._paintTile(area));
+            this.insert_child_below(this.tile, this.icon);
+            if (themeState.nodes) {
+                // The key (top-left of the tile) and the name (under it), as on the mock-up.
+                this.keyLabel = new St.Label({style_class: 'gnomac-dock-key'});
+                this.nameLabel = new St.Label({style_class: 'gnomac-dock-name'});
+                for (const l of [this.keyLabel, this.nameLabel]) {
+                    l.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+                    this.add_child(l);
+                }
+            }
+        }
 
         if (app) {
             this._draggable = DND.makeDraggable(this, {dragActorMaxSize: dock.base * 1.2});
@@ -117,6 +146,19 @@ class DockItem extends St.Widget {
             this.menu?.destroy();
             this.menu = null;
         });
+    }
+
+    // The role of this item for a theme: 'files', 'terminal'… for an app that has
+    // one, 'apps', 'downloads' or 'trash' for the special items, '' otherwise.
+    get role() {
+        return this.kind === 'app' ? appRole(this.app?.get_id()) : this.kind;
+    }
+
+    // The name a complete theme gives this app (DATAVAULT for the file manager…),
+    // from the theme's `labels`; '' when it gives none.
+    get codename() {
+        let role = this.role;
+        return role ? themeState.label(role, '') : '';
     }
 
     get name() {
@@ -142,18 +184,145 @@ class DockItem extends St.Widget {
         return !!this.app && this.app.state !== Shell.AppState.STOPPED;
     }
 
+    // The number of this item in the dock (its Super+N key), for a node theme.
+    setKey(n) {
+        if (this.keyLabel && this.keyLabel.text !== String(n))
+            this.keyLabel.text = String(n);
+    }
+
+    // The name written under the tile: the theme's short name for this role
+    // (labels["dock-files"] = "DATAVAULT"), else its codename, else the app's name.
+    _nodeName() {
+        const role = this.role;
+        const name = (role && themeState.label(`dock-${role}`, '')) || this.codename || this.name;
+        return name.toUpperCase().slice(0, 12);
+    }
+
+    // The tile: a hairline polygon with the top-right and bottom-left corners
+    // cut, steel at rest, the accent when the app runs, the ink when pointed at.
+    _paintTile(area) {
+        const palette = themeState.palette;
+        if (!palette)
+            return;
+        const cr = area.get_context();
+        const [w, h] = area.get_surface_size();
+        const rgb = c => [c.r / 255, c.g / 255, c.b / 255];
+        const focused = this.running && this.app.get_windows().some(win => win.has_focus());
+        if (themeState.nodes) {
+            // A node tile: graphite, cut top-right and bottom-left, steel outline; red when focused.
+            const k = Math.round(w * 0.16);
+            const pts = [[0, 0], [w - k, 0], [w, k], [w, h], [k, h], [0, h - k]];
+            const trace = () => {
+                pts.forEach(([x, y], i) => (i ? cr.lineTo(x + 0.5, y + 0.5) : cr.moveTo(x + 0.5, y + 0.5)));
+                cr.closePath();
+            };
+            if (focused) {
+                cr.translate(4, 4);
+                trace();
+                cr.translate(-4, -4);
+                cr.setSourceRGBA(...rgb(palette.accent), 0.18);
+                cr.fill();
+            }
+            trace();
+            cr.setSourceRGBA(...rgb(palette.surface), 1);
+            cr.fillPreserve();
+            cr.setLineWidth(focused ? 2 : 1);
+            const line = focused ? palette.accent : (this.hover ? palette.ink : (palette.steel ?? palette.ink));
+            cr.setSourceRGBA(...rgb(line), focused || this.hover ? 1 : 0.55);
+            cr.stroke();
+            // The light edge on the top and the left (bi.py tile()).
+            cr.setLineWidth(1);
+            cr.moveTo(1.5, h - k + 0.5);
+            cr.lineTo(1.5, 1.5);
+            cr.lineTo(w - k + 0.5, 1.5);
+            cr.setSourceRGBA(1, 1, 1, 0.10);
+            cr.stroke();
+            cr.$dispose();
+            return;
+        }
+        const cut = Math.min(themeState.radius(6), w / 3);
+        const line = this.hover ? palette.ink : (this.running ? palette.accent : (palette.steel ?? palette.ink));
+        cr.moveTo(0.5, 0.5);
+        cr.lineTo(w - cut - 0.5, 0.5);
+        cr.lineTo(w - 0.5, cut + 0.5);
+        cr.lineTo(w - 0.5, h - 0.5);
+        cr.lineTo(cut + 0.5, h - 0.5);
+        cr.lineTo(0.5, h - cut - 0.5);
+        cr.closePath();
+        cr.setSourceRGBA(...rgb(palette.shade), focused ? 0.7 : 0.45);
+        cr.fillPreserve();
+        cr.setLineWidth(focused ? 2 : 1);
+        cr.setSourceRGBA(...rgb(line), this.hover || this.running ? 0.95 : 0.7);
+        cr.stroke();
+        cr.$dispose();
+    }
+
+    _syncTile(width, iconBottom, size) {
+        // A node tile is the slot itself (64 on the mock-up); any other theme's tile hugs the icon.
+        const node = themeState.nodes && this.keyLabel;
+        const pad = 6;
+        const side = node ? this.dock.base : size + pad * 2;
+        const tx = Math.round((width - side) / 2);
+        const ty = Math.round(node ? iconBottom - side : iconBottom - size - pad);
+        this.tile.set_position(tx, ty);
+        this.tile.set_size(side, side);
+        if (node) {
+            const k = this.dock._k ?? 1;
+            const focused = this.running && this.app.get_windows().some(win => win.has_focus());
+            const css = c => `rgb(${c.r}, ${c.g}, ${c.b})`;
+            const palette = themeState.palette;
+            // (bi.py tile(): the key at +5,+11 in 9 px, the name 16 px under the tile in 8 px, the bar 22 px under)
+            const keyStyle = `font-size: ${fontPx(9, k).toFixed(1)}px; font-weight: 700; color: ${css(focused ? palette.accent : (palette.steel ?? palette.ink))};`;
+            const nameStyle = `font-size: ${fontPx(8, k).toFixed(1)}px; font-weight: 600; letter-spacing: ${(k < 1 ? 0.2 : 1.2 * k).toFixed(1)}px; color: ${css(focused ? palette.ink : (palette.steel ?? palette.ink))};`;
+            if (keyStyle !== this._keyStyle) {
+                this._keyStyle = keyStyle;
+                this.keyLabel.set_style(keyStyle);
+                this.nameLabel.set_style(nameStyle);
+            }
+            this.keyLabel.set_position(tx + Math.round(5 * k), ty + Math.round(2 * k));
+            const name = this._nodeName();
+            this.nameLabel.text = name;
+            let [, nw] = this.nameLabel.get_preferred_width(-1);
+            // (legible 9 px names do not all fit side by side on a small screen: one that would run into its
+            // neighbour ends in an ellipsis instead)
+            const room = side + Math.round(12 * k) - 3;
+            for (let n = name.length - 1; k < 1 && nw > room && n > 2; n--) {
+                this.nameLabel.text = `${name.slice(0, n)}…`;
+                [, nw] = this.nameLabel.get_preferred_width(-1);
+            }
+            const [, nh] = this.nameLabel.get_preferred_height(-1);
+            this.nameLabel.set_position(Math.round(tx + side / 2 - nw / 2), Math.round(ty + side + 16 * k - nh * 0.78));
+            // The red bar of the focused app sits under its name.
+            this.dot.visible = focused;
+            this.dot.set_size(Math.max(16, side - Math.round(16 * k)), Math.max(2, Math.round(2 * k)));
+            this.dot.set_position(tx + Math.round(8 * k), ty + side + Math.round(22 * k));
+            this._nodeDot = true;
+        }
+        const key = `${this.running}:${this.hover}:${this.app?.get_windows().some(w => w.has_focus()) ?? false}`;
+        if (key !== this._tileKey) {
+            this._tileKey = key;
+            this.tile.queue_repaint();
+        }
+    }
+
     place(width, height, iconBottom, scale, dotY, influence = 0) {
         this._setInfluence(influence);
         this.set_size(Math.round(width), Math.round(height));
         const size = this.dock.renderSize;
-        this.icon.set_position(Math.round((width - size) / 2), Math.round(iconBottom - size));
+        // (on a node tile the icon is centred in the tile: the tile is as high as the slot is wide)
+        const iconY = themeState.nodes && this.tile ? iconBottom - (this.dock.base + size) / 2 : iconBottom - size;
+        this.icon.set_position(Math.round((width - size) / 2), Math.round(iconY));
         const s = scale / this.dock.maxScale;
         this.icon.set_scale(s, s);
         // The pointer lifts the icon a little and brightens it.
         this.icon.translation_y = -this.lift - influence * this.dock.base * 0.04 - (this._pulse ?? 0);
-        this.dot.visible = this.running && this.dock.showRunning;
-        const [, dotWidth] = this.dot.get_preferred_width(-1);
-        this.dot.set_position(Math.round((width - dotWidth) / 2), Math.round(dotY));
+        if (this.tile)
+            this._syncTile(width, iconBottom, size);
+        if (!this._nodeDot) {
+            this.dot.visible = this.running && this.dock.showRunning;
+            const [, dotWidth] = this.dot.get_preferred_width(-1);
+            this.dot.set_position(Math.round((width - dotWidth) / 2), Math.round(dotY));
+        }
         this._placeBadge(width, iconBottom, size, s);
     }
 
@@ -262,7 +431,26 @@ export class Dock {
         this.iconStyle = s.get_string('dock-icon-style');
         this._pad = Math.round(this.base * 0.16);
         this._spacing = Math.round(this.base * 0.12);
-        this._glassHeight = this.base + 2 * this._pad;
+        // A node theme writes the key and the name under each tile: room for them.
+        this._glassHeight = this.base + 2 * this._pad + (themeState.nodes ? 34 : 0);
+        // The distance from the bottom of the screen to the dock: a node theme lifts
+        // it into the notch of its bottom line (lib/hudOverlay.js).
+        this._float = FLOAT_MARGIN + (themeState.nodes ? 36 : 0);
+        if (themeState.nodes) {
+            // The deck of the mock-up (lib/nodeMetrics.js): tiles of 64 and 12 between them, the icon
+            // at 64 % of its tile, the key inside, the name and the bar under, 72 px above the bottom.
+            const monitor = Main.layoutManager.primaryMonitor;
+            const k = monitor ? nodeScale(monitor.width, monitor.height) : 1;
+            this.magnify = false;
+            this.maxScale = 1.0;
+            this.base = Math.round(64 * k);
+            this.renderSize = Math.round(this.base * 0.64);
+            this._pad = 0;
+            this._spacing = Math.round(12 * k);
+            this._k = k;
+            this._glassHeight = this.base + Math.round(36 * k);
+            this._float = Math.round(36 * k);
+        }
         this._radius = Math.round(this._glassHeight * 0.42);
 
         this._hover = new Spring({
@@ -281,7 +469,7 @@ export class Dock {
         this._glass = new GlassContainer({
             containerId: 'dock',
             backdrop: 'windows',
-            blur: s.get_int('glass-blur'),
+            blur: glassBlur(s),
             merge: 22,
             adaptiveLocal: s.get_boolean('glass-adaptive'),
             glass: glassParamsFromSettings(s, this._radius),
@@ -290,8 +478,16 @@ export class Dock {
             {radius: this._radius, zIndex: 0});
         this.actor.add_child(this._glass);
         this._glass.followPointer(this.actor, 1);
+        // A complete theme's HUD frame on the plate (brackets on the corners that are not cut).
+        if (themeState.nodes)
+            this._glass.hide();      // no plate: the tiles stand in the notch of the bottom line
+        else if (themeState.hud) {
+            this._hud = createHudFrame({arm: 14});
+            this.actor.add_child(this._hud);
+        }
 
         this._tooltip = new St.Label({style_class: 'gnomac-dock-tooltip', opacity: 0});
+        this._tooltip.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
         // Not chrome: it must never take part in struts or fullscreen tracking.
         Main.layoutManager.uiGroup.add_child(this._tooltip);
 
@@ -431,6 +627,7 @@ export class Dock {
         if (this.actor) {
             Main.layoutManager.removeChrome(this.actor);
             this.actor.destroy();
+            this._hud = null;
             this.actor = null;
         }
         this._menuManager = null;
@@ -485,7 +682,8 @@ export class Dock {
         this._separatorAfter = new Set();
         let last = -1;
         for (const end of groups) {
-            if (end > 0 && end !== last && end < items.length) {
+            // (the deck of a node theme is one row of tiles: no separators, as on the mock-up)
+            if (!themeState.nodes && end > 0 && end !== last && end < items.length) {
                 this._separatorAfter.add(end - 1);
                 const separator = new St.Widget({style_class: 'gnomac-dock-separator'});
                 this.actor.add_child(separator);
@@ -578,20 +776,21 @@ export class Dock {
         const headroom = this._expanded || bouncing
             ? Math.ceil(base * (this.maxScale - 1) + base * 0.6 + 8)
             : 0;
-        const height = FLOAT_MARGIN + this._glassHeight + headroom;
+        const height = this._float + this._glassHeight + headroom;
 
         const x = Math.round(center - width / 2);
         const y = monitor.y + monitor.height - height;
         this.actor.set_position(x, y);
         this.actor.set_size(Math.round(width), height);
 
-        const glassY = height - FLOAT_MARGIN - this._glassHeight;
+        const glassY = height - this._float - this._glassHeight;
         this._glass.set_position(0, glassY - LENS_RISE);
         this._glass.set_size(Math.round(width), this._glassHeight + LENS_RISE);
         this._glass.setStageOrigin(x, y + glassY - LENS_RISE);
         this._glass.updateRegion('plate', {x: 0, y: LENS_RISE, width: Math.round(width), height: this._glassHeight},
             this._radius);
         this._placeLens(Math.round(width), hover, influence);
+        this._hud?.setGeometry(0, Math.round(glassY), Math.round(width), this._glassHeight);
 
         const iconBottom = glassY + this._pad + base;
         const dotY = glassY + this._glassHeight - Math.max(4, this._pad * 0.45);
@@ -602,6 +801,7 @@ export class Dock {
                 left += gap;
             item.set_position(Math.round(left), 0);
             item.visible = item !== this._dragItem;
+            item.setKey?.(items.slice(0, i + 1).filter(it => it.kind === 'app' || it.kind).length);
             item.place(Math.max(0, widths[i]), glassY + this._glassHeight, iconBottom, scales[i], dotY, influence[i]);
             left += widths[i] + this._spacing;
             if (this._separatorAfter.has(i)) {
@@ -616,7 +816,7 @@ export class Dock {
 
         if (this._strut) {
             // Same breathing room above the dock as on the screen sides.
-            const reserved = this._glassHeight + FLOAT_MARGIN + this._settings.get_int('window-gap');
+            const reserved = this._glassHeight + this._float + this._settings.get_int('window-gap');
             this._strut.set_position(monitor.x, monitor.y + monitor.height - reserved);
             this._strut.set_size(monitor.width, reserved);
         }
@@ -643,9 +843,12 @@ export class Dock {
             // macOS 27: apps that run without any window say so.
             const background = item.app && item.app.state === Shell.AppState.RUNNING &&
                 item.app.get_windows().length === 0;
+            // (the tooltip carries the full name written under the tile, which a small screen may cut short)
+            const code = themeState.palette ? ((themeState.nodes && item.keyLabel ? item._nodeName() : '') || item.codename) : '';
+            const name = code ? `${code}  //  ${item.name}` : item.name;
             this._tooltip.text = background
-                ? `${item.name}\n${t('Running in Background', 'Exécutée en arrière-plan')}`
-                : item.name;
+                ? `${name}\n${t('Running in Background', 'Exécutée en arrière-plan')}`
+                : name;
             this._tooltip.ease({opacity: 255, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
         } else if (this._hoveredItem === item) {
             this._hoveredItem = null;
@@ -950,7 +1153,7 @@ export class Dock {
     onDragEnd(item, accepted) {
         const wasFavorite = AppFavorites.getAppFavorites().isFavorite(item.app.get_id());
         const [, dockY] = this.actor.get_transformed_position();
-        const glassTop = dockY + this.actor.height - this._glassHeight - FLOAT_MARGIN;
+        const glassTop = dockY + this.actor.height - this._glassHeight - this._float;
         const draggedAway = this._lastDragY !== undefined &&
             this._lastDragY < glassTop - this.base * 1.5;
         this._dragItem = null;

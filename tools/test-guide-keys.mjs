@@ -32,6 +32,7 @@ const EXPECTED = {
     'stage-manager': '⌃⌘ M',
     'mission-control': '⌘ F3',
     'quit': '⌘ Q',
+    'force-quit': '⌥⌘ Esc',
     'spotlight': '⌘ Space',
     'wallpaper': '⌘ W',
 };

@@ -11,10 +11,18 @@ import {AppMenus} from './modules/appMenus.js';
 import {Appearance} from './modules/appearance.js';
 import {BootShutdown} from './modules/bootShutdown.js';
 import {DesktopIcons} from './modules/desktopIcons.js';
+import {Breach} from './modules/breach.js';
 import {Displays} from './modules/displays.js';
+import {ColorPicker} from './modules/colorPicker.js';
+import {ConsoleLauncher} from './modules/consoleLauncher.js';
+import {DesktopClick} from './modules/desktopClick.js';
+import {WindowFrames} from './modules/windowFrames.js';
 import {Dock} from './modules/dock.js';
 import {DynamicIsland} from './modules/dynamicIsland.js';
 import {Gaps} from './modules/gaps.js';
+import {ForceQuit} from './modules/forceQuit.js';
+import {HotCorners} from './modules/hotCorners.js';
+import {KeepAwake} from './modules/keepAwake.js';
 import {GlassDebug} from './modules/glassDebug.js';
 import {GlassMenus} from './modules/glassMenus.js';
 import {Launchpad} from './modules/launchpad.js';
@@ -25,6 +33,10 @@ import {LoginScreen} from './modules/loginScreen.js';
 import {Notifications} from './modules/notifications.js';
 import {NotificationCenter} from './modules/notificationCenter.js';
 import {SecondaryBars} from './modules/secondaryBars.js';
+import {SecondaryDock} from './modules/secondaryDock.js';
+import {SecondaryNodes} from './modules/secondaryNodes.js';
+import {SettingsPanel} from './modules/settingsPanel.js';
+import {SystemControlPanel} from './modules/systemControl.js';
 import {Spotlight} from './modules/spotlight.js';
 import {StageManager} from './modules/stageManager.js';
 import {ThemeCustom} from './modules/themeCustom.js';
@@ -34,13 +46,17 @@ import {Updater} from './modules/updater.js';
 import {WallpaperPicker} from './modules/wallpaperPicker.js';
 import {Widgets} from './modules/widgets.js';
 import {WindowAnimations} from './modules/windowAnimations.js';
+import {WindowCorners} from './modules/windowCorners.js';
 import {WindowLayout} from './modules/windowLayout.js';
 import {closeGuide} from './lib/guide.js';
 import {adaptive} from './lib/adaptive.js';
 import {glassPerformance} from './lib/glassPerformance.js';
 import {displayInfo} from './lib/display.js';
 import {destroyTicker} from './lib/spring.js';
+import {shutdownEvents} from './lib/widgetCanvas.js';
+import {unwatchShutdown, watchShutdown} from './lib/shutdown.js';
 import {installMenuGuard} from './lib/menuGuard.js';
+import {syncActiveThemeSettings} from './lib/themeSettings.js';
 import {t} from './lib/i18n.js';
 
 // Only modules flagged `locked` run while the screen is locked: the
@@ -66,10 +82,19 @@ const MODULES = [
     {key: 'enable-app-menus', Module: AppMenus, keepAlive: true},
     {key: 'enable-topbar', Module: SecondaryBars, keepAlive: true},
     {key: 'enable-dock', Module: Dock, keepAlive: true},
+    {key: 'enable-dock', Module: SecondaryDock, keepAlive: true},
     {key: 'enable-dock', Module: Gaps, keepAlive: true},
     {key: 'enable-spotlight', Module: Spotlight, keepAlive: true},
     {key: 'enable-focus', Module: Focus, keepAlive: true},
     {key: 'enable-displays', Module: Displays, keepAlive: true},
+    {key: 'enable-window-frames', Module: WindowFrames, keepAlive: true},
+    {key: 'enable-console', Module: ConsoleLauncher, keepAlive: true},
+    {key: 'enable-corners', Module: HotCorners, keepAlive: true},
+    {key: 'enable-force-quit', Module: ForceQuit, keepAlive: true},
+    {key: 'enable-window-corners', Module: WindowCorners, keepAlive: true},
+    {key: 'enable-color-picker', Module: ColorPicker, keepAlive: true},
+    {key: 'enable-keep-awake', Module: KeepAwake, keepAlive: true},
+    {key: 'desktop-click-reveals', Module: DesktopClick, keepAlive: true},
     {key: 'enable-glass-menus', Module: GlassMenus, keepAlive: true},
     {key: 'enable-window-animations', Module: WindowAnimations, keepAlive: true},
     {key: 'enable-dynamic-island', Module: DynamicIsland, keepAlive: true},
@@ -77,17 +102,29 @@ const MODULES = [
     {key: 'enable-notification-center', Module: NotificationCenter, keepAlive: true},
     {key: 'enable-vibrancy', Module: Vibrancy, keepAlive: true},
     {key: 'enable-widgets', Module: Widgets, keepAlive: true},
+    {key: 'enable-widgets', Module: SecondaryNodes, keepAlive: true},
     {key: 'enable-desktop-icons', Module: DesktopIcons, keepAlive: true},
     {key: 'enable-wallpaper-picker', Module: WallpaperPicker, keepAlive: true},
     {key: 'enable-menubar-icons', Module: MenuBarIcons, keepAlive: true},
     {key: 'enable-appearance', Module: Appearance, keepAlive: true},
+    {key: 'enable-appearance', Module: SettingsPanel, keepAlive: true},
+    {key: 'enable-appearance', Module: SystemControlPanel, keepAlive: true},
+    {key: 'enable-appearance', Module: Breach, keepAlive: true},
     {key: 'enable-window-layout', Module: WindowLayout, keepAlive: true},
     {key: 'enable-window-layout', Module: StageManager, keepAlive: true},
 ];
 
 export default class GnomacExtension extends Extension {
     enable() {
+        watchShutdown();
         this._settings = this.getSettings();
+        // A complete theme sets a few settings (menu bar logo, notch…): they must
+        // be in force before the modules are chosen and built.
+        try {
+            syncActiveThemeSettings(this._settings, this.path);
+        } catch (e) {
+            logError(e, 'GNOMAC: cannot apply the settings of the theme');
+        }
         this._modules = [];
         this._stamp = this._diskStamp();
         this._staleNotified = false;
@@ -153,6 +190,8 @@ export default class GnomacExtension extends Extension {
         displayInfo.stop();
         closeGuide(true);
         destroyTicker();
+        shutdownEvents();
+        unwatchShutdown();
         this._settings = null;
     }
 
@@ -200,7 +239,16 @@ export default class GnomacExtension extends Extension {
             }
             token.longest = Math.max(token.longest, GLib.get_monotonic_time() - begin);
             if (index < entries.length) {
-                this._startId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, step);
+                // The next slice runs when the frames have had their turn (idle) or, at the latest, after
+                // 100 ms: an extension that keeps the main loop busy starves idle sources for ever, and
+                // the start-up used to stop half way (7 to 19 modules of 32, no node desktop).
+                const go = () => {
+                    this._clearStartTimers();
+                    return step();
+                };
+                this._clearStartTimers();
+                this._startId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, go);
+                this._startSafetyId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, go);
                 return GLib.SOURCE_REMOVE;
             }
             this._startToken = null;
@@ -266,14 +314,20 @@ export default class GnomacExtension extends Extension {
         }
     }
 
+    _clearStartTimers() {
+        for (const key of ['_startId', '_startSafetyId']) {
+            if (this[key]) {
+                GLib.source_remove(this[key]);
+                this[key] = 0;
+            }
+        }
+    }
+
     // A start-up still building modules stops here (a stop or a reload came first).
     _cancelStart() {
         const building = !!this._startToken;
         this._startToken = null;
-        if (this._startId) {
-            GLib.source_remove(this._startId);
-            this._startId = 0;
-        }
+        this._clearStartTimers();
         // Whoever waited for the build is let go (it will not finish).
         if (building)
             this._flushBuilt();

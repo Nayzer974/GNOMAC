@@ -69,7 +69,8 @@ export function shortcutLabel(combo) {
     const order = ['ctrl', 'alt', 'shift', 'super'];
     const mods = parts.map(p => p.toLowerCase()).sort((a, b) => order.indexOf(a) - order.indexOf(b));
     const names = {comma: ',', period: '.', Return: '↩', Escape: '⎋', Left: '←', Right: '→',
-        Up: '↑', Down: '↓', space: '␣', Delete: '⌫', Tab: '⇥', plus: '+', minus: '−'};
+        Up: '↑', Down: '↓', space: '␣', Delete: '⌫', Tab: '⇥', plus: '+', minus: '−', grave: '`', semicolon: ';', slash: '/',
+        question: '?', Home: '↖', End: '↘', Insert: 'Ins'};
     const label = names[key] ?? (key.length === 1 ? key.toUpperCase() : key);
     return mods.map(m => symbols[m]).join('') + label;
 }

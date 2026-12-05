@@ -7,6 +7,13 @@
 // GlassEffect bends that texture near the rounded edges (Snell-like lens
 // profile), splits RGB slightly (chromatic dispersion) and adds a directional
 // rim light + top sheen.
+//
+// The corners are continuous (a superellipse) and the "physical" optics bend
+// light by Snell's law, with an index of refraction per colour, a Fresnel term
+// derived from that index and a choice of highlight styles. The idea of an
+// index-driven lens and the highlight styles come from the hyprliquid plugin
+// (BSD-3-Clause, notice in docs/liquid-glass.md); the code here is our own.
+// "classic" keeps the former hand-shaped lens.
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -18,6 +25,7 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Background from 'resource:///org/gnome/shell/ui/background.js';
+import {themeState} from './themeState.js';
 import {TOKENS, qualityOf} from './glassTokens.js';
 import {createThrottle} from './throttle.js';
 import {adaptive} from './adaptive.js';
@@ -61,6 +69,30 @@ uniform float brightness;        // overall brightness of the material (1 = unch
 uniform vec4 mat_tint[8];
 uniform vec4 mat_a[8];
 uniform vec4 mat_b[8];
+// The shape and edge of a complete theme (lib/themeState.js): rounded corners
+// (corner_mode 0, the radius is a radius) or cut ones (1, the radius is the
+// size of the 45-degree cut); which corners are cut (top-left, top-right,
+// bottom-right, bottom-left); and a coloured hairline along the edge with the
+// faint glow it throws inwards (rim_color.a = 0: none, the neutral light only).
+uniform float corner_mode;
+uniform vec4 cut_mask;
+uniform vec4 rim_color;
+uniform float rim_width;
+uniform float rim_glow;
+uniform float corner_smooth;     // 0 circular corners, 1 continuous (superellipse)
+uniform float corner_exp;        // exponent of the continuous corner
+uniform float optics;            // 0 the classic lens, 1 Snell's law
+uniform float ior;               // index of refraction of the glass
+uniform float ior_ref;           // the index the strength is expressed at
+uniform float slab;              // glass under the bevel, fraction of the lip
+uniform float highlight;         // 0 tahoe, 1 uniform, 2 diagonal, 3 vertical
+// The picture the effect paints is a little larger than the actor (Clutter pads
+// offscreen effects): its size and where the actor starts in it, in actor pixels.
+uniform vec2 canvas;
+uniform vec2 canvas_off;
+// Above 0: a slab of glass this thick, in pixels, under the bevel (the "Revo"
+// style): the displacement is then the ray's own, not a share of the strength.
+uniform float slab_px;
 
 vec4 g_tint;
 vec4 g_a;
@@ -83,14 +115,84 @@ float filtered_lens(float din, float w) {
                    circular_lens(din + 0.125, w) + circular_lens(din + 0.375, w));
 }
 
+// What a ray looks through at x of the way up the bevel (0 where the lip meets
+// the flat middle, 1 at the very edge), a quarter circle on a slab: it enters
+// at the surface's tilt, bends by Snell's law and travels the glass under it.
+float glass_bend(float x, float n_ior) {
+    float s = clamp(x, 0.0, 1.0);
+    return (sqrt(max(1.0 - s * s, 0.0)) + slab) * tan(asin(s) - asin(s / n_ior));
+}
+
+// The displacement as a fraction of the strength: 1 at the edge for the
+// reference index; a denser glass bends more, a lighter one less. Averaged over
+// a pixel: the circle is infinitely steep at the rim.
+float physical_lens(float din, float w, float n_ior) {
+    float x = 1.0 - din / w;
+    float step_x = 0.25 / w;
+    return 0.25 * (glass_bend(x - 1.5 * step_x, n_ior) + glass_bend(x - 0.5 * step_x, n_ior) +
+                   glass_bend(x + 0.5 * step_x, n_ior) + glass_bend(x + 1.5 * step_x, n_ior)) / glass_bend(1.0, ior_ref);
+}
+
+// Schlick's Fresnel for that index, less what a flat pane already reflects
+// (so the middle of the glass is left alone).
+float schlick_rise(float x, float n_ior) {
+    float f0 = (n_ior - 1.0) / (n_ior + 1.0);
+    f0 *= f0;
+    float cos_t = sqrt(max(1.0 - x * x, 0.0));
+    return (1.0 - f0) * pow(1.0 - cos_t, 5.0);
+}
+
+// The ray's own path through a thick slab under a quarter-circle bevel w wide
+// (hyprliquid's lens), averaged over a pixel.
+float slab_travel(float din, float w, float n_ior, float depth_px) {
+    float sum = 0.0;
+    for (int i = 0; i < 4; i++) {
+        float s = clamp(1.0 - (din + (float(i) - 1.5) * 0.25) / w, 0.0, 1.0);
+        sum += (sqrt(max(1.0 - s * s, 0.0)) * w + depth_px) * tan(asin(s) - asin(s / n_ior));
+    }
+    return sum * 0.25;
+}
+
 float sd_round_rect(vec2 p, vec2 b, float r) {
-    vec2 q = abs(p) - b + vec2(r);
-    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+    // How continuous the corner can be: not at all when the radius takes the
+    // whole half side (pills and discs stay circular), fully with half a radius to spare.
+    float t = corner_smooth * clamp((min(b.x, b.y) / max(r, 0.001) - 1.0) * 2.0, 0.0, 1.0);
+    if (t <= 0.0) {
+        vec2 q = abs(p) - b + vec2(r);
+        return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+    }
+    float n = mix(2.0, corner_exp, t);
+    // The superellipse reaches further along the edges so that it passes where the circle did on the diagonal.
+    float e = min(r * 0.29289322 / (1.0 - pow(2.0, -1.0 / n)), min(b.x, b.y));
+    vec2 q = abs(p) - b + vec2(e);
+    vec2 c = max(q, 0.0);
+    if (c.x <= 0.0 || c.y <= 0.0)
+        return min(max(q.x, q.y), 0.0) + max(c.x, c.y) - e;
+    float len = pow(pow(c.x, n) + pow(c.y, n), 1.0 / n);
+    // divided by the gradient: a distance in pixels, as the circle gives
+    return (len - e) / max(length(pow(c / len, vec2(n - 1.0))), 0.001);
+}
+
+// A rectangle whose chosen corners are cut at 45 degrees by c pixels (y grows
+// downwards: the top is -y). Each cut is a plane; the shape is the box minus them.
+float sd_cut_rect(vec2 p, vec2 b, float c) {
+    vec2 q = abs(p) - b;
+    float d = min(max(q.x, q.y), 0.0) + length(max(q, 0.0));
+    float s = b.x + b.y - c;
+    if (cut_mask.x > 0.5) d = max(d, (-p.x - p.y - s) * 0.70710678);
+    if (cut_mask.y > 0.5) d = max(d, ( p.x - p.y - s) * 0.70710678);
+    if (cut_mask.z > 0.5) d = max(d, ( p.x + p.y - s) * 0.70710678);
+    if (cut_mask.w > 0.5) d = max(d, (-p.x + p.y - s) * 0.70710678);
+    return d;
+}
+
+float shape_sd(vec2 p, vec2 b, float r) {
+    return corner_mode > 0.5 ? sd_cut_rect(p, b, r) : sd_round_rect(p, b, r);
 }
 
 float region_sd(vec2 px, vec4 reg, float rad) {
     vec2 h = reg.zw * 0.5;
-    return sd_round_rect(px - reg.xy - h, h, min(rad, min(h.x, h.y)));
+    return shape_sd(px - reg.xy - h, h, min(rad, min(h.x, h.y)));
 }
 
 float smin_k(float a, float b, float k) {
@@ -129,7 +231,7 @@ void material_at(vec2 px) {
 
 float scene_sd(vec2 px) {
     if (regs[0].z <= 0.0)
-        return sd_round_rect(px - size * 0.5, size * 0.5, min(radius, min(size.x, size.y) * 0.5));
+        return shape_sd(px - size * 0.5, size * 0.5, min(radius, min(size.x, size.y) * 0.5));
     float d = region_sd(px, regs[0], reg_radius[0]);
     for (int i = 1; i < 8; i++) {
         if (regs[i].z > 0.0)
@@ -141,7 +243,10 @@ float scene_sd(vec2 px) {
 
 const CODE = `
 vec2 uv = cogl_tex_coord_in[0].st;
-vec2 px = uv * size;
+vec2 px = uv * canvas - canvas_off;
+// What may be sampled: the actor's own pixels, never the empty padding.
+vec2 lo = (canvas_off + 0.5) / canvas;
+vec2 hi = (canvas_off + size - 0.5) / canvas;
 float d = scene_sd(px);
 float mask = 1.0 - smoothstep(-1.0, 0.5, d);
 cogl_color_out = vec4(0.0);
@@ -173,14 +278,38 @@ float strength = min(g_b.x, rim_w * 1.25);
 // While the glass forms, lensing, specular and fresnel start strong and settle:
 // it materialises instead of fading.
 float forming = 1.0 + (1.0 - form) * form_boost * g_b.w;
-vec2 shift = -n * prof * coherence * strength * forming / size;
-vec2 split = n * prof2 * coherence * chroma * forming / size;
+vec2 shift = -n * prof * coherence * strength * forming / canvas;
+vec2 split = n * prof2 * coherence * chroma * forming / canvas;
+vec2 shift_r = shift + split;
+vec2 shift_b = shift - split;
+if (optics > 0.5) {
+    shift = vec2(0.0);
+    shift_r = vec2(0.0);
+    shift_b = vec2(0.0);
+    if (din < rim_w && strength > 0.0 && slab_px > 0.0) {
+        // (never past the far side of the pane)
+        float travel = min(slab_travel(din, rim_w, ior, slab_px), min(size.x, size.y) * 0.9) * coherence * forming;
+        shift = -n * travel / canvas;
+        shift_r = shift;
+        shift_b = shift;
+    } else if (din < rim_w && strength > 0.0) {
+        // An index per colour: blue is bent more than red. The spread is chosen
+        // so that, at the edge, the colours part by about the dispersion setting.
+        float spread = min(chroma / max(strength, 1.0) / 1.2, 0.2);
+        vec3 bend = vec3(physical_lens(din, rim_w, ior - spread), physical_lens(din, rim_w, ior),
+                         physical_lens(din, rim_w, ior + spread));
+        vec3 travel = min(bend * strength, vec3(rim_w * 1.25)) * coherence * forming;
+        shift = -n * travel.g / canvas;
+        shift_r = -n * travel.r / canvas;
+        shift_b = -n * travel.b / canvas;
+    }
+}
 
 vec3 col;
 vec3 backdrop = texture2D(tex, uv).rgb;
-col.r = texture2D(tex, clamp(uv + shift + split, 0.0, 1.0)).r;
-col.g = texture2D(tex, clamp(uv + shift, 0.0, 1.0)).g;
-col.b = texture2D(tex, clamp(uv + shift - split, 0.0, 1.0)).b;
+col.r = texture2D(tex, clamp(uv + shift_r, lo, hi)).r;
+col.g = texture2D(tex, clamp(uv + shift, lo, hi)).g;
+col.b = texture2D(tex, clamp(uv + shift_b, lo, hi)).b;
 // The background is blurrier right at the edge: the glass is thickest there
 // and what it magnifies is out of focus. Eight taps in a ring, wider and
 // stronger the closer to the edge (the reference mixes in a second, blurrier
@@ -190,8 +319,8 @@ if (prof > 0.08) {
     vec3 soft = vec3(0.0);
     for (int i = 0; i < 8; i++) {
         float a = 0.785398 * float(i);
-        vec2 o = vec2(cos(a), sin(a)) * radius_px / size;
-        soft += texture2D(tex, clamp(uv + shift + o, 0.0, 1.0)).rgb;
+        vec2 o = vec2(cos(a), sin(a)) * radius_px / canvas;
+        soft += texture2D(tex, clamp(uv + shift + o, lo, hi)).rgb;
     }
     col = mix(col, soft * 0.125, 0.75 * smoothstep(0.08, 0.6, prof));
 }
@@ -211,7 +340,25 @@ vec3 tinted = col;
 float band = 1.0 - smoothstep(0.0, 1.3, din);
 float lobe1 = pow(max(dot(n, light_dir), 0.0), 2.0);
 float lobe2 = pow(max(dot(n, -light_dir), 0.0), 2.0) * 0.5;
-float rim_light = band * (0.12 + 0.42 * (lobe1 + lobe2)) * g_b.y;
+// The highlight styles: where the light sits on the edge. rim_shape weighs the
+// hairline, lit_side the Fresnel term.
+float rim_shape = 0.12 + 0.42 * (lobe1 + lobe2);
+float lit_side = 1.0;
+if (highlight > 2.5) {          // vertical: light on the top and the bottom, the sides stay dim
+    float w = smoothstep(0.5, 1.0, abs(n.y));
+    rim_shape = 0.04 + 0.65 * w;
+    lobe1 = w * 0.6;
+    lit_side = mix(0.15, 1.0, w);
+} else if (highlight > 1.5) {   // diagonal: the top left and the bottom right
+    float along = abs(dot(n, vec2(0.70710678)));
+    rim_shape = 0.06 + 0.65 * along * along;
+    lobe1 = along * along * 0.6;
+    lit_side = mix(0.15, 1.0, along * along);
+} else if (highlight > 0.5) {   // uniform: the same all around
+    rim_shape = 0.40;
+    lobe1 = 0.35;
+}
+float rim_light = band * rim_shape * g_b.y;
 // A broad, very faint inset glow along the bevel on the lit side.
 float inset_glow = exp(-din / max(rim_w * 0.4, 3.0)) * 0.05 * (lobe1 + 0.25);
 // The bevel's inner band: where the lip turns into the flat middle, a little
@@ -222,10 +369,10 @@ inset_glow += inner_band * 0.07 * lobe1;
 
 // Fresnel: the surface catches more light towards its edges, as glass does at
 // grazing angles. Faint, visible only when looking closely.
-float fres = pow(1.0 - depth, fresnel_power) * g_a.z * forming;
+float fres = (optics > 0.5 ? schlick_rise(1.0 - depth, ior) : pow(1.0 - depth, fresnel_power)) * g_a.z * forming * lit_side;
 
 // Soft sheen on the upper part of the surface.
-float top = clamp(1.0 - uv.y * 2.2, 0.0, 1.0);
+float top = clamp(1.0 - px.y / size.y * 2.2, 0.0, 1.0);
 float sheen_light = top * top * g_a.w * 0.05 * forming;
 
 // Inner shadow: the glass looks thick, the edges darken a touch.
@@ -236,15 +383,21 @@ col *= mix(1.0 - depth_shade, 1.0, inner);
 // macOS widgets and the Dock. Zero when no pointer is over the surface.
 float lit = 0.0;
 if (pointer.x >= 0.0) {
-    float dist = length(uv * size - pointer);
+    float dist = length(px - pointer);
     lit = glow * exp(-dist * dist / (2.0 * 70.0 * 70.0));
 }
 
 // Mostly neutral light (slightly cool), never a coloured outline.
 col = col + vec3(0.94, 0.97, 1.0) * (rim_light + inset_glow + sheen_light + fres * 0.30 + lit * 0.14) * (1.0 - col);
+// A complete theme's neon edge: a crisp hairline, and a glow that fades inwards.
+if (rim_color.a > 0.0) {
+    float hair = 1.0 - smoothstep(rim_width - 0.5, rim_width + 0.5, din);
+    float inner_glow = exp(-din / 7.0) * rim_glow * 0.45;
+    col = mix(col, rim_color.rgb, clamp((hair + inner_glow) * rim_color.a, 0.0, 1.0));
+}
 int dm = int(debug_mode + 0.5);
 if (dm == 1) col = backdrop;
-else if (dm == 2) col = vec3(0.5 + 0.5 * (shift.x * size.x) / max(g_b.x, 1.0), 0.5 + 0.5 * (shift.y * size.y) / max(g_b.x, 1.0), 0.5);
+else if (dm == 2) col = vec3(0.5 + 0.5 * (shift.x * canvas.x) / max(g_b.x, 1.0), 0.5 + 0.5 * (shift.y * canvas.y) / max(g_b.x, 1.0), 0.5);
 else if (dm == 3) col = vec3(fres * 2.5);
 else if (dm == 4) col = vec3(sheen_light * 6.0 + lit * 0.4);
 else if (dm == 5) col = vec3(rim_light * 2.0);
@@ -253,6 +406,20 @@ float alpha = mask * g_b.z;
 cogl_color_out = vec4(col * alpha, alpha);
 }
 `;
+
+// One axis of the picture an offscreen effect paints: [its length, where the
+// actor starts in it], in actor pixels. Clutter enlarges the box of an offscreen
+// effect to a whole number of pixels with a margin (its far side is rounded up
+// from +0.75, and it is 3 pixels longer than the actor): without this the shape
+// and the rim of the glass sit about two pixels off.
+// `at`/`onStage`: the actor's place and length on the stage; `own`: its length;
+// `box`: the length of the picture on the stage.
+export function offscreenAxis(at, onStage, own, box) {
+    if (!(onStage > 0) || !(box - onStage >= 1))
+        return [own, 0];
+    const k = own / onStage;
+    return [box * k, (at - (Math.ceil(at + onStage + 0.75) - box)) * k];
+}
 
 export const GlassEffect = GObject.registerClass(
 class GlassEffect extends GLSLEffect {
@@ -281,12 +448,19 @@ class GlassEffect extends GLSLEffect {
             merge: 0,
             brightness: 1,
             materials: [],
+            corners: 1,
+            optics: 1,
+            ior: TOKENS.referenceIor,
+            highlight: 0,
+            slabPx: 0,
         };
         this._locations = {};
         for (const name of ['tex', 'size', 'radius', 'thickness', 'refraction',
             'chroma', 'rim', 'sheen', 'light_dir', 'tint', 'saturation', 'pointer', 'glow', 'depth_shade',
             'fresnel', 'fresnel_power', 'form', 'form_boost', 'debug_mode',
-            'regs', 'reg_radius', 'merge_k', 'brightness', 'mat_tint', 'mat_a', 'mat_b'])
+            'regs', 'reg_radius', 'merge_k', 'brightness', 'mat_tint', 'mat_a', 'mat_b',
+            'corner_mode', 'cut_mask', 'rim_color', 'rim_width', 'rim_glow',
+            'corner_smooth', 'corner_exp', 'optics', 'ior', 'ior_ref', 'slab', 'highlight', 'canvas', 'canvas_off', 'slab_px'])
             this._locations[name] = this.get_uniform_location(name);
         this.setParams(params);
     }
@@ -300,7 +474,14 @@ class GlassEffect extends GLSLEffect {
         const p = this._params;
         const l = this._locations;
         const angle = p.lightAngle * Math.PI / 180;
-        this.set_uniform_float(l.radius, 1, [p.radius]);
+        this.set_uniform_float(l.radius, 1, [themeState.radius(p.radius)]);
+        // The theme's shape and edge (constant for the life of the surface: a
+        // theme change rebuilds the modules).
+        this.set_uniform_float(l.corner_mode, 1, [themeState.cornerMode]);
+        this.set_uniform_float(l.cut_mask, 4, themeState.cutMask);
+        this.set_uniform_float(l.rim_color, 4, themeState.rimColor ?? [0, 0, 0, 0]);
+        this.set_uniform_float(l.rim_width, 1, [themeState.rimWidth]);
+        this.set_uniform_float(l.rim_glow, 1, [themeState.rimGlow]);
         this.set_uniform_float(l.thickness, 1, [p.thickness]);
         this.set_uniform_float(l.refraction, 1, [p.refraction]);
         this.set_uniform_float(l.chroma, 1, [p.chroma]);
@@ -328,6 +509,14 @@ class GlassEffect extends GLSLEffect {
         this.set_uniform_float(l.reg_radius, 1, radii);
         this.set_uniform_float(l.merge_k, 1, [p.merge]);
         this.set_uniform_float(l.brightness, 1, [p.brightness]);
+        this.set_uniform_float(l.corner_smooth, 1, [p.corners]);
+        this.set_uniform_float(l.corner_exp, 1, [TOKENS.cornerExponent]);
+        this.set_uniform_float(l.optics, 1, [p.optics]);
+        this.set_uniform_float(l.ior, 1, [p.ior]);
+        this.set_uniform_float(l.ior_ref, 1, [TOKENS.referenceIor]);
+        this.set_uniform_float(l.slab, 1, [TOKENS.glassSlab]);
+        this.set_uniform_float(l.highlight, 1, [p.highlight]);
+        this.set_uniform_float(l.slab_px, 1, [p.slabPx]);
         if (p.materials.length) {
             const tints = [];
             const as = [];
@@ -347,8 +536,17 @@ class GlassEffect extends GLSLEffect {
 
     vfunc_paint_target(node, paintContext) {
         const actor = this.get_actor();
-        if (actor)
+        if (actor) {
             this.set_uniform_float(this._locations.size, 2, [actor.width, actor.height]);
+            const [, targetWidth, targetHeight] = this.get_target_size();
+            const [x, y] = actor.get_transformed_position();
+            const [width, height] = actor.get_transformed_size();
+            const scale = actor.get_resource_scale();
+            const across = offscreenAxis(x, width, actor.width, targetWidth / scale);
+            const down = offscreenAxis(y, height, actor.height, targetHeight / scale);
+            this.set_uniform_float(this._locations.canvas, 2, [across[0], down[0]]);
+            this.set_uniform_float(this._locations.canvas_off, 2, [across[1], down[1]]);
+        }
         super.vfunc_paint_target(node, paintContext);
     }
 });
@@ -369,32 +567,54 @@ export function glassIsOpaque(settings) {
     }
 }
 
+// The blur radius of the glass: the active complete theme's, else the setting's.
+export function glassBlur(settings) {
+    return themeState.glass?.blur ?? settings.get_int('glass-blur');
+}
+
+// The order is the shader's `highlight` value.
+export const HIGHLIGHT_STYLES = ['tahoe', 'uniform', 'diagonal', 'vertical'];
+
 export function glassParamsFromSettings(settings, radius) {
     // macOS Tahoe's Liquid Glass slider: clear glass is barely tinted, tinted
     // glass takes the accent colour; intensity is how strong the tint gets.
-    const intensity = settings.get_double('glass-intensity');
+    // A complete theme (modules/themeCustom.js) overrides what it sets.
+    const theme = themeState.glass ?? {};
+    const intensity = theme.intensity ?? settings.get_double('glass-intensity');
     const tinted = settings.get_boolean('glass-tinted');
-    const dark = settings.get_boolean('glass-dark');
+    const dark = theme.dark ?? settings.get_boolean('glass-dark');
     const base = tinted ? [0.19, 0.36, 0.86] : (dark ? [0.07, 0.07, 0.09] : [0.97, 0.97, 0.98]);
     const alpha = tinted ? Math.min(0.9, 0.3 + intensity * 0.55) : Math.min(0.85, 0.01 + intensity * 0.16);
     const q = qualityOf(settings);
     const params = {
         radius,
         thickness: Math.max(6, radius * TOKENS.refractionRadius),
-        refraction: settings.get_double('glass-refraction') * q.refraction,
-        chroma: settings.get_double('glass-chroma') * q.chroma,
-        rim: settings.get_double('glass-rim'),
+        refraction: (theme.refraction ?? settings.get_double('glass-refraction')) * q.refraction,
+        chroma: (theme.chroma ?? settings.get_double('glass-chroma')) * q.chroma,
+        rim: theme.rim ?? settings.get_double('glass-rim'),
         sheen: TOKENS.specularIntensity * q.sheen,
-        fresnel: TOKENS.fresnelIntensity * q.fresnel * settings.get_double('glass-fresnel'),
+        fresnel: TOKENS.fresnelIntensity * q.fresnel * (theme.fresnel ?? settings.get_double('glass-fresnel')),
         fresnelPower: TOKENS.fresnelPower,
-        tint: [...base, alpha],
+        tint: theme.tint ? theme.tint.slice() : [...base, alpha],
         debug: settings.get_int('glass-debug-mode'),
+        // A complete theme keeps the shape and the optics it was designed with: its corners (round or cut), the
+        // classic lens and the light from one side.
+        corners: !themeState.id && settings.get_string('glass-corners') === 'continuous' ? 1 : 0,
+        optics: !themeState.id && settings.get_string('glass-optics') === 'physical' ? 1 : 0,
+        ior: settings.get_double('glass-ior'),
+        highlight: themeState.id ? 0 : Math.max(0, HIGHLIGHT_STYLES.indexOf(settings.get_string('glass-highlight'))),
     };
     // What is behind steers the material (transparent glass on a dark wallpaper
     // stays faint; on a bright one it gains body and a clearer edge).
-    const result = settings.get_boolean('glass-adaptive') ? adaptive.adapt(params) : params;
-    if (!glassIsOpaque(settings))
-        return result;
+    const adapted = (theme.adaptive ?? settings.get_boolean('glass-adaptive')) ? adaptive.adapt(params) : params;
+    if (!glassIsOpaque(settings)) {
+        // A complete theme draws its own glass: the looks below are for GNOMAC's.
+        const style = themeState.id ? null : settings.get_string('glass-style');
+        if (style === 'revo')
+            return revoGlass(adapted, radius);
+        return style === 'liquid' ? clearLiquid(adapted) : adapted;
+    }
+    const result = adapted;
     // Opaque: no lens, no dispersion, no shine; a clear edge keeps the shape.
     const body = tinted ? base : (dark ? [0.12, 0.12, 0.14] : [0.95, 0.95, 0.96]);
     return {
@@ -406,6 +626,43 @@ export function glassParamsFromSettings(settings, radius) {
         rim: Math.max(result.rim, 0.5),
         tint: [...body, 0.96],
         opaque: true,
+    };
+}
+
+// The "clear liquid" style: the glass lets the desktop through and bends it
+// strongly near its edges. `blurMax` caps whatever blur a surface asks for.
+function clearLiquid(params) {
+    const [r, g, b, a] = params.tint;
+    return {
+        ...params,
+        liquid: true,
+        blurMax: TOKENS.liquidBlur,
+        thickness: params.thickness * TOKENS.liquidDepth,
+        refraction: params.refraction * TOKENS.liquidRefraction,
+        saturation: TOKENS.liquidSaturation,
+        tint: [r, g, b, a * TOKENS.liquidTint],
+    };
+}
+
+// The "Revo" style (TOKENS.revo*): revo-shell's glass, as the hyprliquid plugin
+// draws it for its dock. The index, the thickness and the lens depth replace the
+// user's refraction, index and highlight settings.
+function revoGlass(params, radius) {
+    const [r, g, b, a] = params.tint;
+    return {
+        ...params,
+        liquid: true,
+        blurMax: TOKENS.revoBlur,
+        thickness: Math.max(8, radius),
+        optics: 1,
+        ior: TOKENS.revoIor,
+        slabPx: TOKENS.revoSlab,
+        highlight: HIGHLIGHT_STYLES.indexOf('vertical'),
+        chroma: 0,
+        fresnel: 0,
+        depthShade: 0,
+        saturation: TOKENS.revoSaturation,
+        tint: [r, g, b, Math.max(0.05, a * TOKENS.revoTint)],
     };
 }
 
@@ -454,6 +711,7 @@ class GlassSurface extends St.Widget {
     // the wallpaper right behind this surface (see sampleBackdrop()).
     _init({blur = 30, glass = {}, backdrop = 'wallpaper', adaptiveLocal = false} = {}) {
         super._init({clip_to_allocation: true, reactive: false});
+        blur = Math.min(blur, glass.blurMax ?? Infinity);
         this._baseBlur = blur;
         this._backdropKind = backdrop;
         this._adaptiveLocal = adaptiveLocal;
@@ -622,7 +880,7 @@ class GlassSurface extends St.Widget {
             if ('opacity' in v)
                 this.opacity = Math.round(v.opacity);
             if ('blur' in v) {
-                this._baseBlur = Math.round(v.blur);
+                this._baseBlur = Math.round(Math.min(v.blur, this._userParams.blurMax ?? Infinity));
                 this._blur.radius = Math.round(this._baseBlur * this._perf.blur);
             }
             const glass = {};

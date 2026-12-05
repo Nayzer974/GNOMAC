@@ -15,6 +15,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {appMenusFor} from '../lib/appMenuSpec.js';
 import {cancelShortcuts, sendShortcut, shortcutLabel} from '../lib/keys.js';
 import {t} from '../lib/i18n.js';
 
@@ -170,7 +171,8 @@ function extraMenus(app) {
             [t('Paste', 'Coller'), 'ctrl+shift+v', key('ctrl+shift+v')],
         ]}];
     }
-    return [];
+    return appMenusFor(id).map(menu => ({title: t(...menu.title),
+        items: menu.items.map(entry => entry && [t(entry[0], entry[1]), entry[2], key(entry[2])])}));
 }
 
 const MenuTitle = GObject.registerClass(

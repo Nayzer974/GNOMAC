@@ -1,6 +1,6 @@
 # Personnaliser le thème de GNOMAC
 
-Tu peux changer l'allure de GNOMAC à trois niveaux, du plus simple au plus libre. Tout se fait **sans se déconnecter**.
+Tu peux changer l'allure de GNOMAC à plusieurs niveaux, du plus simple au plus libre (le niveau 0, un thème complet, change tout d'un coup). Tout se fait **sans se déconnecter**.
 
 | Niveau | Où | Pour qui |
 |---|---|---|
@@ -9,6 +9,15 @@ Tu peux changer l'allure de GNOMAC à trois niveaux, du plus simple au plus libr
 | 3. Le code | `~/.local/share/gnome-shell/extensions/gnomac@nayzer974.github.io/` | tu veux changer le comportement ; une mise à jour le remplace |
 
 L'écran de connexion a ses propres fichiers : voir [plus bas](#écran-de-connexion).
+
+## 0. Un thème complet (le plus large)
+
+Un **thème complet** change d'un coup les couleurs, le verre, les formes, le texte et la vitesse. **Un seul est actif à la fois** ; l'interrupteur le coupe et GNOMAC retrouve son allure de base.
+
+- **Choisir** : Préférences › **Thème complet** (une liste à choix unique), ou `Super + Ctrl + N` (active/coupe celui que tu as choisi), ou « thème » dans Spotlight.
+- **Fourni** : un seul thème d'exemple, **HUD (exemple)** : coins coupés, liseré orange sur verre sombre, titres compacts. Une base à copier.
+- **Les tiens** : un fichier `.json`, ou un dossier (`theme.json` + `assets/`), dans `~/.config/gnomac/themes/` ; **importer** une archive depuis les préférences ; le format est dans [`THEME-FORMAT.md`](THEME-FORMAT.md).
+- Quand un thème complet est actif, les réglages des niveaux 1 ci-dessous ne servent pas ; ton `user.css` (niveau 2) passe **toujours en dernier** et gagne.
 
 ## 1. Les réglages
 

@@ -23,17 +23,24 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {GlassSurface, glassParamsFromSettings} from '../lib/glass.js';
+import {themeState} from '../lib/themeState.js';
+import {NodeSurface} from '../lib/nodeSurface.js';
+import {NODE_CODES, nodeLayout} from '../lib/widgetNodes.js';
+import {withCode} from '../lib/widgetExtras.js';
+import {createHudFrame} from '../lib/hudFrame.js';
+import {widgetTag} from '../lib/hudGeometry.js';
 import {getTicker} from '../lib/spring.js';
-import {ACCENTS, CELL, CELL_GAP, MATERIALS, SIZE_SPANS, SIZE_TITLES, WIDGET_TYPES, defaultLayout}
+import {ACCENTS, CELL, CELL_GAP, MATERIALS, SIZE_SPANS, SIZE_TITLES, WIDGET_TYPES, defaultLayout, grid}
     from '../lib/widgetTypes.js';
 import {press} from '../lib/motion.js';
 import {uiScale} from '../lib/ui.js';
+import {MOCK, nodeScale} from '../lib/nodeMetrics.js';
 import {desktopLayer} from '../lib/desktopLayer.js';
 import {t} from '../lib/i18n.js';
 
 const RADIUS = 22;
 // One column of the grid (a unit and its share of the gap).
-const UNIT = CELL + CELL_GAP / 2;
+let UNIT = CELL + CELL_GAP / 2;
 const MARGIN = 18;
 const BOTTOM_RESERVE = 110; // the dock
 
@@ -45,9 +52,15 @@ class WidgetTile {
         const type = WIDGET_TYPES[instance.type];
         const [cols, rows] = SIZE_SPANS[instance.size];
         // A tile spans `cols` x `rows` units of CELL px, gaps included.
-        this.width = cols * CELL + (cols / 2 - 1) * CELL_GAP;
-        this.height = rows * CELL + (rows / 2 - 1) * CELL_GAP;
+        this.width = cols * grid.cell + (cols / 2 - 1) * CELL_GAP;
+        this.height = rows * grid.cell + (rows / 2 - 1) * CELL_GAP;
         this.accent = (ACCENTS[instance.color ?? 'auto'] ?? ACCENTS.auto).rgb;
+        // A complete theme has ONE accent: every tile takes it, whatever colour
+        // the tile was given (the old look's blue, green, purple, orange…).
+        if (themeState.palette) {
+            const a = themeState.palette.accent;
+            this.accent = [a.r / 255, a.g / 255, a.b / 255];
+        }
 
         this.actor = new St.Widget({width: this.width, height: this.height, reactive: true,
             name: `gnomac-widget-${instance.id}`});
@@ -58,24 +71,48 @@ class WidgetTile {
         // Tinted and Colour take the widget's accent (blue when it has none).
         // Reduce transparency: a solid tile (dark, since the text is white).
         const opaque = !!base.opaque;
+        // A complete theme with its own glass tint gives clear tiles that tint.
+        const themed = !material.accent && !opaque ? themeState.glass?.tint : null;
         const rgb = material.accent ? (this.accent ?? [0.19, 0.36, 0.86])
-            : (opaque ? [0.12, 0.12, 0.14] : (material.base ?? base.tint.slice(0, 3)));
-        this.glass = new GlassSurface({
+            : (opaque ? [0.12, 0.12, 0.14] : (themed ? themed.slice(0, 3) : (material.base ?? base.tint.slice(0, 3))));
+        // A node theme draws a node (a face and a face behind it) instead of glass.
+        this.node = themeState.nodes ? new NodeSurface(this.width, this.height) : null;
+        // A drawn node (lib/widgetCanvas.js) draws its own face: no backing surface.
+        if (this.node && type.canvas)
+            this.node.hide();
+        this.glass = this.node ?? new GlassSurface({
             backdrop: 'wallpaper',
             blur: material.blur,
-            glass: {...base, tint: [...rgb, opaque ? 0.96 : material.tintAlpha],
-                refraction: opaque ? 0 : 8, chroma: opaque ? 0 : 0.7, rim: 0.4, depthShade: 0.16},
+            glass: {...base, tint: [...rgb, opaque ? 0.96 : (themed ? Math.max(material.tintAlpha, themed[3] * 0.85) : material.tintAlpha)],
+                // Tiles stay calm behind their text, except in the clear liquid style.
+                refraction: opaque ? 0 : (base.liquid ? base.refraction * 0.8 : 8),
+                chroma: opaque ? 0 : (base.liquid ? base.chroma * 0.6 : 0.7),
+                rim: 0.4, depthShade: base.liquid ? 0.1 : 0.16},
         });
-        this.glass.set_size(this.width, this.height);
+        if (!this.node)
+            this.glass.set_size(this.width, this.height);
         this.actor.add_child(this.glass);
         this.glass.followPointer(this.actor, 1);
 
         this.content = new St.BoxLayout({style_class: 'gnomac-widget', width: this.width, height: this.height});
         this.actor.add_child(this.content);
+        // A complete theme's HUD frame: brackets on the corners that are not cut,
+        // and the one useful fact of this widget (time zone, week, open reminders).
+        // (the node desktop draws its own brackets where the mock-up has them: CORE inside its
+        // drawing, the time here; nothing on the others)
+        if (themeState.hud && (!themeState.nodes || instance.type === 'nclock')) {
+            const now = new Date();
+            const frame = createHudFrame({width: this.width, height: this.height,
+                tag: themeState.nodes ? '' : widgetTag(instance.type, {now, offsetHours: -now.getTimezoneOffset() / 60,
+                    zone: now.toLocaleTimeString('en', {timeZoneName: 'short'}).split(' ').pop(), open: this._openReminders(settings)})});
+            this.actor.add_child(frame);
+        }
 
         this.built = null;
         try {
-            this.built = type.build({
+            this.built = withCode(themeState.nodes ? NODE_CODES[instance.type] : null, () => type.build({
+                node: this.node,
+                extension: manager._extension,
                 settings,
                 size: instance.size,
                 options: instance.options,
@@ -85,7 +122,7 @@ class WidgetTile {
                     options: instance.options,
                     save: () => manager.save(),
                 },
-            });
+            }));
             if (this.built.flush)
                 this.content.add_style_class_name('flush');
             this.content.add_child(this.built.actor);
@@ -103,6 +140,15 @@ class WidgetTile {
         this.actor.add_child(this.handle);
         this._wireEditing();
         this._wiggle = null;
+    }
+
+    // How many reminders are listed (a list of texts in the settings), or null.
+    _openReminders(settings) {
+        try {
+            return settings.get_strv('widget-reminders').length;
+        } catch {
+            return null;
+        }
     }
 
     place(x, y) {
@@ -202,6 +248,9 @@ export class Widgets {
 
     enable() {
         this._extension.widgets = this;
+        // A node theme's cells are 75 px (a unit of two is 150 px, as in the mock-up).
+        grid.cell = themeState.nodes ? 75 : CELL;
+        UNIT = grid.cell + CELL_GAP / 2;
         this._layout = this._loadLayout();
         this._build();
         this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._placeAll());
@@ -211,8 +260,12 @@ export class Widgets {
         ];
         // Types that show live data tick on their own schedule.
         this._seconds = 0;
+        this._tickListeners = new Set();
         this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
             this._seconds++;
+            // (the nodes of the other displays, modules/secondaryNodes.js, ride on the same second)
+            for (const listener of this._tickListeners)
+                listener(this._seconds);
             for (const tile of this._tiles) {
                 const tick = tile.built?.tick;
                 if (tick && this._seconds % tick === 0)
@@ -225,6 +278,15 @@ export class Widgets {
         for (const tile of this._tiles)
             tile.built?.update?.();
         this._introduce();
+    }
+
+    // Calls `listener(seconds)` every second, with the widgets' own tick (no timer of its own).
+    addTickListener(listener) {
+        this._tickListeners?.add(listener);
+    }
+
+    removeTickListener(listener) {
+        this._tickListeners?.delete(listener);
     }
 
     // The tiles settle in one after another when the desktop appears.
@@ -277,7 +339,7 @@ export class Widgets {
                 }
             } catch {}
         }
-        return defaultLayout();
+        return themeState.nodes ? nodeLayout() : defaultLayout();
     }
 
     save() {
@@ -307,21 +369,36 @@ export class Widgets {
 
     // The user's size for the whole desktop of widgets, on top of the UI scale.
     get scale() {
-        return uiScale() * this.settings.get_double('widgets-scale');
+        const base = uiScale() * this.settings.get_double('widgets-scale');
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (!themeState.nodes || !monitor)
+            return base;
+        // A node desktop IS the 1920 x 1080 composition of the mock-up, scaled to the
+        // screen: exactly 1.0 at 1920 x 1080, 1.33 at 2560 x 1440, 0.67 at 1280 x 720.
+        return nodeScale(monitor.width, monitor.height) * this.settings.get_double('widgets-scale');
     }
 
     get _anchorRight() {
         return this.settings.get_string('widgets-anchor') === 'right';
     }
 
+    // A node theme leaves room under the menu bar for its header line and the
+    // "SYSTEM CHECK" row (lib/hudOverlay.js): the grid starts at y = 96 of the mock-up.
+    _nodeTop() {
+        return MOCK.top * this.scale;
+    }
+
     _origin() {
         const monitor = Main.layoutManager.primaryMonitor;
         const gap = this.settings.get_int('window-gap');
         const margin = this.settings.get_int('widgets-margin');
+        // A node desktop is the mock-up's composition, centred: its first column is 60 px
+        // from the left edge of the 1920 px frame (its 11 units are 1790 px wide).
+        const centred = themeState.nodes ? monitor.x + (monitor.width - MOCK.width * this.scale) / 2 + MOCK.margin * this.scale : 0;
         return {
-            left: monitor.x + gap + margin,
-            right: monitor.x + monitor.width - gap - margin,
-            top: monitor.y + Main.panel.height + gap + margin,
+            left: themeState.nodes ? centred : monitor.x + gap + margin,
+            right: themeState.nodes ? centred + 1790 * this.scale : monitor.x + monitor.width - gap - margin,
+            top: monitor.y + (themeState.nodes ? this._nodeTop() : Main.panel.height + gap + margin),
             monitor,
         };
     }
@@ -370,6 +447,8 @@ export class Widgets {
     }
 
     _bounds() {
+        if (themeState.nodes)
+            return {cols: 22, rows: 10};
         const monitor = Main.layoutManager.primaryMonitor;
         const k = this.scale;
         const margin = this.settings.get_int('widgets-margin');
@@ -781,6 +860,8 @@ export class Widgets {
         const scroll = new St.ScrollView({x_expand: true, y_expand: true});
         const list = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'gnomac-gallery-list'});
         for (const [type, def] of Object.entries(WIDGET_TYPES)) {
+            if (def.nodeOnly && !themeState.nodes)
+                continue;
             const row = press(new St.Button({style_class: 'gnomac-gallery-row', can_focus: false,
                 x_expand: true, x_align: Clutter.ActorAlign.FILL}));
             const inner = new St.BoxLayout({style_class: 'gnomac-gallery-item'});

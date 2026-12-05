@@ -7,6 +7,8 @@
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -14,6 +16,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {press} from '../lib/motion.js';
 import {cancelFade, withFade} from '../lib/schemeFade.js';
 import {t} from '../lib/i18n.js';
+import {themeState} from '../lib/themeState.js';
 
 // macOS names and swatches, mapped to GNOME's accent-color enum.
 const ACCENTS = [
@@ -26,7 +29,9 @@ function segmented(options, onPick) {
     const box = new St.BoxLayout({style_class: 'gnomac-seg', x_expand: true});
     const buttons = new Map();
     for (const [value, label] of options) {
-        const button = new St.Button({style_class: 'gnomac-seg-item', label, toggle_mode: true,
+        const text = new St.Label({text: label, x_align: Clutter.ActorAlign.CENTER});
+        text.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+        const button = new St.Button({style_class: 'gnomac-seg-item', child: text, toggle_mode: true,
             can_focus: false, x_expand: true});
         press(button, {down: 0.96});
         button.connect('clicked', () => onPick(value));
@@ -55,6 +60,11 @@ export class Appearance {
         this._menu = menu;
 
         this._root = new St.BoxLayout({style_class: 'gnomac-appearance', orientation: Clutter.Orientation.VERTICAL, x_expand: true});
+        // A complete theme replaces this macOS section by its own control section.
+        if (themeState.palette) {
+            this._enableThemed(menu);
+            return;
+        }
         this._root.add_child(new St.Label({style_class: 'gnomac-appearance-title',
             text: t('Appearance', 'Apparence')}));
 
@@ -104,9 +114,46 @@ export class Appearance {
         this._sync();
     }
 
+    // The section of a complete theme: its name, what the machine is, the layout
+    // profile, and the switches of the HUD. Nothing of the old look is named.
+    _enableThemed(menu) {
+        const host = GLib.get_host_name().toUpperCase();
+        const head = new St.BoxLayout({style_class: 'gnomac-hud-control-head', x_expand: true});
+        head.add_child(new St.Label({style_class: 'gnomac-appearance-title',
+            text: `${themeState.label('control', t('SYSTEM CONTROL', 'CONTRÔLE SYSTÈME'))}`.toUpperCase(), x_expand: true}));
+        head.get_first_child().clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+        const tag = new St.Label({style_class: 'gnomac-hud-tag', text: host, y_align: Clutter.ActorAlign.CENTER});
+        tag.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+        head.add_child(tag);
+        this._root.add_child(head);
+        this._root.add_child(new St.Widget({style_class: 'gnomac-hud-rule', x_expand: true}));
+
+        this._root.add_child(new St.Label({style_class: 'gnomac-appearance-sub', text: t('PROFILE  (CORPORATE · NETRUNNER · SECURITY)', 'PROFIL  (CORPORATE · NETRUNNER · SECURITY)')}));
+        this._profile = segmented([
+            ['corporate', 'CORP'], ['netrunner', 'NET'], ['security', 'SEC'],
+        ], value => this._settings.set_string('theme-profile', value));
+        this._root.add_child(this._profile);
+
+        this._root.add_child(new St.Label({style_class: 'gnomac-appearance-sub', text: t('DISPLAY', 'AFFICHAGE')}));
+        this._hud = segmented([
+            ['on', 'HUD ON'], ['off', 'HUD OFF'],
+        ], value => this._settings.set_boolean('theme-ornaments', value === 'on'));
+        this._root.add_child(this._hud);
+
+        menu.addItem(this._root, 2);
+        this._ids.push([this._settings, this._settings.connect('changed::theme-profile', () => this._sync())]);
+        this._ids.push([this._settings, this._settings.connect('changed::theme-ornaments', () => this._sync())]);
+        this._sync();
+    }
+
     _sync() {
         if (!this._root)
             return;
+        if (this._profile) {
+            this._profile.select(this._settings.get_string('theme-profile') || themeState.profile);
+            this._hud.select(this._settings.get_boolean('theme-ornaments') ? 'on' : 'off');
+            return;
+        }
         this._scheme.select(this._interface.get_string('color-scheme'));
         const accent = this._interface.get_string('accent-color');
         for (const [name, swatch] of this._swatches)

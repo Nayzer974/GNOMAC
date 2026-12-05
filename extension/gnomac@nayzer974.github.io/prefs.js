@@ -8,7 +8,14 @@ import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/ex
 
 import {addBackupPreferences} from './lib/backupPrefs.js';
 import {addPrayerPreferences} from './lib/prayerPrefs.js';
+import {ACTIONS as CORNER_ACTIONS, settingKey} from './lib/cornersSpec.js';
+import {addThemePackPreferences} from './lib/themePrefs.js';
 
+const CORNER_LABELS = {
+    'none': 'Aucune', 'mission-control': 'Mission Control', 'desktop': 'Afficher le bureau',
+    'notifications': 'Centre de notifications', 'apps': 'Applications', 'launchpad': 'Launchpad',
+    'lock': 'Verrouiller l’écran', 'display-sleep': 'Éteindre les écrans',
+};
 
 // ---------------------------------------------------------------- profile photo
 
@@ -80,7 +87,10 @@ export default class GnomacPreferences extends ExtensionPreferences {
         const modules = group('Modules');
         toggle(modules, 'enable-dock', 'Dock');
         toggle(modules, 'enable-spotlight', 'Spotlight', 'Super + Espace : apps, calculs, actions système, recherche web');
+        toggle(modules, 'enable-force-quit', 'Forcer à quitter', 'Super + Alt + Échap : choisir une application qui ne répond plus et la fermer de force');
         toggle(modules, 'enable-displays', 'Écrans', 'Super + Ctrl + D : écran principal, placement (gauche, droite, haut, bas), miroir, un seul écran');
+        toggle(modules, 'enable-console', 'Console du thème', 'Super + Entrée : un vrai terminal (VTE) dessiné aux couleurs du thème, placé dans la zone libre du bureau à nœuds');
+        toggle(modules, 'enable-window-frames', 'Cadres de fenêtres', 'Thèmes à nœuds : coin coupé et contour rouge autour des fenêtres (réglage ci-dessous)');
         toggle(modules, 'enable-glass-menus', 'Menus en verre', 'Tous les menus et le Centre de contrôle en Liquid Glass');
         toggle(modules, 'enable-window-animations', 'Animations des fenêtres', 'Ouverture, fermeture et effet Génie vers le dock');
         toggle(modules, 'enable-dynamic-island', 'Dynamic Island', 'Encoche : musique, minuteur, système, actions rapides, presse-papiers');
@@ -97,6 +107,41 @@ export default class GnomacPreferences extends ExtensionPreferences {
         toggle(modules, 'enable-window-layout', 'Disposition des fenêtres', 'Super + Ctrl + flèches : moitiés ; Super + Ctrl + T : palette (quarts, tiers, centrer)');
         toggle(modules, 'enable-stage-manager', 'Stage Manager au démarrage', 'Ctrl + Super + M l’active ou le coupe à tout moment ; la fenêtre active reste au centre, les autres vont dans une bande à gauche');
         toggle(modules, 'enable-topbar', 'Barre de menus', 'Menu système, nom de l\'app active, horloge à droite');
+
+        const corners = group('Coins actifs', 'Pousser le pointeur dans un coin de l’écran lance une action. Rien par défaut.');
+        toggle(corners, 'enable-corners', 'Coins actifs');
+        for (const [corner, title] of [['top-left', 'En haut à gauche'], ['top-right', 'En haut à droite'],
+            ['bottom-left', 'En bas à gauche'], ['bottom-right', 'En bas à droite']]) {
+            const key = settingKey(corner);
+            const row = new Adw.ComboRow({title, model: Gtk.StringList.new(CORNER_ACTIONS.map(action => CORNER_LABELS[action]))});
+            row.selected = Math.max(0, CORNER_ACTIONS.indexOf(settings.get_string(key)));
+            row.connect('notify::selected', () => settings.set_string(key, CORNER_ACTIONS[row.selected]));
+            corners.add(row);
+        }
+
+        const windows = group('Fenêtres', 'Comme le bureau de revo-shell. Laissé à l’extension « Rounded Window Corners » quand elle est active.');
+        toggle(windows, 'enable-window-corners', 'Coins arrondis sur toutes les fenêtres', 'Sauf agrandies ou en plein écran');
+        spin(windows, 'window-corner-radius', 'Rayon des coins (px)', 4, 30, 1);
+
+        const symbols = group('Symboles de la barre de menus');
+        toggle(symbols, 'menubar-wifi', 'Réseau');
+        toggle(symbols, 'menubar-battery', 'Batterie');
+        toggle(symbols, 'menubar-focus', 'Ne pas déranger');
+        toggle(symbols, 'menubar-search', 'Loupe de Spotlight');
+        toggle(symbols, 'menubar-keyboard', 'Disposition du clavier');
+
+        const desktop = group('Bureau et outils');
+        toggle(desktop, 'desktop-click-reveals', 'Un clic sur le fond d’écran montre le bureau', 'Comme sur macOS ; un second clic ramène les fenêtres');
+        toggle(desktop, 'enable-keep-awake', 'Garder éveillé', 'Une tuile dans le Centre de contrôle : l’écran ne se met plus en veille');
+        toggle(desktop, 'enable-color-picker', 'Pipette de couleur', 'Super + Alt + C ou « pipette » dans Spotlight : la couleur du pixel est copiée');
+        // (GNOME's own setting: what a double click on a title bar does)
+        const wm = new Gio.Settings({schema_id: 'org.gnome.desktop.wm.preferences'});
+        const actions = [['toggle-maximize', 'Agrandir (comme « Zoom » sur macOS)'], ['minimize', 'Réduire dans le Dock'], ['none', 'Rien']];
+        const doubleClick = new Adw.ComboRow({title: 'Double-clic sur une barre de titre', subtitle: 'Réglage de GNOME',
+            model: Gtk.StringList.new(actions.map(([, label]) => label))});
+        doubleClick.selected = Math.max(0, actions.findIndex(([value]) => value === wm.get_string('action-double-click-titlebar')));
+        doubleClick.connect('notify::selected', () => wm.set_string('action-double-click-titlebar', actions[doubleClick.selected][0]));
+        desktop.add(doubleClick);
 
         const dock = group('Dock');
         toggle(dock, 'dock-auto-size', 'Taille automatique', 'Suit la hauteur de l’écran : le dock garde ses proportions si la résolution change');
@@ -171,6 +216,21 @@ export default class GnomacPreferences extends ExtensionPreferences {
         glass.add(qualityRow);
         toggle(glass, 'glass-adaptive', 'Verre adaptatif', 'La luminosité du fond d’écran règle la teinte, le bord et le reflet du verre');
         spin(glass, 'glass-fresnel', 'Lumière de bord (Fresnel)', 0, 2, 0.05, 2);
+        const choice = (key, title, subtitle, choices) => {
+            const row = new Adw.ComboRow({title, subtitle, model: Gtk.StringList.new(choices.map(([, label]) => label))});
+            row.selected = Math.max(0, choices.findIndex(([value]) => value === settings.get_string(key)));
+            row.connect('notify::selected', () => settings.set_string(key, choices[row.selected][0]));
+            glass.add(row);
+        };
+        choice('glass-style', 'Style du verre', 'Liquide clair : peu de flou et une lentille profonde. Revo : le verre de revo-shell, une dalle épaisse qui plie loin sur les bords',
+            [['frosted', 'Dépoli'], ['liquid', 'Liquide clair'], ['revo', 'Revo']]);
+        choice('glass-corners', 'Coins', 'Continus comme sur macOS, ou en quarts de cercle',
+            [['continuous', 'Continus'], ['circular', 'Circulaires']]);
+        choice('glass-optics', 'Réfraction', 'Physique : loi de Snell, une couleur après l’autre. Classique : l’ancienne lentille',
+            [['physical', 'Physique'], ['classic', 'Classique']]);
+        spin(glass, 'glass-ior', 'Indice de réfraction (verre physique)', 1.05, 2.2, 0.05, 2);
+        choice('glass-highlight', 'Reflets', 'Où la lumière se pose sur le bord',
+            [['tahoe', 'Tahoe (éclairé d’un côté)'], ['uniform', 'Uniforme'], ['diagonal', 'Diagonale'], ['vertical', 'Haut et bas']]);
         toggle(glass, 'glass-debug', 'Afficher le débogage Liquid Glass', 'Surfaces actives, images par seconde, luminosité du fond ; couches visibles une par une via glass-debug-mode');
 
         const island = group('Dynamic Island',
@@ -182,6 +242,16 @@ export default class GnomacPreferences extends ExtensionPreferences {
             row.connect('notify::selected', () => settings.set_string(key, choices[row.selected][0]));
             g.add(row);
         };
+        const extended = group('Mode étendu (thèmes à nœuds)',
+            'Les écrans autres que l’écran principal : un poste de travail pour les applications, pas une copie du bureau');
+        combo(extended, 'window-frames', 'Cadres de fenêtres',
+            'Contour et coin coupé dessinés par le shell, quelle que soit la boîte à outils (l’application garde sa barre de titre)', [
+                ['all', 'Toutes les fenêtres'],
+                ['terminals', 'Terminaux seulement'],
+                ['none', 'Aucun'],
+            ]);
+        toggle(extended, 'extended-dock', 'Dock compact', 'Un dock de tuiles de 44 px en bas de chaque écran secondaire');
+        toggle(extended, 'extended-nodes', 'Nœuds sur les écrans secondaires', 'Horloge, énergie, météo et rangée du bas (désactivé : la zone reste libre)');
         combo(island, 'island-open-trigger', 'Ouverture du tableau de bord',
             'Comment l’encoche déplie son contenu', [
                 ['both', 'Survol et clic'],
@@ -386,6 +456,8 @@ export default class GnomacPreferences extends ExtensionPreferences {
         photoRow.add_suffix(removeButton);
         photoRow.add_suffix(chooseButton);
         profile.add(photoRow);
+
+        addThemePackPreferences(settings, {group, toggle}, this.path, folder => open(folder), window);
 
         const theme = group('Thème', 'Réglages visuels de GNOMAC (appliqués tout de suite) et accès au code du thème');
         toggle(theme, 'enable-theme-custom', 'Personnalisation du thème', 'Active les réglages ci-dessous et votre fichier user.css');

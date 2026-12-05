@@ -14,18 +14,21 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {GlassSurface, clearGlassParams} from '../lib/glass.js';
+import {GlassSurface, clearGlassParams, glassBlur} from '../lib/glass.js';
 import {clipboardItems, copyText, startClipboard, stopClipboard} from '../lib/clipboardHistory.js';
 import {shortcutLabel} from '../lib/keys.js';
 import {menuEntries} from './appMenus.js';
 import {Spring, getTicker} from '../lib/spring.js';
 import {evaluate, format, looksLikeMath} from '../lib/calculator.js';
+import {emojiEntries} from '../lib/emojiData.js';
+import {emojiQuery, searchEmoji} from '../lib/emojiSearch.js';
 import * as Session from '../lib/session.js';
 import {showGuide} from '../lib/guide.js';
 import {cancelBenchmarks} from '../lib/benchControl.js';
 import {displayInfo} from '../lib/display.js';
 import {availableActions} from '../lib/displayLayout.js';
 import {t} from '../lib/i18n.js';
+import {themeState} from '../lib/themeState.js';
 
 const WIDTH = 680;
 const BAR_HEIGHT = 56;
@@ -54,11 +57,38 @@ function displayEntries() {
     }));
 }
 
+// Complete themes: one entry per usable theme (choosing one replaces the one
+// that is on), and the way back to the base theme while one is on.
+function themeEntries(extension) {
+    const themes = extension?.themeCustom;
+    if (!themes)
+        return [];
+    const active = themes.active();
+    const words = ['theme', 'thème', 'themes', 'style', 'custom', 'personnaliser', 'full', 'complet', 'base'];
+    const entries = themes.list().filter(e => e.theme).map(e => ({
+        name: active?.id === e.id ? t(`Theme “${e.name}” (on)`, `Thème « ${e.name} » (actif)`)
+            : t(`Use the “${e.name}” theme`, `Utiliser le thème « ${e.name} »`),
+        keywords: [...words, e.id, ...e.name.toLowerCase().split(/\s+/)],
+        icon: 'applications-graphics-symbolic',
+        run: () => themes.activate(e.id),
+    }));
+    if (active) {
+        entries.push({name: t('Back to the base theme', 'Retour au thème de base'), keywords: [...words, 'retour', 'back', 'off', 'desactiver'],
+            icon: 'edit-undo-symbolic', run: () => themes.deactivate()});
+    }
+    return entries;
+}
+
 function systemActionEntries(extension) {
     const entry = (name, keywords, icon, run) => ({name, keywords, icon, run});
     return [
         entry(t('Displays…', 'Écrans…'), DISPLAY_WORDS, 'video-display-symbolic', () => extension?.displays?.open()),
         ...displayEntries(),
+        ...themeEntries(extension),
+        entry(t('Pick a Colour', 'Pipette de couleur'), ['pipette', 'couleur', 'color', 'colour', 'pick'], 'color-select-symbolic',
+            () => extension?._modules?.find(m => m.constructor.name === 'ColorPicker')?.pickLater()),
+        entry(t('Keep Awake', 'Garder éveillé'), ['éveillé', 'eveille', 'garder', 'awake', 'caffeine', 'caféine', 'veille'], 'view-reveal-symbolic',
+            () => extension?._modules?.find(m => m.constructor.name === 'KeepAwake')?.flip()),
         entry(t('Check for GNOMAC Updates', 'Rechercher des mises à jour GNOMAC'), ['update', 'mise', 'jour', 'maj', 'upgrade'],
             'software-update-available-symbolic', () => extension?.updater?.check({manual: true})),
         entry(t('Liquid Glass Debug', 'Débogage Liquid Glass'), ['glass', 'verre', 'debug', 'liquid', 'fps'],
@@ -71,6 +101,14 @@ function systemActionEntries(extension) {
             'system-lock-screen-symbolic', () => import('../lib/gdmInstall.js').then(m => m.checkLoginScreen())),
         entry(t('What’s New in GNOMAC', 'Nouveautés de GNOMAC'), ['nouveautes', 'nouveautés', 'whats', 'new', 'changelog', 'version'],
             'starred-symbolic', () => extension?.updater?.showWhatsNew(true)),
+        entry(t(`${themeState.brandName} Settings`, `Paramètres ${themeState.brandName}`), ['parametres', 'paramètres', 'settings', 'reglages', 'réglages', 'preferences', 'gnomac'],
+            'preferences-system-symbolic', () => extension?.settingsPanel?.open()),
+        entry(t('BREACH (interface only)', 'BREACH (interface seule)'), ['breach', 'protocole', 'recherche', 'matrice', 'netrunner'],
+            'system-search-symbolic', () => extension?.breach?.open()),
+        entry(t('SYSTEM CONTROL', 'Contrôle système'), ['controle', 'contrôle', 'systeme', 'système', 'control', 'wifi', 'bluetooth', 'volume', 'luminosite', 'luminosité', 'quick'],
+            'preferences-system-symbolic', () => extension?.systemControl?.open()),
+        entry(t('Console', 'Console'), ['console', 'terminal', 'shell', 'fish', 'tty'],
+            'utilities-terminal-symbolic', () => extension?.consoleLauncher?.open()),
         entry(t('Notification Center', 'Centre de notifications'), ['notifications', 'notification', 'centre', 'center', 'cloche'],
             'preferences-system-notifications-symbolic', () => extension?.notificationCenter?.toggle()),
         entry(t('GNOMAC Diagnostics', 'GNOMAC Diagnostics'), ['diagnostics', 'diagnostic', 'gnomac', 'gpu', 'info', 'system'],
@@ -203,7 +241,7 @@ export class Spotlight {
         this._card.set_pivot_point(0.5, 0.0);
         this._glass = new GlassSurface({
             backdrop: 'windows',
-            blur: Math.max(this._settings.get_int('glass-blur'), 9),
+            blur: Math.max(glassBlur(this._settings), 9),
             glass: {
                 ...clearGlassParams(this._settings, RADIUS),
                 refraction: this._settings.get_double('glass-refraction') * 1.2,
@@ -344,6 +382,7 @@ export class Spotlight {
         const monitor = Main.layoutManager.monitors[global.display.get_current_monitor()] ??
             Main.layoutManager.primaryMonitor;
         displayInfo.refresh();
+        this._extension.themeCustom?.refresh();
         this._root.set_position(monitor.x, monitor.y);
         this._root.set_size(monitor.width, monitor.height);
         this._cardX = Math.round((monitor.width - WIDTH) / 2);
@@ -716,6 +755,18 @@ export class Spotlight {
         if (!q)
             return results;
         const lower = q.toLowerCase();
+
+        // ":sourire" or "emoji sourire": emojis, copied on Enter.
+        const wanted = emojiQuery(q);
+        if (wanted) {
+            return searchEmoji(emojiEntries(), wanted, 8).map(emoji => ({
+                section: t('Emoji', 'Émojis'),
+                title: `${emoji.char}  ${emoji.name}`,
+                subtitle: t('Enter to copy', 'Entrée pour copier'),
+                icon: 'face-smile-symbolic',
+                run: () => St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, emoji.char),
+            }));
+        }
 
         if (looksLikeMath(q)) {
             try {

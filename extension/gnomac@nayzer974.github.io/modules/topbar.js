@@ -8,6 +8,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
+import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
@@ -17,10 +18,13 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as Util from 'resource:///org/gnome/shell/misc/util.js';
 import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
 
-import {GlassSurface, glassParamsFromSettings} from '../lib/glass.js';
+import {GlassSurface, glassParamsFromSettings, glassBlur} from '../lib/glass.js';
 import * as Session from '../lib/session.js';
 import {closeAbout, showAbout} from '../lib/about.js';
 import {t} from '../lib/i18n.js';
+import {themeState} from '../lib/themeState.js';
+import {HEADER, MOCK, fontPx, nodeOffset, nodeScale} from '../lib/nodeMetrics.js';
+import {shellClosing} from '../lib/shutdown.js';
 
 function launch(argv) {
     try {
@@ -64,13 +68,24 @@ function recentFiles(limit = 8) {
 
 const SystemMenuButton = GObject.registerClass(
 class SystemMenuButton extends PanelMenu.Button {
-    _init(extensionPath, logo, showIcons = false) {
+    _init(extension, logo, showIcons = false, version = '') {
+        const extensionPath = extension.path;
         super._init(0.0, 'GNOMAC system menu');
         this.add_style_class_name('gnomac-apple-button');
-        this.add_child(new St.Icon({
-            gicon: Gio.icon_new_for_string(`${extensionPath}/icons/${logo === 'bridge' ? 'gnomac-logo' : 'apple'}.svg`),
-            style_class: 'system-status-icon gnomac-logo',
-        }));
+        if (logo === 'text') {
+            // A complete theme's own brand, written (its logo file is the theme's
+            // business; this is a name, in the theme's heading font).
+            const name = (themeState.brand?.name || 'GNOMAC').toUpperCase();
+            const brand = new St.Label({text: themeState.nodes ? `${name}  ${version ? `VER. ${version}  ` : ''}::  NODE ${GLib.get_host_name().toUpperCase()}` : name, y_align: Clutter.ActorAlign.CENTER,
+                style_class: 'gnomac-brand-label'});
+            brand.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+            this.add_child(brand);
+        } else {
+            this.add_child(new St.Icon({
+                gicon: Gio.icon_new_for_string(`${extensionPath}/icons/${logo === 'bridge' ? 'gnomac-logo' : 'apple'}.svg`),
+                style_class: 'system-status-icon gnomac-logo',
+            }));
+        }
 
         // macOS Tahoe menus show a small symbol before each item; Golden Gate
         // removed most of them again (setting "menu-icons"). The shortcut stays
@@ -100,9 +115,13 @@ class SystemMenuButton extends PanelMenu.Button {
             this._recent.icon.icon_name = 'document-open-recent-symbolic';
         this.menu.addMenuItem(this._recent);
         separator();
-        add('process-stop-symbolic', t('Force Quit…', 'Forcer à quitter…'),
-            () => launchFirst(['org.gnome.SystemMonitor.desktop', 'io.missioncenter.MissionCenter.desktop'], ['gnome-system-monitor']),
-            '⌥⌘⎋');
+        add('process-stop-symbolic', t('Force Quit…', 'Forcer à quitter…'), () => {
+            const forceQuit = extension._modules?.find(m => m.constructor.name === 'ForceQuit');
+            if (forceQuit)
+                forceQuit.openLater();
+            else
+                launchFirst(['org.gnome.SystemMonitor.desktop', 'io.missioncenter.MissionCenter.desktop'], ['gnome-system-monitor']);
+        }, '⌥⌘⎋');
         separator();
         add('weather-clear-night-symbolic', t('Sleep', 'Suspendre l\'activité'), () => Session.suspend());
         add('system-reboot-symbolic', t('Restart…', 'Redémarrer…'), () => Session.restart());
@@ -185,15 +204,26 @@ export class TopBar {
             throw new Error('GNOMAC_TOPBAR_BREAK: the menu bar is made to fail');
         const panel = Main.panel;
         panel.add_style_class_name('gnomac-panel');
+        if (themeState.nodes) {
+            // The header of the mock-up: a menu bar as tall as its header, the text on
+            // the same row, the margins of the mock-up.
+            panel.add_style_class_name('gnomac-nodes');
+            this._nodeMetrics();
+            this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._nodeMetrics());
+        }
 
         this._activities = panel.statusArea.activities;
         this._activities?.container.hide();
 
-        this._systemMenu = new SystemMenuButton(this._extension.path,
-            this._settings.get_string('logo-style'), this._settings.get_boolean('menu-icons'));
+        this._systemMenu = new SystemMenuButton(this._extension,
+            this._settings.get_string('logo-style'), this._settings.get_boolean('menu-icons'),
+            (this._extension.metadata?.['version-name'] ?? '').split('.').slice(0, 2).join('.'));
         panel.addToStatusArea('gnomac-system', this._systemMenu, 0, 'left');
-        this._appName = new AppNameButton();
-        panel.addToStatusArea('gnomac-appname', this._appName, 1, 'left');
+        // (A node theme shows no application name: the dock marks the focused one.)
+        if (!themeState.nodes) {
+            this._appName = new AppNameButton();
+            panel.addToStatusArea('gnomac-appname', this._appName, 1, 'left');
+        }
 
         this._moveClock();
 
@@ -211,7 +241,77 @@ export class TopBar {
         this._systemMenu = null;
         this._activities?.container.show();
         this._activities = null;
+        if (this._monitorsId) {
+            Main.layoutManager.disconnect(this._monitorsId);
+            this._monitorsId = 0;
+        }
+        if (this._styleId) {
+            Main.panel.disconnect(this._styleId);
+            this._styleId = 0;
+        }
+        if (this._styleLater) {
+            GLib.source_remove(this._styleLater);
+            this._styleLater = 0;
+        }
+        this._panelStyle = null;
+        Main.panel._leftBox.set_style(null);
+        Main.panel._rightBox.set_style(null);
         Main.panel.remove_style_class_name('gnomac-panel');
+        Main.panel.remove_style_class_name('gnomac-nodes');
+        Main.panel.set_style(null);
+    }
+
+    // The sizes of the node header, scaled like the rest of the composition.
+    _nodeMetrics() {
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (!monitor)
+            return;
+        const k = nodeScale(monitor.width, monitor.height);
+        const side = Math.round(nodeOffset(monitor.width, k) + MOCK.margin * k);
+        this._k = k;
+        this._panelStyle = `height: ${Math.round(HEADER.panel * k)}px;`;
+        Main.panel.set_style(this._panelStyle);
+        // (the panel's own padding is ignored by its layout: the margins go on its two sides)
+        Main.panel._leftBox.set_style(`margin-left: ${side}px;`);
+        Main.panel._rightBox.set_style(`margin-right: ${side}px;`);
+        // The shell clears the menu bar's style at the end of its start-up animation: put ours back.
+        // (Another extension may do the same with ITS style: each answers the other for ever, thousands of times a
+        // second, the main loop never idle, and the start-up or the unlock never finishes. After a few answers
+        // in a second this one gives way.)
+        if (!this._styleId && !this._styleYielded) {
+            this._styleFights = [];
+            this._styleId = Main.panel.connect('notify::style', () => {
+                if (Main.panel.get_style() === this._panelStyle || this._styleLater)
+                    return;
+                const now = GLib.get_monotonic_time();
+                this._styleFights = this._styleFights.filter(t => now - t < 1000000);
+                this._styleFights.push(now);
+                if (this._styleFights.length > 6) {
+                    this._styleYielded = true;
+                    Main.panel.disconnect(this._styleId);
+                    this._styleId = 0;
+                    console.warn('Menu bar style: another extension keeps setting it; the header stops answering it');
+                    Main.notify(themeState.brandName, t('Another extension controls the menu bar style (macos-float-panel?): pause it for the header to be complete',
+                        'Une autre extension impose le style de la barre (macos-float-panel ?) : mets-la en pause pour avoir l’en-tête complet'));
+                    return;
+                }
+                this._styleLater = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                    this._styleLater = 0;
+                    if (this._panelStyle)
+                        Main.panel.set_style(this._panelStyle);
+                    return GLib.SOURCE_REMOVE;
+                });
+            });
+        }
+        this._styleClock();
+    }
+
+    _styleClock() {
+        const k = this._k ?? 1;
+        const px = n => `${(n * k).toFixed(1)}px`;
+        this._clock?.set_style(`font-size: ${px(30)}; letter-spacing: ${px(4)};`);
+        this._date?.set_style(`font-size: ${fontPx(13, k).toFixed(1)}px; letter-spacing: ${px(2)}; min-width: ${px(102)};`);
+        this._seconds?.set_style(`font-size: ${px(18)}; letter-spacing: ${px(2)}; min-width: ${px(102)};`);
     }
 
     // macOS keeps the clock at the far right: "Sat 3 Oct 22:47".
@@ -224,17 +324,48 @@ export class TopBar {
         this._clockParent = container.get_parent();
         this._clockIndex = this._clockParent.get_children().indexOf(container);
         this._clockParent.remove_child(container);
-        Main.panel._rightBox.add_child(container);
+        // A node theme keeps the clock in the notch of its header line: the middle.
+        (themeState.nodes ? Main.panel._centerBox : Main.panel._rightBox).add_child(container);
 
         const original = dateMenu._clockDisplay;
         this._clock = new St.Label({style_class: 'clock gnomac-clock', y_align: Clutter.ActorAlign.CENTER});
+        this._clock.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
         original.get_parent().insert_child_above(this._clock, original);
         original.hide();
+        // The unread dot beside the clock is not on the mock-up: the MSG node says it.
+        if (themeState.nodes && dateMenu._indicator)
+            dateMenu._indicator.opacity = 0;
         this._updateClock();
     }
 
     _updateClock() {
+        if (shellClosing() || !this._clock)
+            return;
         const now = GLib.DateTime.new_now_local();
+        if (themeState.nodes) {
+            // The notch clock: day and date, the time, and the seconds in red (as on the
+            // mock-up), once a second. A label's text and nothing else.
+            this._clock.text = now.format('%H:%M');
+            if (!this._seconds) {
+                // The date on the left of the time, the seconds on its right, with the same
+                // width each side so that the time stays in the middle of the notch.
+                this._date = new St.Label({style_class: 'gnomac-clock-date', y_align: Clutter.ActorAlign.CENTER});
+                this._date.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+                this._clock.get_parent().insert_child_below(this._date, this._clock);
+                this._seconds = new St.Label({style_class: 'gnomac-clock-seconds', y_align: Clutter.ActorAlign.CENTER});
+                this._seconds.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+                this._clock.get_parent().insert_child_above(this._seconds, this._clock);
+                this._styleClock();
+            }
+            this._date.text = now.format('%a %d %b').toUpperCase().replace(/\./g, '');
+            this._seconds.text = now.format(':%S');
+            this._clockTimeout = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
+                this._clockTimeout = 0;
+                this._updateClock();
+                return GLib.SOURCE_REMOVE;
+            });
+            return;
+        }
         this._clock.text = now.format('%a %-d %b  %H:%M');
         // Re-arm on the next minute boundary.
         const delay = 60 - now.get_second();
@@ -246,6 +377,10 @@ export class TopBar {
     }
 
     _restoreClock() {
+        this._seconds?.destroy();
+        this._seconds = null;
+        this._date?.destroy();
+        this._date = null;
         if (this._clockTimeout) {
             GLib.source_remove(this._clockTimeout);
             this._clockTimeout = 0;
@@ -254,6 +389,8 @@ export class TopBar {
             return;
         this._clock.destroy();
         this._clock = null;
+        if (this._dateMenu._indicator)
+            this._dateMenu._indicator.opacity = 255;
         this._dateMenu._clockDisplay.show();
         const container = this._dateMenu.container;
         container.get_parent()?.remove_child(container);
@@ -264,7 +401,7 @@ export class TopBar {
     _addGlass() {
         const panelBox = Main.layoutManager.panelBox;
         this._glass = new GlassSurface({
-            blur: this._settings.get_int('glass-blur'),
+            blur: glassBlur(this._settings),
             glass: {...glassParamsFromSettings(this._settings, 0), refraction: 0, thickness: 1},
         });
         Main.layoutManager.uiGroup.insert_child_below(this._glass, panelBox);

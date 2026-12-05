@@ -57,6 +57,11 @@ export class MenuBarIcons {
         this._networkIds = [];
     }
 
+    // A symbol of the menu bar behind its own switch (preferences > Barre de menus).
+    _shown(key, actor) {
+        return new St.Bin({child: actor, visible: this._extension.getSettings().get_boolean(key), y_align: Clutter.ActorAlign.CENTER});
+    }
+
     _icon(name) {
         return Gio.icon_new_for_string(`${this._path}/icons/sf/${name}.svg`);
     }
@@ -81,7 +86,7 @@ export class MenuBarIcons {
         this._box = new St.BoxLayout({style_class: 'gnomac-sf-box', y_align: Clutter.ActorAlign.CENTER});
 
         this._network = new St.Icon({style_class: 'gnomac-sf-icon', icon_size: 16, visible: false});
-        this._box.add_child(this._network);
+        this._box.add_child(this._shown('menubar-wifi', this._network));
 
         this._battery = new St.BoxLayout({style_class: 'gnomac-sf-battery', visible: false,
             y_align: Clutter.ActorAlign.CENTER});
@@ -99,13 +104,13 @@ export class MenuBarIcons {
         this._battery.add_child(this._batteryLabel);
         this._battery.add_child(this._batteryBody);
         this._battery.add_child(nub);
-        this._box.add_child(this._battery);
+        this._box.add_child(this._shown('menubar-battery', this._battery));
 
         // Focus / Do Not Disturb: the purple moon pill of the video.
         this._focus = new St.Bin({style_class: 'gnomac-sf-pill gnomac-sf-focus', visible: false,
             y_align: Clutter.ActorAlign.CENTER,
             child: new St.Icon({gicon: this._icon('moon'), icon_size: 13})});
-        this._box.add_child(this._focus);
+        this._box.add_child(this._shown('menubar-focus', this._focus));
         this._notifSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
         this._focusId = this._notifSettings.connect('changed::show-banners', () => this._syncFocus());
         this._syncFocus();
@@ -129,11 +134,17 @@ export class MenuBarIcons {
         this._search.connect('destroy', () => (this._search = null));
         const right = Main.panel._rightBox;
         right.insert_child_below(this._search, qs.container);
+        this._search.visible = this._extension.getSettings().get_boolean('menubar-search');
 
         // Keyboard layout as a white badge ("EN"), microphone in use as an
         // orange pill, like the macOS 27 menu bar.
         this._keyboard = Main.panel.statusArea.keyboard;
         this._keyboard?.add_style_class_name('gnomac-kbd');
+        // (its container: GNOME shows and hides the button itself as the layouts change)
+        if (this._keyboard && !this._extension.getSettings().get_boolean('menubar-keyboard')) {
+            this._keyboard.container.hide();
+            this._keyboardHidden = true;
+        }
         qs._volumeInput?.add_style_class_name('gnomac-mic-pill');
 
         this._watchNetwork();
@@ -204,6 +215,10 @@ export class MenuBarIcons {
     }
 
     disable() {
+        if (this._keyboardHidden) {
+            this._keyboardHidden = false;
+            this._keyboard?.container.show();
+        }
         // During shell shutdown the panel boxes die before disable() runs.
         const panelAlive = Main.panel._rightBox && !Main.panel._rightBox.is_destroyed?.() &&
             Main.panel._rightBox.get_stage?.();
