@@ -269,6 +269,7 @@ Dans la palette, on choisit avec la souris, avec les flèches puis Entrée, ou a
 | Pipette | `Super + Alt + C` ou « pipette » dans Spotlight : la couleur sous le pointeur est copiée en `#RRGGBB` |
 | Garder éveillé | Tuile du Centre de contrôle ou « éveillé » dans Spotlight : l'écran ne se met plus en veille |
 | Émojis | Dans Spotlight, `:sourire` ou `emoji feu`, Entrée pour copier |
+| Verre derrière une fenêtre | En option : Liquid Glass derrière les applications au fond translucide (kitty), avec le fond d'écran et les fenêtres qui sont derrière |
 | Clic sur le fond d'écran | En option : montre le bureau, un second clic ramène les fenêtres |
 | Capture | `Impr. écran` : barre de capture façon macOS |
 | Aperçu rapide | `Espace` sur un fichier dans Fichiers (installer `sushi` : `sudo pacman -S sushi`) |

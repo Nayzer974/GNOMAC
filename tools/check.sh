@@ -123,6 +123,7 @@ if command -v node >/dev/null; then
     node tools/test-corners-spec.mjs >/dev/null || fail "tools/test-corners-spec.mjs"
     node tools/test-app-menus.mjs >/dev/null || fail "tools/test-app-menus.mjs"
     node tools/test-emoji.mjs >/dev/null || fail "tools/test-emoji.mjs"
+    node tools/test-window-glass.mjs >/dev/null || fail "tools/test-window-glass.mjs"
     node tools/test-island-logic.mjs | tail -1
 fi
 if [[ "${CHECK_GJS:-1}" == 1 ]] && command -v gjs >/dev/null; then

@@ -513,6 +513,26 @@
       "reachableAs": []
     },
     {
+      "class": "WindowGlass",
+      "file": "extension/gnomac@nayzer974.github.io/modules/windowGlass.js",
+      "setting": "enable-window-glass",
+      "keepAlive": true,
+      "runsWhileLocked": false,
+      "greeterOnly": false,
+      "description": "Liquid Glass behind chosen applications' windows (a terminal with a translucent background, kitty by default): the glass of the user's style (Revo bends what is behind near the edges) sits inside the window actor, under the app's own surface. What it shows is what really lies behind: the wallpaper and the windows below, as live clones.",
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/glass.js",
+        "extension/gnomac@nayzer974.github.io/lib/windowGlassSpec.js"
+      ],
+      "settings": [
+        "window-corner-radius",
+        "window-glass-apps",
+        "window-glass-blur"
+      ],
+      "shortcuts": [],
+      "reachableAs": []
+    },
+    {
       "class": "ColorPicker",
       "file": "extension/gnomac@nayzer974.github.io/modules/colorPicker.js",
       "setting": "enable-color-picker",
@@ -1503,7 +1523,8 @@
         "extension/gnomac@nayzer974.github.io/modules/topbar.js",
         "extension/gnomac@nayzer974.github.io/modules/vibrancy.js",
         "extension/gnomac@nayzer974.github.io/modules/widgets.js",
-        "extension/gnomac@nayzer974.github.io/modules/windowCorners.js"
+        "extension/gnomac@nayzer974.github.io/modules/windowCorners.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowGlass.js"
       ]
     },
     {
@@ -2998,6 +3019,19 @@
       ]
     },
     {
+      "file": "extension/gnomac@nayzer974.github.io/lib/windowGlassSpec.js",
+      "description": "Which windows get glass behind them (modules/windowGlass.js), as plain data (no gi:// import: tools/test-window-glass.mjs runs it with node).",
+      "exports": [
+        "matchesApp"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/windowGlass.js"
+      ]
+    },
+    {
       "file": "extension/gnomac@nayzer974.github.io/lib/windowMotion.js",
       "description": "WindowMotionManager: the one place that moves windows.",
       "exports": [
@@ -3246,6 +3280,40 @@
       "summary": "Radius of the window corners, in pixels",
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/modules/windowCorners.js",
+        "extension/gnomac@nayzer974.github.io/modules/windowGlass.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "enable-window-glass",
+      "group": "enable",
+      "type": "b",
+      "default": "false",
+      "summary": "Liquid Glass behind the windows of chosen applications (they must draw a translucent background)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/extension.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "window-glass-apps",
+      "group": "window",
+      "type": "as",
+      "default": "['kitty']",
+      "summary": "The applications whose windows get glass behind them (application id or WM class)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/windowGlass.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "window-glass-blur",
+      "group": "window",
+      "type": "i",
+      "default": "12",
+      "summary": "Blur of the glass behind those windows: more is easier to read, less shows more of what is behind",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/windowGlass.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]
     },
@@ -5483,6 +5551,10 @@
     {
       "file": "tools/test-weather.js",
       "description": "The \"Weather widget\" setting must stop every request to wttr.in."
+    },
+    {
+      "file": "tools/test-window-glass.mjs",
+      "description": "Which windows get glass behind them (lib/windowGlassSpec.js)."
     },
     {
       "file": "tools/trace_logo.py",

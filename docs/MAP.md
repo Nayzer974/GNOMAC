@@ -53,6 +53,7 @@ Un module = une fonctionnalité visible, avec `enable()` et `disable()`, créé 
 | **HotCorners** | [`hotCorners.js`](../extension/gnomac@nayzer974.github.io/modules/hotCorners.js) | `enable-corners` | ✓ |  |  |
 | **ForceQuit** | [`forceQuit.js`](../extension/gnomac@nayzer974.github.io/modules/forceQuit.js) | `enable-force-quit` | ✓ |  | `force-quit-shortcut` |
 | **WindowCorners** | [`windowCorners.js`](../extension/gnomac@nayzer974.github.io/modules/windowCorners.js) | `enable-window-corners` | ✓ |  |  |
+| **WindowGlass** | [`windowGlass.js`](../extension/gnomac@nayzer974.github.io/modules/windowGlass.js) | `enable-window-glass` | ✓ |  |  |
 | **ColorPicker** | [`colorPicker.js`](../extension/gnomac@nayzer974.github.io/modules/colorPicker.js) | `enable-color-picker` | ✓ |  | `pick-color-shortcut` |
 | **KeepAwake** | [`keepAwake.js`](../extension/gnomac@nayzer974.github.io/modules/keepAwake.js) | `enable-keep-awake` | ✓ |  |  |
 | **DesktopClick** | [`desktopClick.js`](../extension/gnomac@nayzer974.github.io/modules/desktopClick.js) | `desktop-click-reveals` | ✓ |  |  |
@@ -217,6 +218,13 @@ Rounded corners on every window, as revo-shell's desktop has them (Hyprland, 14 
 
 - **Utilise** `glass.js`, `glassTokens.js`, `shaderEffect.js`, `themeState.js`
 - **Réglages lus** `glass-corners`, `window-corner-radius`
+
+#### WindowGlass
+
+Liquid Glass behind chosen applications' windows (a terminal with a translucent background, kitty by default): the glass of the user's style (Revo bends what is behind near the edges) sits inside the window actor, under the app's own surface.
+
+- **Utilise** `glass.js`, `windowGlassSpec.js`
+- **Réglages lus** `window-corner-radius`, `window-glass-apps`, `window-glass-blur`
 
 #### ColorPicker
 
@@ -446,6 +454,7 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`widgetExtras.js`](../extension/gnomac@nayzer974.github.io/lib/widgetExtras.js) |  | More desktop widgets: analog clock, world clocks, day/week/month/year progress, countdown, photo, live CPU/memory graph and a weather forecast. | `widgetNodes.js`, `widgetTypes.js`, `widgets.js` |
 | [`widgetNodes.js`](../extension/gnomac@nayzer974.github.io/lib/widgetNodes.js) |  | The widgets of the node desktop (complete themes with widgets.style = "node"): the machine's state (CORE), the network (NET), the busiest processes (PRC), the disk (DSK)… | `widgetTypes.js`, `widgets.js` |
 | [`widgetTypes.js`](../extension/gnomac@nayzer974.github.io/lib/widgetTypes.js) |  | Desktop widget types. Every type is {id, title, icon, sizes, build(ctx)}: build() receives a context and returns {actor, destroy, update?}. | `widgets.js` |
+| [`windowGlassSpec.js`](../extension/gnomac@nayzer974.github.io/lib/windowGlassSpec.js) | ✓ | Which windows get glass behind them (modules/windowGlass.js), as plain data (no gi:// import: tools/test-window-glass.mjs runs it with node). | `windowGlass.js` |
 | [`windowMotion.js`](../extension/gnomac@nayzer974.github.io/lib/windowMotion.js) |  | WindowMotionManager: the one place that moves windows. | `windowAnimations.js` |
 
 ## Réglages
@@ -463,6 +472,7 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 | `enable-corners` | `b` | `true` | Hot corners: an action when the pointer is pushed into a corner of the screen | `extension.js`, `prefs.js` |
 | `enable-force-quit` | `b` | `true` | The Force Quit Applications window | `extension.js`, `prefs.js` |
 | `enable-window-corners` | `b` | `true` | Round the corners of every window (left to the Rounded Window Corners extension when it is on) | `extension.js`, `prefs.js` |
+| `enable-window-glass` | `b` | `false` | Liquid Glass behind the windows of chosen applications (they must draw a translucent background) | `extension.js`, `prefs.js` |
 | `enable-color-picker` | `b` | `true` | The colour picker | `extension.js`, `prefs.js` |
 | `enable-keep-awake` | `b` | `true` | Keep Awake in the quick settings | `extension.js`, `prefs.js` |
 | `enable-displays` | `b` | `true` | Displays panel (main display, placement, mirror) | `extension.js`, `prefs.js` |
@@ -699,7 +709,9 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 
 | Clé | Type | Défaut | Rôle | Lu dans |
 |---|---|---|---|---|
-| `window-corner-radius` | `i` | `14` | Radius of the window corners, in pixels | `windowCorners.js`, `prefs.js` |
+| `window-corner-radius` | `i` | `14` | Radius of the window corners, in pixels | `windowCorners.js`, `windowGlass.js`, `prefs.js` |
+| `window-glass-apps` | `as` | `['kitty']` | The applications whose windows get glass behind them (application id or WM class) | `windowGlass.js`, `prefs.js` |
+| `window-glass-blur` | `i` | `12` | Blur of the glass behind those windows: more is easier to read, less shows more of what is behind | `windowGlass.js`, `prefs.js` |
 | `window-frames` | `s` | `'all'` | Which windows a node theme frames: none, terminals only, or all windows | `settingsSpec.js`, `windowFrames.js`, `prefs.js` |
 | `window-frames-exclude` | `as` | `[]` | Applications (ids or window classes) that are never framed | `settingsSpec.js`, `windowFrames.js` |
 | `window-path-curve` | `d` | `0.12` | How much the window's path to the dock icon bows (0 = straight line) | `windowMotion.js` |
@@ -849,6 +861,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`test-throttle.mjs`](../tools/test-throttle.mjs) | lib/throttle.js: at most one pass per interval, and enter/leave never dropped. |
 | [`test-visual-compare.py`](../tools/test-visual-compare.py) | Tests of tools/visual/compare.py on pictures made here: nothing needs a shell. |
 | [`test-weather.js`](../tools/test-weather.js) | The "Weather widget" setting must stop every request to wttr.in. |
+| [`test-window-glass.mjs`](../tools/test-window-glass.mjs) | Which windows get glass behind them (lib/windowGlassSpec.js). |
 | [`trace_logo.py`](../tools/trace_logo.py) | Trace a black-on-light logo bitmap into smooth SVG Bezier paths. |
 | [`visual-check.sh`](../tools/visual-check.sh) | The visual check: a real headless shell with this checkout's extension takes the pictures of tools/probes/visual.js and they are compared with the references of tools/visual/ref/… |
 

@@ -126,6 +126,19 @@
       <default>14</default>
       <summary>Radius of the window corners, in pixels</summary>
     </key>
+    <key name="enable-window-glass" type="b">
+      <default>false</default>
+      <summary>Liquid Glass behind the windows of chosen applications (they must draw a translucent background)</summary>
+    </key>
+    <key name="window-glass-apps" type="as">
+      <default>['kitty']</default>
+      <summary>The applications whose windows get glass behind them (application id or WM class)</summary>
+    </key>
+    <key name="window-glass-blur" type="i">
+      <range min="0" max="60"/>
+      <default>12</default>
+      <summary>Blur of the glass behind those windows: more is easier to read, less shows more of what is behind</summary>
+    </key>
     <key name="enable-color-picker" type="b">
       <default>true</default>
       <summary>The colour picker</summary>

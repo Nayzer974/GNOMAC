@@ -47,6 +47,7 @@ import {WallpaperPicker} from './modules/wallpaperPicker.js';
 import {Widgets} from './modules/widgets.js';
 import {WindowAnimations} from './modules/windowAnimations.js';
 import {WindowCorners} from './modules/windowCorners.js';
+import {WindowGlass} from './modules/windowGlass.js';
 import {WindowLayout} from './modules/windowLayout.js';
 import {closeGuide} from './lib/guide.js';
 import {adaptive} from './lib/adaptive.js';
@@ -92,6 +93,7 @@ const MODULES = [
     {key: 'enable-corners', Module: HotCorners, keepAlive: true},
     {key: 'enable-force-quit', Module: ForceQuit, keepAlive: true},
     {key: 'enable-window-corners', Module: WindowCorners, keepAlive: true},
+    {key: 'enable-window-glass', Module: WindowGlass, keepAlive: true},
     {key: 'enable-color-picker', Module: ColorPicker, keepAlive: true},
     {key: 'enable-keep-awake', Module: KeepAwake, keepAlive: true},
     {key: 'desktop-click-reveals', Module: DesktopClick, keepAlive: true},

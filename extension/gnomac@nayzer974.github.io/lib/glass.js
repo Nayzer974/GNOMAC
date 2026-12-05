@@ -709,7 +709,8 @@ export const GlassSurface = GObject.registerClass(
 class GlassSurface extends St.Widget {
     // `adaptiveLocal`: the material also follows the brightness of the part of
     // the wallpaper right behind this surface (see sampleBackdrop()).
-    _init({blur = 30, glass = {}, backdrop = 'wallpaper', adaptiveLocal = false} = {}) {
+    // `source`: an actor of the caller's own to show behind, laid out in stage coordinates (modules/windowGlass.js).
+    _init({blur = 30, glass = {}, backdrop = 'wallpaper', adaptiveLocal = false, source = null} = {}) {
         super._init({clip_to_allocation: true, reactive: false});
         blur = Math.min(blur, glass.blurMax ?? Infinity);
         this._baseBlur = blur;
@@ -733,7 +734,10 @@ class GlassSurface extends St.Widget {
         this._wrapper.add_effect(this._blur);
         this.add_child(this._wrapper);
 
-        if (backdrop === 'windows') {
+        if (source) {
+            this._source = source;
+            this._sourceOrigin = [0, 0];
+        } else if (backdrop === 'windows') {
             this._source = new Clutter.Clone({source: global.window_group, reactive: false});
             this._sourceOrigin = [0, 0];
         } else {

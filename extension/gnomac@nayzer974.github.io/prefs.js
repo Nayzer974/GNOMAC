@@ -143,6 +143,14 @@ export default class GnomacPreferences extends ExtensionPreferences {
         doubleClick.connect('notify::selected', () => wm.set_string('action-double-click-titlebar', actions[doubleClick.selected][0]));
         desktop.add(doubleClick);
 
+        const behind = group('Verre derrière les fenêtres', 'Pour une application au fond translucide (kitty : background_opacity). Désactivez le flou d’une autre extension pour la même fenêtre.');
+        toggle(behind, 'enable-window-glass', 'Liquid Glass derrière ces fenêtres', 'Le style de verre choisi plus haut ; « Revo » courbe ce qui est derrière les bords');
+        const apps = new Adw.EntryRow({title: 'Applications (séparées par des virgules)', text: settings.get_strv('window-glass-apps').join(', ')});
+        apps.connect('apply', () => settings.set_strv('window-glass-apps', apps.text.split(',').map(a => a.trim()).filter(Boolean)));
+        apps.show_apply_button = true;
+        behind.add(apps);
+        spin(behind, 'window-glass-blur', 'Flou derrière la fenêtre', 0, 60, 1);
+
         const dock = group('Dock');
         toggle(dock, 'dock-auto-size', 'Taille automatique', 'Suit la hauteur de l’écran : le dock garde ses proportions si la résolution change');
         spin(dock, 'dock-size-scale', 'Taille (multiplicateur)', 0.5, 2.0, 0.05, 2);
