@@ -37,6 +37,8 @@ const BOUNCE_PERIOD = 0.6; // seconds per hop
 const BOUNCE_TIMEOUT = 8; // give up bouncing after this many seconds
 const FLOAT_MARGIN = 8;
 const LENS_RISE = 5; // px the glass swells above the plate under the pointer
+const HIDE_DELAY = 450; // ms the pointer may stay away before an auto-hidden dock goes down
+const EDGE = 2; // px: the strip along the bottom of the screen that brings an auto-hidden dock back
 
 // How strongly an icon is magnified, 0..1, by its distance from the pointer in
 // icon slots (gaussian). Neighbours follow smoothly; the farther, the calmer.
@@ -70,8 +72,8 @@ function applyIconStyle(icon, style) {
 
 const DockItem = GObject.registerClass(
 class DockItem extends St.Widget {
-    // kind: 'app', 'apps' (Launchpad), 'downloads' or 'trash'.
-    _init(dock, app, kind = 'app') {
+    // kind: 'app', 'apps' (Launchpad), 'downloads', 'trash' or 'window' (a minimised window, shown as a thumbnail).
+    _init(dock, app, kind = 'app', window = null) {
         super._init({
             style_class: 'gnomac-dock-item',
             reactive: true,
@@ -79,6 +81,7 @@ class DockItem extends St.Widget {
         });
         this.dock = dock;
         this.app = app;
+        this.window = window;
         this.kind = app ? 'app' : kind;
         this.lift = 0;
         this.bounceStart = -1;
@@ -88,8 +91,11 @@ class DockItem extends St.Widget {
 
         // A complete theme can draw its own icon for this role (DATAVAULT, the
         // grid, the bin…): a picture of its folder, shown as it is.
-        const themed = themeState.palette ? themeState.iconFile(this.role) : null;
-        if (themed && GLib.file_test(themed, GLib.FileTest.IS_REGULAR)) {
+        const themed = themeState.palette && !window ? themeState.iconFile(this.role) : null;
+        if (window) {
+            this.icon = dock.makeThumbnail(window);
+            this.themedIcon = true;
+        } else if (themed && GLib.file_test(themed, GLib.FileTest.IS_REGULAR)) {
             this.icon = new St.Icon({gicon: new Gio.FileIcon({file: Gio.File.new_for_path(themed)}), icon_size: dock.renderSize});
             this.themedIcon = true;
         } else if (app) {
@@ -162,6 +168,8 @@ class DockItem extends St.Widget {
     }
 
     get name() {
+        if (this.window)
+            return this.window.get_title() || Shell.WindowTracker.get_default().get_window_app(this.window)?.get_name() || '';
         if (this.app)
             return this.app.get_name();
         return {
@@ -373,6 +381,11 @@ class DockItem extends St.Widget {
         }
         if (Main.overview.visible && this.kind !== 'apps')
             Main.overview.hide();
+        if (this.kind === 'window') {
+            if (button === Clutter.BUTTON_PRIMARY)
+                this.dock.restoreWindow(this.window);
+            return Clutter.EVENT_STOP;
+        }
         if (this.kind === 'apps') {
             this.dock.openLaunchpad();
             return Clutter.EVENT_STOP;
@@ -419,6 +432,9 @@ export class Dock {
         this._hoveredItem = null;
         this._ticking = false;
         this._tick = dt => this._onTick(dt);
+        this._hideId = 0;
+        this._edge = null;
+        this._edgeHover = false;
     }
 
     enable() {
@@ -452,7 +468,19 @@ export class Dock {
             this._float = Math.round(36 * k);
         }
         this._radius = Math.round(this._glassHeight * 0.42);
+        // Auto-hide (revo-shell, macOS): the dock goes down out of the screen and comes back when the pointer
+        // reaches the bottom edge. A deck of a node theme stays where it is.
+        this.autohide = s.get_boolean('dock-autohide') && !themeState.nodes;
 
+        // 0 = shown, 1 = hidden below the edge
+        this._slide = new Spring({
+            stiffness: s.get_double('spring-stiffness'),
+            damping: s.get_double('spring-damping'),
+        });
+        if (this.autohide) {
+            this._slide.snap(1);
+            this._slide.setTarget(1);
+        }
         this._hover = new Spring({
             stiffness: s.get_double('spring-stiffness'),
             damping: s.get_double('spring-damping'),
@@ -509,7 +537,17 @@ export class Dock {
             trackFullscreen: true,
         });
 
-        if (s.get_boolean('dock-reserve-space')) {
+        if (this.autohide) {
+            this._edge = new St.Widget({name: 'gnomacDockEdge', reactive: true, track_hover: true});
+            this._edge.connect('notify::hover', () => {
+                this._edgeHover = this._edge.hover;
+                this._syncHide();
+            });
+            Main.layoutManager.addChrome(this._edge, {affectsStruts: false, trackFullscreen: true});
+        }
+
+        // (an auto-hidden dock reserves no room: the windows use the whole screen)
+        if (s.get_boolean('dock-reserve-space') && !this.autohide) {
             this._strut = new St.Widget({reactive: false});
             Main.layoutManager.addChrome(this._strut, {
                 affectsStruts: true,
@@ -537,6 +575,8 @@ export class Dock {
                 this._relayout();
         });
         this._connect(global.display, 'window-created', () => this._queuePublish());
+        for (const signal of ['minimize', 'unminimize', 'destroy'])
+            this._connect(global.window_manager, signal, () => this._queueWindowRebuild());
         // GNOME's dash would be a second dock in the overview.
         // Hidden with opacity, never with hide()/show():
         // toggling its visibility made GNOME rebuild its icons, leaving a
@@ -581,6 +621,19 @@ export class Dock {
 
     disable() {
         getTicker().remove(this._tick);
+        if (this._hideId) {
+            GLib.source_remove(this._hideId);
+            this._hideId = 0;
+        }
+        if (this._windowsLater) {
+            GLib.source_remove(this._windowsLater);
+            this._windowsLater = 0;
+        }
+        if (this._edge) {
+            Main.layoutManager.removeChrome(this._edge);
+            this._edge.destroy();
+            this._edge = null;
+        }
         this._unwatchNotifications();
         for (const puff of [...(this._poofs ?? [])])
             puff.destroy();
@@ -647,7 +700,7 @@ export class Dock {
 
     _rebuild() {
         const {favorites, running} = this._wantedApps();
-        const previous = new Map(this._items.map(i => [i.app ? i.app.get_id() : `@${i.kind}`, i]));
+        const previous = new Map(this._items.map(i => [i.window ? `#${i.window.get_stable_sequence()}` : (i.app ? i.app.get_id() : `@${i.kind}`), i]));
         const special = kind => {
             const item = previous.get(`@${kind}`) ?? this._addItem(null, kind);
             previous.delete(`@${kind}`);
@@ -666,6 +719,15 @@ export class Dock {
         for (const app of running)
             items.push(take(app));
         groups.push(items.length);
+        // Minimised windows, as thumbnails after their own separator (macOS), when the setting asks for them.
+        for (const window of this._minimizedWindows()) {
+            const key = `#${window.get_stable_sequence()}`;
+            const item = previous.get(key) ?? this._addItem(null, 'window', window);
+            previous.delete(key);
+            items.push(item);
+        }
+        if (items.length > groups.at(-1))
+            groups.push(items.length);
         // macOS keeps Downloads and the Trash after the last separator.
         items.push(special('apps'));
         items.push(special('downloads'));
@@ -709,10 +771,63 @@ export class Dock {
         });
     }
 
-    _addItem(app, kind = 'app') {
-        const item = new DockItem(this, app, kind);
+    _addItem(app, kind = 'app', window = null) {
+        const item = new DockItem(this, app, kind, window);
         this.actor.add_child(item);
         return item;
+    }
+
+    // The windows that are minimised, in the order they were stacked, when the dock shows them.
+    _minimizedWindows() {
+        if (!this._settings.get_boolean('dock-minimized') || themeState.nodes)
+            return [];
+        return global.get_window_actors().map(actor => actor.meta_window)
+            .filter(window => window && window.minimized && !window.skip_taskbar && window.get_window_type() === Meta.WindowType.NORMAL);
+    }
+
+    // What a minimised window looks like in the dock: its picture (the frame without the shadows) above the icon of
+    // its application, as macOS shows it.
+    makeThumbnail(window) {
+        const size = this.renderSize;
+        const box = new St.Widget({style_class: 'gnomac-dock-window', width: size, height: size});
+        const actor = window.get_compositor_private();
+        if (actor) {
+            const frame = window.get_frame_rect();
+            const buffer = window.get_buffer_rect();
+            const k = Math.min(size / Math.max(1, frame.width), (size * 0.78) / Math.max(1, frame.height));
+            const fx = frame.x - buffer.x;
+            const fy = frame.y - buffer.y;
+            const clone = new Clutter.Clone({source: actor});
+            clone.set_clip(fx, fy, frame.width, frame.height);
+            clone.set_scale(k, k);
+            clone.set_position(Math.round((size - frame.width * k) / 2 - fx * k), Math.round(size * 0.08 - fy * k));
+            box.add_child(clone);
+        }
+        const app = Shell.WindowTracker.get_default().get_window_app(window);
+        if (app) {
+            const badge = app.create_icon_texture(Math.round(size * 0.42));
+            badge.set_position(Math.round(size * 0.58), Math.round(size * 0.58));
+            box.add_child(badge);
+        }
+        return box;
+    }
+
+    restoreWindow(window) {
+        if (!window)
+            return;
+        window.unminimize();
+        Main.activateWindow(window);
+    }
+
+    _queueWindowRebuild() {
+        if (this._windowsLater || !this._settings.get_boolean('dock-minimized'))
+            return;
+        this._windowsLater = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._windowsLater = 0;
+            if (this.actor)
+                this._rebuild();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     // The lens: a pill under the pointer, rising LENS_RISE px above the plate,
@@ -779,8 +894,14 @@ export class Dock {
         const height = this._float + this._glassHeight + headroom;
 
         const x = Math.round(center - width / 2);
-        const y = monitor.y + monitor.height - height;
+        // Slid down below the bottom edge by `slide` of its height (and the float, so the glass leaves the screen).
+        const slide = Math.min(1, Math.max(0, this._slide.value));
+        const y = monitor.y + monitor.height - height + Math.round(slide * (height + FLOAT_MARGIN));
         this.actor.set_position(x, y);
+        if (this._edge) {
+            this._edge.set_position(monitor.x, monitor.y + monitor.height - EDGE);
+            this._edge.set_size(monitor.width, EDGE);
+        }
         this.actor.set_size(Math.round(width), height);
 
         const glassY = height - this._float - this._glassHeight;
@@ -857,7 +978,38 @@ export class Dock {
         this._kick();
     }
 
+    // Auto-hide: shown while the pointer is on the dock or on the edge strip, while a menu is open or an icon is
+    // dragged; it goes down once it has been away for a moment.
+    _syncHide() {
+        if (!this.autohide || !this.actor)
+            return;
+        const wanted = this._edgeHover || this.actor.hover || this._dragItem || this._menuManager?.activeMenu;
+        if (wanted) {
+            if (this._hideId) {
+                GLib.source_remove(this._hideId);
+                this._hideId = 0;
+            }
+            this._slide.setTarget(0);
+            this._kick();
+        } else if (!this._hideId) {
+            this._hideId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, HIDE_DELAY, () => {
+                this._hideId = 0;
+                if (!this.actor)
+                    return GLib.SOURCE_REMOVE;
+                const stillWanted = this._edgeHover || this.actor.hover || this._dragItem || this._menuManager?.activeMenu;
+                if (stillWanted) {
+                    this._syncHide();
+                } else {
+                    this._slide.setTarget(1);
+                    this._kick();
+                }
+                return GLib.SOURCE_REMOVE;
+            });
+        }
+    }
+
     _onDockHover() {
+        this._syncHide();
         if (this.actor.hover) {
             this._expanded = true;
             this._hover.setTarget(1);
@@ -1064,6 +1216,7 @@ export class Dock {
         if (!this.actor)
             return false;
         this._hover.step(dt);
+        this._slide.step(dt);
         let bouncing = false;
         for (const item of this._items)
             bouncing = this._updateBounce(item) || bouncing;
@@ -1077,7 +1230,7 @@ export class Dock {
 
         this._relayout();
 
-        const active = bouncing || !this._hover.settled;
+        const active = bouncing || !this._hover.settled || !this._slide.settled;
         if (!active) {
             this._ticking = false;
             this._publishSoon();
@@ -1147,6 +1300,7 @@ export class Dock {
     onDragBegin(item) {
         this._dragItem = item;
         this._tooltip.opacity = 0;
+        this._syncHide();
         this._relayout();
     }
 
@@ -1158,6 +1312,7 @@ export class Dock {
             this._lastDragY < glassTop - this.base * 1.5;
         this._dragItem = null;
         this._dropIndex = -1;
+        this._syncHide();
         // Dragging a pinned app off the dock unpins it (macOS "Remove").
         if (!accepted && wasFavorite && draggedAway) {
             AppFavorites.getAppFavorites().removeFavorite(item.app.get_id());
@@ -1230,6 +1385,9 @@ export class Dock {
             add(t('Open', 'Ouvrir'), () => openTrash());
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
             add(t('Empty Trash…', 'Vider la Corbeille…'), () => confirmEmptyTrash());
+        } else if (item.kind === 'window') {
+            add(t('Show', 'Afficher'), () => this.restoreWindow(item.window));
+            add(t('Close', 'Fermer'), () => item.window.delete(global.get_current_time()));
         } else if (item.kind === 'downloads') {
             add(t('Open Downloads', 'Ouvrir Téléchargements'), () => {
                 const uri = Gio.File.new_for_path(downloadsDir()).get_uri();
@@ -1249,6 +1407,7 @@ export class Dock {
                     return;
                 Main.uiGroup.add_child(item.menu.actor);
                 this._menuManager.addMenu(item.menu);
+                item.menu.connect('open-state-changed', () => this._syncHide());
             }
             this._tooltip.opacity = 0;
             item.menu.open(BoxPointer.PopupAnimation.FULL);
@@ -1262,6 +1421,7 @@ export class Dock {
             item.menu.setApp(item.app);
             Main.uiGroup.add_child(item.menu.actor);
             this._menuManager.addMenu(item.menu);
+            item.menu.connect('open-state-changed', () => this._syncHide());
         }
         this._tooltip.opacity = 0;
         item.menu.open(BoxPointer.PopupAnimation.FULL);

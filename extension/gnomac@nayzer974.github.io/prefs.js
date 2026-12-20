@@ -155,6 +155,8 @@ export default class GnomacPreferences extends ExtensionPreferences {
         toggle(dock, 'dock-auto-size', 'Taille automatique', 'Suit la hauteur de l’écran : le dock garde ses proportions si la résolution change');
         spin(dock, 'dock-size-scale', 'Taille (multiplicateur)', 0.5, 2.0, 0.05, 2);
         spin(dock, 'dock-icon-size', 'Taille des icônes (mode manuel, px)', 24, 128, 2);
+        toggle(dock, 'dock-minimized', 'Fenêtres réduites', 'Une miniature de chaque fenêtre réduite, à droite des applications ; un clic la ramène');
+        toggle(dock, 'dock-autohide', 'Masquage automatique', 'Le dock descend sous l’écran et revient au bord du bas ; il ne réserve plus de place aux fenêtres');
         toggle(dock, 'dock-magnification', 'Agrandissement');
         spin(dock, 'dock-max-scale', 'Agrandissement maximal', 1.0, 3.0, 0.05, 2);
         toggle(dock, 'dock-reserve-space', 'Réserver l\'espace', 'Les fenêtres maximisées s\'arrêtent au-dessus du dock');

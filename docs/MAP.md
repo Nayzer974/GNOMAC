@@ -149,7 +149,7 @@ A menu bar on every screen but the primary one, as on macOS: the focused app's n
 macOS-style dock: floating Liquid Glass pane, gaussian magnification that pushes neighbours apart (like the real dock, unlike a plain scale), launch bounce, running dots, tooltips and the stock GNOME app context menu.
 
 - **Utilise** `animationTimeline.js`, `glass.js`, `glassContainer.js`, `hudFrame.js`, `hudText.js`, `i18n.js`, `motionTokens.js`, `nodeMetrics.js`, `spring.js`, `themeState.js`, `ui.js`
-- **Réglages lus** `dock-badges`, `dock-click-minimize`, `dock-icon-style`, `dock-magnification`, `dock-max-scale`, `dock-reserve-space`, `dock-show-running`, `glass-adaptive`, `spring-damping`, `spring-stiffness`, `window-gap`
+- **Réglages lus** `dock-autohide`, `dock-badges`, `dock-click-minimize`, `dock-icon-style`, `dock-magnification`, `dock-max-scale`, `dock-minimized`, `dock-reserve-space`, `dock-show-running`, `glass-adaptive`, `spring-damping`, `spring-stiffness`, `window-gap`
 
 #### SecondaryDock
 
@@ -552,6 +552,8 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 | `dock-icon-size` | `i` | `48` | Dock icon size in pixels | `settingsSpec.js`, `ui.js`, `prefs.js` |
 | `dock-magnification` | `b` | `true` | Magnify dock icons under the pointer | `settingsSpec.js`, `themeEngine.js`, `dock.js`, `prefs.js` |
 | `dock-max-scale` | `d` | `1.75` | Maximum magnification factor | `dock.js`, `prefs.js` |
+| `dock-autohide` | `b` | `false` | Hide the dock below the screen edge; it comes back when the pointer reaches the bottom edge (it then reserves no room) | `dock.js`, `prefs.js` |
+| `dock-minimized` | `b` | `false` | Show minimised windows in the dock as thumbnails, after the running applications | `dock.js`, `prefs.js` |
 | `dock-reserve-space` | `b` | `true` | Keep maximized windows above the dock | `settingsSpec.js`, `dock.js`, `prefs.js` |
 | `dock-icon-style` | `s` | `'default'` | Dock icon style (macOS Tahoe icon and widget styles) | `settingsSpec.js`, `themeEngine.js`, `appearance.js`, `dock.js` … |
 | `dock-show-running` | `b` | `true` | Show a dot under running apps | `settingsSpec.js`, `themeEngine.js`, `dock.js`, `prefs.js` |

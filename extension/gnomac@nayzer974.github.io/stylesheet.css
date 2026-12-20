@@ -2704,3 +2704,10 @@
 .gnomac-notifications-node .notification-banner .message-close-button, .gnomac-notifications-node .notification-banner .notification-button { border-radius: 0; background-color: #060708; color: #e8e5df; border: none; }
 .gnomac-notifications-node .notification-banner .message-icon, .gnomac-notifications-node .notification-banner .message-media-control { color: #060708; }
 .gnomac-notifications-node .notification-banner .message-source-icon, .gnomac-notifications-node .notification-banner .message-source-title, .gnomac-notifications-node .notification-banner .message-expand-button { color: #060708; }
+
+/* A minimised window in the dock: its picture inside a thin edge. */
+.gnomac-dock-window {
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.18);
+}

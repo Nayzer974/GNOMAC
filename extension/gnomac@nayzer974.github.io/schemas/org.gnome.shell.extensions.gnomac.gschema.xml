@@ -937,6 +937,14 @@
       <default>1.75</default>
       <summary>Maximum magnification factor</summary>
     </key>
+    <key name="dock-autohide" type="b">
+      <default>false</default>
+      <summary>Hide the dock below the screen edge; it comes back when the pointer reaches the bottom edge (it then reserves no room)</summary>
+    </key>
+    <key name="dock-minimized" type="b">
+      <default>false</default>
+      <summary>Show minimised windows in the dock as thumbnails, after the running applications</summary>
+    </key>
     <key name="dock-reserve-space" type="b">
       <default>true</default>
       <summary>Keep maximized windows above the dock</summary>
