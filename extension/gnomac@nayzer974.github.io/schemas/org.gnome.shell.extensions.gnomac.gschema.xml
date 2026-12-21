@@ -937,6 +937,15 @@
       <default>1.75</default>
       <summary>Maximum magnification factor</summary>
     </key>
+    <key name="dock-position" type="s">
+      <choices>
+        <choice value="bottom"/>
+        <choice value="left"/>
+        <choice value="right"/>
+      </choices>
+      <default>'bottom'</default>
+      <summary>Where the dock stands: bottom, left or right of the screen (a complete theme keeps its deck at the bottom)</summary>
+    </key>
     <key name="dock-autohide" type="b">
       <default>false</default>
       <summary>Hide the dock below the screen edge; it comes back when the pointer reaches the bottom edge (it then reserves no room)</summary>

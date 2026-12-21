@@ -1,5 +1,22 @@
 [
   {
+    "id": 8,
+    "title": [
+      "GNOMAC · a dock that moves, screens that come back",
+      "GNOMAC · un dock qui bouge, des écrans qui reviennent"
+    ],
+    "features": [
+      [
+        "The dock can stand on the left or the right of the screen (Preferences › Dock › Position), with auto-hide, thumbnails of minimised windows, and menus that open beside the icons",
+        "Le dock peut se placer à gauche ou à droite de l’écran (Préférences › Dock › Position), avec masquage automatique, miniatures des fenêtres réduites, et des menus qui s’ouvrent à côté des icônes"
+      ],
+      [
+        "After a display is unplugged, the screen that is left becomes the main display again by itself",
+        "Après le débranchement d’un écran, l’écran qui reste redevient tout seul l’écran principal"
+      ]
+    ]
+  },
+  {
     "id": 7,
     "title": [
       "GNOMAC · glass, corners and tools",

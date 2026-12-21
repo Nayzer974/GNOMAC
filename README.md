@@ -261,7 +261,7 @@ Dans la palette, on choisit avec la souris, avec les flèches puis Entrée, ou a
 | Dock | Clic droit pour les options ; glisser un fichier sur une icône pour l'ouvrir avec cette app |
 | Encoche | Survol : tableau de bord (accueil, système, actions, presse-papiers, minuteur, étagère) |
 | Fonds d'écran | `Super + W` : carrousel et transition en cercle |
-| Écrans | `Super + Ctrl + D` : écran principal, placement (gauche, droite, haut, bas), miroir, un seul écran ; s'ouvre sur tous les écrans à la fois |
+| Écrans | `Super + Ctrl + D` : écran principal, placement (gauche, droite, haut, bas), miroir, un seul écran ; s'ouvre sur tous les écrans à la fois ; quand un écran est débranché, celui qui reste redevient seul l'écran principal (remis en ordre automatiquement) |
 | Thème complet | `Super + Ctrl + N` : active ou coupe le thème complet choisi (retour au thème de base) ; aussi dans Spotlight (« thème ») et les préférences |
 | Forcer à quitter | `Super + Alt + Échap` ou menu pomme : choisir une application qui ne répond plus, confirmer |
 | Menus d'app | Spotify, navigateurs, Fichiers, terminaux, VS Code, Sublime Text, Kate, VLC, LibreOffice (Writer, Calc, Impress), GIMP, Krita, Inkscape, Dolphin, Discord, Telegram |
@@ -270,7 +270,7 @@ Dans la palette, on choisit avec la souris, avec les flèches puis Entrée, ou a
 | Garder éveillé | Tuile du Centre de contrôle ou « éveillé » dans Spotlight : l'écran ne se met plus en veille |
 | Émojis | Dans Spotlight, `:sourire` ou `emoji feu`, Entrée pour copier |
 | Verre derrière une fenêtre | En option : Liquid Glass derrière les applications au fond translucide (kitty), avec le fond d'écran et les fenêtres qui sont derrière |
-| Dock de Revo | En option (préférences › Dock) : **masquage automatique** (le dock descend sous l'écran et revient au bord du bas, sans réserver de place) et **fenêtres réduites** en miniatures, après les applications ; un clic les ramène, le menu les ferme |
+| Dock de Revo | En option (préférences › Dock) : **masquage automatique** (le dock sort de l'écran et revient au bord, sans réserver de place), **position** en bas, à gauche ou à droite (un thème complet garde son dock en bas) et **fenêtres réduites** en miniatures, après les applications ; un clic les ramène, le menu les ferme |
 | Clic sur le fond d'écran | En option : montre le bureau, un second clic ramène les fenêtres |
 | Capture | `Impr. écran` : barre de capture façon macOS |
 | Aperçu rapide | `Espace` sur un fichier dans Fichiers (installer `sushi` : `sudo pacman -S sushi`) |

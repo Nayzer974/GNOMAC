@@ -157,5 +157,20 @@ check('"use only" is offered for each display', offered.includes('Use “Built-i
 offered = labels(availableActions(one, say));
 check('"use only" is not offered for the single display that is on', !offered.includes('Use “Built-in display” Only') && offered.includes('Use “Dell U2723QE” Only'), JSON.stringify(offered));
 
+// After a display is unplugged the laptop panel that remains must be the main display, at the origin.
+const lonely = (x, y, primary) => parseState([14, [laptop],
+    [placed('eDP-1', x, y, 2, primary)], {}]).displays;
+plan = planLayout(lonely(1920, 0, false), 'repair');
+check('repair: a lone display that is not the main one becomes it, at the origin', plan.logical?.length === 1 && plan.logical[0].primary &&
+    plan.logical[0].x === 0 && plan.logical[0].y === 0 && plan.logical[0].monitors[0].connector === 'eDP-1', JSON.stringify(plan));
+check('repair: a lone display already in order is left alone', planLayout(lonely(0, 0, true), 'repair').error !== undefined);
+plan = planLayout(parseState([15, [laptop], [], {}]).displays, 'repair');
+check('repair: every display off, the laptop panel comes back', plan.logical?.length === 1 && plan.logical[0].monitors[0].connector === 'eDP-1' && plan.logical[0].primary, JSON.stringify(plan));
+plan = planLayout(parseState([16, [laptop, external],
+    [placed('eDP-1', 0, 0, 2, false), placed('DP-2', 1440, 0, 1, false)], {}]).displays, 'repair');
+check('repair: two displays and no main one: the first becomes it, places kept', plan.logical?.length === 2 &&
+    plan.logical.filter(l => l.primary).length === 1 && plan.logical.find(l => l.primary).x === 0 && plan.logical.find(l => l.x === 1440), JSON.stringify(plan));
+check('repair: a healthy pair is left alone', planLayout(d, 'repair').error !== undefined);
+
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nall display layout checks passed');
 process.exit(failed ? 1 : 0);

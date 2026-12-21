@@ -202,6 +202,26 @@ export function planLayout(displays, action, connector = null, options = {}) {
         const top = Math.min(...moved.map(d => d.y));
         return {logical: moved.map(d => entry(d, d.x - left, d.y - top, d.connector === primary))};
     }
+    case 'repair': {
+        // After a display is unplugged: what is left must be a usable layout. Nothing on at all, then the laptop
+        // panel (or the first display); a lone display goes back to the origin as the main one; several displays
+        // with no main one get the first as main. Anything healthy is left alone.
+        if (!displays.length)
+            return {error: 'no display'};
+        if (!enabled.length) {
+            const back = builtinDisplay(displays) ?? displays[0];
+            return {logical: [entry({...back, mode: back.preferredMode || back.mode, scale: 1, transform: 0}, 0, 0, true)]};
+        }
+        if (enabled.length === 1) {
+            const [only] = enabled;
+            if (only.primary && only.x === 0 && only.y === 0)
+                return {error: 'nothing to repair'};
+            return {logical: [entry(only, 0, 0, true)]};
+        }
+        if (enabled.some(d => d.primary))
+            return {error: 'nothing to repair'};
+        return {logical: enabled.map(d => entry(d, d.x, d.y, d.connector === enabled[0].connector))};
+    }
     case 'extend': {
         if (enabled.length < 2 && displays.length < 2)
             return {error: 'there is only one display'};

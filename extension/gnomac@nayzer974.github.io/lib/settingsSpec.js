@@ -94,6 +94,7 @@ export const TABS = [
     {id: 'dock', label: 'DOCK', rows: [
         section('DOCK PRINCIPAL'),
         toggle('DOCK ACTIF', 'enable-dock'),
+        select('POSITION', 'dock-position', 's', [['bottom', 'EN BAS'], ['left', 'À GAUCHE'], ['right', 'À DROITE']]),
         toggle('TAILLE AUTOMATIQUE', 'dock-auto-size'),
         select('TAILLE DES ICÔNES', 'dock-icon-size', 'i', [[32, '32 PX'], [40, '40 PX'], [48, '48 PX'], [56, '56 PX'], [64, '64 PX']]),
         toggle('LOUPE AU SURVOL', 'dock-magnification'),

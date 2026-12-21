@@ -278,6 +278,7 @@
         "dock-magnification",
         "dock-max-scale",
         "dock-minimized",
+        "dock-position",
         "dock-reserve-space",
         "dock-show-running",
         "glass-adaptive",
@@ -2401,6 +2402,7 @@
         "dock-icon-size",
         "dock-icon-style",
         "dock-magnification",
+        "dock-position",
         "dock-reserve-space",
         "dock-show-running",
         "enable-app-menus",
@@ -5116,6 +5118,18 @@
       "default": "1.75",
       "summary": "Maximum magnification factor",
       "usedIn": [
+        "extension/gnomac@nayzer974.github.io/modules/dock.js",
+        "extension/gnomac@nayzer974.github.io/prefs.js"
+      ]
+    },
+    {
+      "name": "dock-position",
+      "group": "dock",
+      "type": "s",
+      "default": "'bottom'",
+      "summary": "Where the dock stands: bottom, left or right of the screen (a complete theme keeps its deck at the bottom)",
+      "usedIn": [
+        "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/modules/dock.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
       ]

@@ -28,6 +28,7 @@ const SHORTCUT_KEY = 'displays-shortcut';
 const MAP_WIDTH = 400;
 const MAP_HEIGHT = 160;
 const MAP_PADDING = 14;
+const REPAIR_DELAY = 1500; // ms after the last change of displays before the layout is checked
 
 export class Displays {
     constructor(extension) {
@@ -38,6 +39,8 @@ export class Displays {
         this._selected = null;
         this._opening = 0;
         this._idleId = 0;
+        this._repairId = 0;
+        this._repairs = [];
     }
 
     enable() {
@@ -49,6 +52,36 @@ export class Displays {
         this._monitorsId = Main.layoutManager.connect('monitors-changed', () => {
             if (this._root)
                 displayInfo.refresh(() => this._rebuild());
+            this._queueRepair();
+        });
+    }
+
+    // A display was plugged or unplugged: once the system has settled, check that what is left is usable (the
+    // remaining screen is the main display, at the origin) and put it right if it is not. A layout that Mutter
+    // keeps undoing is not fought more than a few times.
+    _queueRepair() {
+        if (this._repairId)
+            GLib.source_remove(this._repairId);
+        this._repairId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, REPAIR_DELAY, () => {
+            this._repairId = 0;
+            const now = GLib.get_monotonic_time();
+            this._repairs = (this._repairs ?? []).filter(at => now - at < 60e6);
+            if (this._repairs.length >= 3)
+                return GLib.SOURCE_REMOVE;
+            displayInfo.refresh(() => {
+                const shown = displayInfo.state?.displays ?? [];
+                if (!shown.length || !this._monitorsId)
+                    return;
+                const plan = planLayout(shown, 'repair');
+                if (plan.error)
+                    return;
+                // Only an unhealthy layout is worth a line in the journal: what was found, then what was done.
+                console.log(`GNOMAC displays: found ${shown.map(d => `${d.connector}${d.enabled ? ` ${d.x},${d.y}` : ' off'}${d.primary ? ' main' : ''}`).join(' | ')}`);
+                this._repairs.push(now);
+                displayInfo.apply('repair').then(() => console.log('GNOMAC displays: layout repaired'))
+                    .catch(e => console.log(`GNOMAC displays: repair failed: ${e.message}`));
+            });
+            return GLib.SOURCE_REMOVE;
         });
     }
 
@@ -57,6 +90,10 @@ export class Displays {
         if (this._monitorsId) {
             Main.layoutManager.disconnect(this._monitorsId);
             this._monitorsId = 0;
+        }
+        if (this._repairId) {
+            GLib.source_remove(this._repairId);
+            this._repairId = 0;
         }
         this.close();
         if (this._extension.displays === this)

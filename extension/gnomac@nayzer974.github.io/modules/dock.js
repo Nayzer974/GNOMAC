@@ -112,7 +112,9 @@ class DockItem extends St.Widget {
                 style_class: this.kind === 'apps' ? 'gnomac-dock-apps-icon' : 'gnomac-dock-special-icon',
             });
         }
-        this.icon.set_pivot_point(0.5, 1.0);
+        // The icon grows away from the edge it stands on: from its bottom at the bottom of the screen, from its
+        // left or right side in a dock at the side.
+        this.icon.set_pivot_point(...{bottom: [0.5, 1.0], left: [0.0, 0.5], right: [1.0, 0.5]}[dock.side]);
         if (!this.themedIcon)
             applyIconStyle(this.icon, dock.iconStyle);
         this.add_child(this.icon);
@@ -334,6 +336,40 @@ class DockItem extends St.Widget {
         this._placeBadge(width, iconBottom, size, s);
     }
 
+    // The same as place() for a dock at the left or right of the screen: the slot is `width` wide and `height` tall
+    // along the dock, the icon hugs the side of the plate that is on the screen edge and grows towards the screen.
+    placeSide(width, height, scale, influence = 0) {
+        this._setInfluence(influence);
+        const dock = this.dock;
+        const left = dock.side === 'left';
+        const toward = left ? 1 : -1;
+        const size = dock.renderSize;
+        const pad = dock._pad;
+        const s = scale / dock.maxScale;
+        height = Math.max(0, height);
+        this.set_size(Math.round(width), Math.round(height));
+        this.icon.set_position(Math.round(left ? pad : width - pad - size), Math.round((height - size) / 2));
+        this.icon.set_scale(s, s);
+        // The pointer lifts the icon a little and brightens it.
+        const lift = this.lift + influence * dock.base * 0.04 + (this._pulse ?? 0);
+        this.icon.translation_x = toward * lift;
+        this.icon.translation_y = 0;
+        // The running dot sits on the edge side of the plate.
+        this.dot.visible = this.running && dock.showRunning;
+        const [, dotWidth] = this.dot.get_preferred_width(-1);
+        const [, dotHeight] = this.dot.get_preferred_height(-1);
+        const inset = Math.max(4, pad * 0.45);
+        this.dot.set_position(Math.round(left ? inset - dotWidth / 2 : width - inset - dotWidth / 2),
+            Math.round((height - dotHeight) / 2));
+        if (this.badge.visible) {
+            const [, bw] = this.badge.get_preferred_width(-1);
+            const [, bh] = this.badge.get_preferred_height(-1);
+            const right = left ? pad + size * s : width - pad;
+            this.badge.set_position(Math.round(right - bw * 0.7 + toward * lift),
+                Math.round(height / 2 - size * s / 2 - bh * 0.3));
+        }
+    }
+
     _setInfluence(k) {
         if (k > 0.03) {
             if (!this._bright) {
@@ -468,6 +504,10 @@ export class Dock {
             this._float = Math.round(36 * k);
         }
         this._radius = Math.round(this._glassHeight * 0.42);
+        // Bottom, left or right of the screen. A complete theme draws its own deck at the bottom: the sides are
+        // for the plain dock.
+        this.side = themeState.palette ? 'bottom' : s.get_string('dock-position');
+        this.vertical = this.side !== 'bottom';
         // Auto-hide (revo-shell, macOS): the dock goes down out of the screen and comes back when the pointer
         // reaches the bottom edge. A deck of a node theme stays where it is.
         this.autohide = s.get_boolean('dock-autohide') && !themeState.nodes;
@@ -556,7 +596,9 @@ export class Dock {
         }
 
         this.actor.connect('motion-event', (_actor, event) => {
-            [this._pointerX] = event.get_coords();
+            // (the position along the dock: x at the bottom, y at a side)
+            const [px, py] = event.get_coords();
+            this._pointerX = this.vertical ? py : px;
             this._kick();
             return Clutter.EVENT_PROPAGATE;
         });
@@ -833,22 +875,131 @@ export class Dock {
     // The lens: a pill under the pointer, rising LENS_RISE px above the plate,
     // melted into it by the smooth union of the group. Only while the dock is
     // hovered with magnification on; it grows and shrinks with `hover`.
-    _placeLens(width, hover, influence) {
+    // `length` is the length of the dock along its axis.
+    _placeLens(length, hover, influence) {
         const rise = LENS_RISE * Math.min(1, hover) * Math.max(...influence, 0);
         if (!this.magnify || this._pointerX === null || rise < 0.4) {
             this._glass.removeRegion('lens');
             return;
         }
-        const centre = Math.min(width - this._pad, Math.max(this._pad, this._pointerX - this.actor.x));
+        const origin = this.vertical ? this.actor.y : this.actor.x;
+        const centre = Math.min(length - this._pad, Math.max(this._pad, this._pointerX - origin));
         const w = this.base * 1.5;
-        this._glass.addRegion('lens', {x: centre - w / 2, y: LENS_RISE - rise, width: w, height: rise + 14},
-            {radius: 16, zIndex: 1});
+        let area;
+        if (!this.vertical)
+            area = {x: centre - w / 2, y: LENS_RISE - rise, width: w, height: rise + 14};
+        else if (this.side === 'left')
+            area = {x: this._glassHeight - 14, y: centre - w / 2, width: rise + 14, height: w};
+        else
+            area = {x: LENS_RISE - rise, y: centre - w / 2, width: rise + 14, height: w};
+        this._glass.addRegion('lens', area, {radius: 16, zIndex: 1});
+    }
+
+    // How much each icon is magnified by the pointer, along the dock, whose unmagnified length `baseLength` is
+    // centred on `center` (computed against the unmagnified layout so the result does not feed back into itself).
+    _magnify(center, baseLength) {
+        const step = this.base + this._spacing;
+        const separatorSpan = 1 + this._spacing;
+        const hover = Math.max(0, this._hover.value);
+        let cursor = center - baseLength / 2 + this._pad;
+        const scales = this._items.map((_item, i) => {
+            const slotCenter = cursor + this.base / 2;
+            cursor += step + (this._separatorAfter.has(i) ? separatorSpan : 0);
+            if (!this.magnify || this._pointerX === null || hover <= 0)
+                return 1;
+            const distance = (this._pointerX - slotCenter) / step;
+            return 1 + (this.maxScale - 1) * hover * dockMagnification(distance);
+        });
+        // Per icon, how much the pointer "lights" it (0..1): lift and brightness.
+        const influence = scales.map(sc => (this.maxScale > 1 ? (sc - 1) / (this.maxScale - 1) : 0));
+        return {hover, scales, influence};
+    }
+
+    // The dock at the left or right of the screen: the same things as _relayout(), turned a quarter.
+    _relayoutSide(monitor) {
+        const base = this.base;
+        const items = this._items;
+        const n = items.length;
+        const separators = this._separatorAfter.size;
+        const separatorSpan = 1 + this._spacing;
+        const left = this.side === 'left';
+        const T = this._glassHeight;
+
+        // Under the menu bar, centred in what is left.
+        const panel = Main.layoutManager.panelBox;
+        const top = monitor.y + Math.min(Math.max(0, panel.y + panel.height - monitor.y), monitor.height / 4);
+        const center = top + (monitor.y + monitor.height - top) / 2;
+
+        const baseLength = 2 * this._pad + n * base + (n - 1) * this._spacing + separators * separatorSpan;
+        const {hover, scales, influence} = this._magnify(center, baseLength);
+        const lengths = scales.map((scale, i) => (items[i] === this._dragItem ? -this._spacing : base * scale));
+        const gap = this._dropIndex >= 0 ? base + this._spacing : 0;
+        const length = Math.round(2 * this._pad + lengths.reduce((a, b) => a + b, 0) +
+            (n - 1) * this._spacing + separators * separatorSpan + gap);
+
+        const bouncing = items.some(item => item.bounceStart >= 0);
+        const headroom = this._expanded || bouncing
+            ? Math.ceil(base * (this.maxScale - 1) + base * 0.6 + 8)
+            : 0;
+        const width = this._float + T + headroom;
+
+        // Slid out of the screen by `slide` of its width (and the float, so the glass leaves the screen).
+        const slide = Math.min(1, Math.max(0, this._slide.value));
+        const off = Math.round(slide * (width + FLOAT_MARGIN));
+        const x = left ? monitor.x - off : monitor.x + monitor.width - width + off;
+        const y = Math.round(Math.max(top, center - length / 2));
+        this.actor.set_position(x, y);
+        this.actor.set_size(width, length);
+        if (this._edge) {
+            this._edge.set_position(left ? monitor.x : monitor.x + monitor.width - EDGE, top);
+            this._edge.set_size(EDGE, monitor.y + monitor.height - top);
+        }
+
+        // The plate stands `float` from the screen edge; the lens swells towards the screen.
+        const plateX = left ? this._float : width - this._float - T;
+        const glassX = left ? plateX : plateX - LENS_RISE;
+        this._glass.set_position(glassX, 0);
+        this._glass.set_size(T + LENS_RISE, length);
+        this._glass.setStageOrigin(x + glassX, y);
+        this._glass.updateRegion('plate', {x: left ? 0 : LENS_RISE, y: 0, width: T, height: length}, this._radius);
+        this._placeLens(length, hover, influence);
+
+        const itemWidth = width - this._float;
+        const itemX = left ? this._float : 0;
+        let cursor = this._pad;
+        let separatorIndex = 0;
+        items.forEach((item, i) => {
+            if (i === this._dropIndex)
+                cursor += gap;
+            item.set_position(itemX, Math.round(cursor));
+            item.visible = item !== this._dragItem;
+            item.placeSide(itemWidth, lengths[i], scales[i], influence[i]);
+            cursor += lengths[i] + this._spacing;
+            if (this._separatorAfter.has(i)) {
+                const separator = this._separators[separatorIndex++];
+                const span = Math.round(base * 0.62);
+                separator.set_size(span, 1);
+                separator.set_position(Math.round(plateX + (T - span) / 2), Math.round(cursor - this._spacing / 2));
+                cursor += separatorSpan;
+            }
+        });
+
+        if (this._strut) {
+            const reserved = T + this._float + this._settings.get_int('window-gap');
+            this._strut.set_position(left ? monitor.x : monitor.x + monitor.width - reserved, monitor.y);
+            this._strut.set_size(reserved, monitor.height);
+        }
+        this._placeTooltip(scales);
     }
 
     _relayout() {
         const monitor = Main.layoutManager.primaryMonitor;
         if (!monitor || !this.actor)
             return;
+        if (this.vertical) {
+            this._relayoutSide(monitor);
+            return;
+        }
 
         const base = this.base;
         const step = base + this._spacing;
@@ -861,20 +1012,7 @@ export class Dock {
             separators * separatorWidth;
         const center = monitor.x + monitor.width / 2;
 
-        // Magnification is computed against the unmagnified layout so the
-        // result does not feed back into itself.
-        const hover = Math.max(0, this._hover.value);
-        let cursor = center - baseWidth / 2 + this._pad;
-        const scales = items.map((_item, i) => {
-            const slotCenter = cursor + base / 2;
-            cursor += step + (this._separatorAfter.has(i) ? separatorWidth : 0);
-            if (!this.magnify || this._pointerX === null || hover <= 0)
-                return 1;
-            const distance = (this._pointerX - slotCenter) / step;
-            return 1 + (this.maxScale - 1) * hover * dockMagnification(distance);
-        });
-        // Per icon, how much the pointer "lights" it (0..1): lift and brightness.
-        const influence = scales.map(sc => (this.maxScale > 1 ? (sc - 1) / (this.maxScale - 1) : 0));
+        const {hover, scales, influence} = this._magnify(center, baseWidth);
 
         // While an icon is dragged, its slot collapses and a gap opens where
         // it would land, so the other icons slide apart like macOS.
@@ -952,6 +1090,15 @@ export class Dock {
         const i = this._items.indexOf(item);
         const [itemX, itemY] = item.get_transformed_position();
         const [labelWidth, labelHeight] = this._tooltip.get_size();
+        if (this.vertical) {
+            // Beside the icon, on the side of the screen.
+            const reach = this.base * scales[i];
+            const x = this.side === 'left'
+                ? itemX + this._pad + reach + item.lift + 10
+                : itemX + item.width - this._pad - reach - item.lift - 10 - labelWidth;
+            this._tooltip.set_position(Math.round(x), Math.round(itemY + item.height / 2 - labelHeight / 2));
+            return;
+        }
         const iconTop = itemY + item.height - this._pad - this.base * scales[i] - item.lift;
         this._tooltip.set_position(
             Math.round(itemX + item.width / 2 - labelWidth / 2),
@@ -959,6 +1106,9 @@ export class Dock {
     }
 
     onItemHover(item) {
+        // (the dock may be taken down while the pointer is on an icon: the icon then loses its hover afterwards)
+        if (!this._tooltip)
+            return;
         if (item.hover) {
             this._hoveredItem = item;
             // macOS 27: apps that run without any window say so.
@@ -1306,10 +1456,16 @@ export class Dock {
 
     onDragEnd(item, accepted) {
         const wasFavorite = AppFavorites.getAppFavorites().isFavorite(item.app.get_id());
-        const [, dockY] = this.actor.get_transformed_position();
+        const [dockX, dockY] = this.actor.get_transformed_position();
         const glassTop = dockY + this.actor.height - this._glassHeight - this._float;
-        const draggedAway = this._lastDragY !== undefined &&
-            this._lastDragY < glassTop - this.base * 1.5;
+        // Far enough from the plate, towards the middle of the screen.
+        let draggedAway;
+        if (this.side === 'left')
+            draggedAway = this._lastDragX !== undefined && this._lastDragX > dockX + this._float + this._glassHeight + this.base * 1.5;
+        else if (this.side === 'right')
+            draggedAway = this._lastDragX !== undefined && this._lastDragX < dockX + this.actor.width - this._float - this._glassHeight - this.base * 1.5;
+        else
+            draggedAway = this._lastDragY !== undefined && this._lastDragY < glassTop - this.base * 1.5;
         this._dragItem = null;
         this._dropIndex = -1;
         this._syncHide();
@@ -1331,22 +1487,24 @@ export class Dock {
         return DND.DragMotionResult.CONTINUE;
     }
 
-    _indexAt(x) {
+    // `at` is the position along the dock (x at the bottom, y at a side).
+    _indexAt(at) {
         // Only the pinned section accepts drops.
         const limit = this._favoriteCount();
         let index = 0;
         for (const item of this._items.slice(0, limit)) {
-            if (item !== this._dragItem && x < item.x + item.width / 2)
+            const middle = this.vertical ? item.y + item.height / 2 : item.x + item.width / 2;
+            if (item !== this._dragItem && at < middle)
                 break;
             index++;
         }
         return Math.min(index, limit);
     }
 
-    handleDragOver(source, _actor, x, _y, _time) {
+    handleDragOver(source, _actor, x, y, _time) {
         if (!source?.app)
             return DND.DragMotionResult.NO_DROP;
-        const index = this._indexAt(x);
+        const index = this._indexAt(this.vertical ? y : x);
         if (index !== this._dropIndex) {
             this._dropIndex = index;
             this._relayout();
@@ -1354,12 +1512,12 @@ export class Dock {
         return DND.DragMotionResult.MOVE_DROP;
     }
 
-    acceptDrop(source, _actor, x, _y, _time) {
+    acceptDrop(source, _actor, x, y, _time) {
         if (!source?.app)
             return false;
         const favorites = AppFavorites.getAppFavorites();
         const id = source.app.get_id();
-        let position = this._indexAt(x);
+        let position = this._indexAt(this.vertical ? y : x);
         const current = favorites.getFavorites().findIndex(app => app.get_id() === id);
         if (current >= 0) {
             if (current < position)
@@ -1374,8 +1532,13 @@ export class Dock {
 
     // ---- menus ---------------------------------------------------------
 
+    // The side of the menu that faces the icon.
+    get _menuSide() {
+        return {bottom: St.Side.BOTTOM, left: St.Side.LEFT, right: St.Side.RIGHT}[this.side];
+    }
+
     _specialMenu(item) {
-        const menu = new PopupMenu.PopupMenu(item, 0.5, St.Side.BOTTOM);
+        const menu = new PopupMenu.PopupMenu(item, 0.5, this._menuSide);
         const add = (label, callback) => {
             const entry = new PopupMenu.PopupMenuItem(label);
             entry.connect('activate', callback);
@@ -1414,7 +1577,7 @@ export class Dock {
             return;
         }
         if (!item.menu) {
-            item.menu = new AppMenu(item, St.Side.BOTTOM, {
+            item.menu = new AppMenu(item, this._menuSide, {
                 favoritesSection: true,
                 showSingleWindows: true,
             });
