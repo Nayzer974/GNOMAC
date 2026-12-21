@@ -264,10 +264,19 @@ export class ClipboardPage {
         this.actor.add_child(this._list);
         this.actor.add_child(clear);
         this._off = onClipboardChange(() => this.refresh());
+        // While the shell closes the stage destroys the actors without calling destroy(), and a clipboard read that was
+        // already on its way still answers: from then on the page draws nothing.
+        this.actor.connect('destroy', () => {
+            this._gone = true;
+            this._off?.();
+            this._off = null;
+        });
         this.refresh();
     }
 
     refresh() {
+        if (this._gone)
+            return;
         this._list.destroy_all_children();
         const items = clipboardItems().slice(0, 4);
         if (!items.length) {
