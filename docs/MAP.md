@@ -264,7 +264,7 @@ macOS window animations: open from the dock icon, close, minimize and restore in
 
 Dynamic Island, modelled on RevoShell's: not a floating pill but a notch hanging from the top edge of the screen, flat against it, with concave "ears" blending into the edge and rounded bottom corners.
 
-- **Utilise** `clipboardHistory.js`, `coverArt.js`, `i18n.js`, `motion.js`, `mprisClient.js`, `notchPages.js`, `notchViews.js`, `notificationOpen.js`, `prayerPage.js`, `prayerSchedule.js`, `prayerTimes.js`, `spring.js`
+- **Utilise** `clipboardHistory.js`, `coverAccent.js`, `coverArt.js`, `i18n.js`, `metaball.js`, `motion.js`, `mprisClient.js`, `notchPages.js`, `notchViews.js`, `notificationOpen.js`, `prayerPage.js`, `prayerSchedule.js`, `prayerTimes.js`, `spring.js`
 - **Réglages lus** `island-autoclose-seconds`, `island-bounce`, `island-cascade`, `island-clock-24h`, `island-close-delay`, `island-default-tab`, `island-hide-fullscreen`, `island-hover-delay`, `island-hud`, `island-hud-seconds`, `island-live-events`, `island-notice-seconds`, `island-notifications`, `island-open-trigger`, `island-remember-tab`, `island-rest-style`, `island-scale`, `island-shelf`, `island-show-badge`, `island-show-clock`, `island-show-media`, `island-show-timer-ring`, `island-tabs`, `prayer-enabled`
 
 #### Notifications
@@ -380,7 +380,9 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`clipboardStore.js`](../extension/gnomac@nayzer974.github.io/lib/clipboardStore.js) | ✓ | The clipboard history as plain data, with no link to the shell: it is shared by Spotlight and the Dynamic Island (lib/clipboardHistory.js feeds it), and it only exists… | `clipboardHistory.js` |
 | [`controlSpec.js`](../extension/gnomac@nayzer974.github.io/lib/controlSpec.js) | ✓ | SYSTEM CONTROL (modules/systemControl.js): what the panel shows and how a state becomes text and cells, in the mock-up's words (docs/concept-v3 02-control-center). | `systemControl.js` |
 | [`cornersSpec.js`](../extension/gnomac@nayzer974.github.io/lib/cornersSpec.js) | ✓ | Where the hot corners are and what they can do, as plain data (no gi:// import: tools/test-corners-spec.mjs runs it with node). | `hotCorners.js`, `prefs.js` |
+| [`coverAccent.js`](../extension/gnomac@nayzer974.github.io/lib/coverAccent.js) |  | The accent of a cover, for the Dynamic Island: `coverAccent(uri)` resolves to [r, g, b] (0..1), or to null when the cover is grey or cannot be read. | `dynamicIsland.js` |
 | [`coverArt.js`](../extension/gnomac@nayzer974.github.io/lib/coverArt.js) |  | Album covers for the Dynamic Island. | `dynamicIsland.js` |
+| [`coverColor.js`](../extension/gnomac@nayzer974.github.io/lib/coverColor.js) | ✓ | The colour a cover "is": its dominant lively hue, lifted so that it reads on black. | `coverAccent.js` |
 | [`desktopLayer.js`](../extension/gnomac@nayzer974.github.io/lib/desktopLayer.js) |  | The desktop layer: one transparent, full-screen layer that desktop icons and widgets live on, and that takes the desktop's own clicks (so the right-click menu is ours,… | `diagnostics.js`, `desktopClick.js`, `desktopIcons.js`, `secondaryNodes.js`, `widgets.js` |
 | [`diagnostics.js`](../extension/gnomac@nayzer974.github.io/lib/diagnostics.js) |  | GNOMAC Diagnostics (Spotlight > "GNOMAC Diagnostics"): what this machine and this shell really are, in one panel, also saved to ~/.cache/gnomac/diagnostics.txt so it can… | `motionBench.js`, `glassDebug.js`, `spotlight.js` |
 | [`display.js`](../extension/gnomac@nayzer974.github.io/lib/display.js) |  | What the screen really is: resolution and refresh rate of each monitor, read from Mutter's DisplayConfig service (the same source as GNOME Settings). | `extension.js`, `diagnostics.js`, `motionBench.js`, `displays.js`, `spotlight.js` |
@@ -407,6 +409,7 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`keys.js`](../extension/gnomac@nayzer974.github.io/lib/keys.js) |  | Sends keyboard shortcuts to the focused window, so menu bar items like Edit › Copy act on the app the way the real shortcut would. | `appMenus.js`, `spotlight.js` |
 | [`lensEffect.js`](../extension/gnomac@nayzer974.github.io/lib/lensEffect.js) |  | The start-up lens: a disc of liquid glass that opens at the centre of the screen and grows until it covers it (modules/bootShutdown.js, style "lens"). | `bootShutdown.js`, `wallpaperPicker.js` |
 | [`menuGuard.js`](../extension/gnomac@nayzer974.github.io/lib/menuGuard.js) |  | GNOME Shell keeps, for each popup menu, the "settings" items added with addSettingsAction() (Network, Bluetooth, power profiles... | `extension.js` |
+| [`metaball.js`](../extension/gnomac@nayzer974.github.io/lib/metaball.js) | ✓ | The "drop" that joins two circles as they pull apart or come together (the second activity of the Dynamic Island leaving the island, then dropping back into it). | `dynamicIsland.js` |
 | [`missionControl.js`](../extension/gnomac@nayzer974.github.io/lib/missionControl.js) |  | MissionControl: the windows of the current workspace shrink and arrange themselves on a grid; a click on one brings it back to full size and focuses it. | `motionBench.js`, `spotlight.js`, `windowAnimations.js` |
 | [`motion.js`](../extension/gnomac@nayzer974.github.io/lib/motion.js) |  | Apple-style micro-interactions shared by the island, widgets and menus. | `about.js`, `notchPages.js`, `prayerPage.js`, `widgetApple.js`, `widgetExtras.js`, `widgetTypes.js` … |
 | [`motionBench.js`](../extension/gnomac@nayzer974.github.io/lib/motionBench.js) |  | Motion benchmark (Spotlight > "Motion Benchmark"): runs the real window animations on YOUR open windows and measures what the screen actually does. | `spotlight.js` |
@@ -842,6 +845,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`test-breach-spec.mjs`](../tools/test-breach-spec.mjs) | BREACH is an interface only (lib/breachSpec.js): the search, the decoration and, above all, the guarantee that nothing is wired: every sequence and action is listed, none carries a command. |
 | [`test-control-spec.mjs`](../tools/test-control-spec.mjs) | The words and the arithmetic of SYSTEM CONTROL (lib/controlSpec.js). |
 | [`test-corners-spec.mjs`](../tools/test-corners-spec.mjs) | Hot corners (lib/cornersSpec.js): which squares listen, on one and on two monitors. |
+| [`test-cover-color.mjs`](../tools/test-cover-color.mjs) | Tests of lib/coverColor.js: the colour a cover gives the island. |
 | [`test-cover.js`](../tools/test-cover.js) | The size cap on album covers (lib/coverArt.js): web addresses are capped while the data arrives, `data:` addresses before they are decoded. |
 | [`test-display-layout.mjs`](../tools/test-display-layout.mjs) | lib/displayLayout.js: what is asked of Mutter for each multi-monitor action. |
 | [`test-emoji.mjs`](../tools/test-emoji.mjs) | Emoji search (lib/emojiSearch.js) on rows shaped like GTK's table. |
@@ -851,6 +855,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`test-install.sh`](../tools/test-install.sh) | Runs install.sh --update and uninstall.sh in a throw-away home (own D-Bus, in-memory settings), and the login screen sync script as an ordinary user, to check that: - a gnomac.css of your own… |
 | [`test-island-logic.js`](../tools/test-island-logic.js) | The transport buttons of the island (lib/mprisClient.js skipControl). |
 | [`test-island-logic.mjs`](../tools/test-island-logic.mjs) | Pure logic of the island that has no need of the shell: the transport buttons and the clipboard history. |
+| [`test-metaball.mjs`](../tools/test-metaball.mjs) | Tests of lib/metaball.js: the neck that joins two circles. |
 | [`test-node-metrics.mjs`](../tools/test-node-metrics.mjs) | The numbers the node desktop's files must agree on (lib/nodeMetrics.js): the mock-up's own coordinates at 1920 x 1080, and the scaling to other screens. |
 | [`test-perf-check.py`](../tools/test-perf-check.py) | Tests of tools/perf/check.py on logs written here: nothing needs a shell. |
 | [`test-prayer-schedule.js`](../tools/test-prayer-schedule.js) | Checks lib/prayerSchedule.js: which prayer is current and next, the wall clock around a daylight-saving change, and the alerts. |

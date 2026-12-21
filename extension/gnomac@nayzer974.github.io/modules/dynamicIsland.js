@@ -25,6 +25,7 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import {ActionsPage, ClipboardPage, IdleHome, StatsPage} from '../lib/notchPages.js';
 import {startClipboard, stopClipboard} from '../lib/clipboardHistory.js';
 import {coverFile, destroyCovers} from '../lib/coverArt.js';
+import {coverAccent} from '../lib/coverAccent.js';
 import {bringForward} from '../lib/notificationOpen.js';
 import {MprisWatcher, skipControl} from '../lib/mprisClient.js';
 import {PrayerPage} from '../lib/prayerPage.js';
@@ -32,6 +33,7 @@ import {PRAYER_NAMES, PrayerAlerts, readConfig as readPrayerConfig} from '../lib
 import {formatHours} from '../lib/prayerTimes.js';
 import {cascade, press, slideIn} from '../lib/motion.js';
 import {MonthCalendar, PomodoroTimer, Shelf} from '../lib/notchViews.js';
+import {neckSegments} from '../lib/metaball.js';
 import {Spring, getTicker} from '../lib/spring.js';
 import {t} from '../lib/i18n.js';
 
@@ -49,6 +51,10 @@ const SIZES = {
     hud: {width: 300, height: 34},
 };
 const WORKSPACE_MS = 1400;
+const BUBBLE = 26;            // px: the second activity (minimal presentation), a bubble beside the island
+const BUBBLE_MARGIN = 30;      // px of the bubble's drawing area that lie inside the island's right end
+const BUBBLE_GAP = 8;         // px between the island and the bubble once it has left
+const LONG_PRESS_MS = 450;   // a press held this long opens the card, as the long touch of the iPhone's island
 const TAB_NAMES = {
     home: () => t('Home', 'Accueil'), stats: () => t('System', 'Système'), actions: () => t('Quick actions', 'Actions rapides'),
     clipboard: () => t('Clipboard', 'Presse-papiers'), timer: () => t('Timer', 'Minuteur'),
@@ -72,7 +78,7 @@ function formatTime(us) {
 }
 
 // Flat top on the screen edge, concave ears, round bottom corners.
-function drawNotch(area, material = 0) {
+function drawNotch(area, material = 0, accent = null, accentK = 0) {
     const cr = area.get_context();
     const [w, h] = area.get_surface_size();
     const e = Math.min(EAR, h / 2);
@@ -89,6 +95,18 @@ function drawNotch(area, material = 0) {
     cr.closePath();
     cr.setSourceRGBA(0, 0, 0, 1);
     cr.fillPreserve();
+    if (accent && accentK > 0.01) {
+        // The colour of the cover glows from where the cover is (the left side), softer when folded.
+        cr.save();
+        cr.clipPreserve();
+        const glow = new Cairo.RadialGradient(Math.min(w * 0.2, 70), h / 2, 0, Math.min(w * 0.2, 70), h / 2, Math.max(60, w * 0.55));
+        const k = accentK * (0.13 + 0.17 * material);
+        glow.addColorStopRGBA(0, accent[0], accent[1], accent[2], k);
+        glow.addColorStopRGBA(1, accent[0], accent[1], accent[2], 0);
+        cr.setSource(glow);
+        cr.paint();
+        cr.restore();
+    }
     if (material > 0.01) {
         // The glass material expands after the geometry: a faint light from
         // the top and a hairline edge, growing with the card (nothing when folded).
@@ -126,7 +144,7 @@ const Island = GObject.registerClass({
         this._settings = settings;
 
         this.shape = new St.DrawingArea({reactive: false});
-        this.shape.connect('repaint', area => drawNotch(area, this._material ?? 0));
+        this.shape.connect('repaint', area => drawNotch(area, this._material ?? 0, this._accent, this._accentK ?? 0));
         this.add_child(this.shape);
 
         // Resting row.
@@ -480,12 +498,46 @@ export class DynamicIsland {
         this.island.connect('destroy', () => (this._islandGone = true));
         Main.layoutManager.addTopChrome(this.island);
 
-        this._width = new Spring({stiffness: 330, damping: 30, value: this._sizes.rest.width});
-        this._height = new Spring({stiffness: 300, damping: 29, value: this._sizes.rest.height});
+        // (a damping ratio of about 0.7: the island overshoots a little and settles, as Apple's does)
+        // The second activity: with music on the left and the timer running, the timer is a bubble that leaves the
+        // island on its right (Apple's minimal presentation), joined to it by a neck while they part.
+        this._bubbleSpring = new Spring({stiffness: 240, damping: 16, value: 0});
+        this._bubble = new St.DrawingArea({name: 'gnomacIslandBubble', reactive: false, visible: false});
+        this._bubble.connect('repaint', area => this._drawBubble(area));
+        Main.layoutManager.addTopChrome(this._bubble);
+        this._width = new Spring({stiffness: 330, damping: 25, value: this._sizes.rest.width});
+        this._height = new Spring({stiffness: 300, damping: 24, value: this._sizes.rest.height});
 
         this.island.connect('notify::hover', () => this._onHover());
+        this.island.connect('button-press-event', (_a, event) => {
+            if (event.get_button() !== Clutter.BUTTON_PRIMARY)
+                return Clutter.EVENT_PROPAGATE;
+            this._longPressed = false;
+            if (this._pressId)
+                GLib.source_remove(this._pressId);
+            this._pressId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, LONG_PRESS_MS, () => {
+                this._pressId = 0;
+                if (this.island && !this._islandGone && this._mode !== 'dashboard') {
+                    this._longPressed = true;
+                    this._pinned = true;
+                    this._lastHover = GLib.get_monotonic_time();
+                    this._update();
+                }
+                return GLib.SOURCE_REMOVE;
+            });
+            return Clutter.EVENT_PROPAGATE;
+        });
         this.island.connect('button-release-event', (_a, event) => {
             const trigger = this._cfg.trigger;
+            if (this._pressId) {
+                GLib.source_remove(this._pressId);
+                this._pressId = 0;
+            }
+            // The press that opened the card is not also a click.
+            if (this._longPressed) {
+                this._longPressed = false;
+                return Clutter.EVENT_STOP;
+            }
             // A click on a notification opens what it is about, as in iOS.
             if (event.get_button() === Clutter.BUTTON_PRIMARY && this._openNotice())
                 return Clutter.EVENT_STOP;
@@ -703,8 +755,9 @@ export class DynamicIsland {
         if (!this.island || this._islandGone)
             return;
         const timer = this.island.timer;
-        this.island.ring.visible = timer.running && this._mode === 'rest' && this._cfg.showRing;
+        this.island.ring.visible = timer.running && this._mode === 'rest' && this._cfg.showRing && !this._bubbleWanted();
         this.island.ring.queue_repaint();
+        this._bubble?.queue_repaint();
         if (finished) {
             const body = {
                 focus: t('Back to focus.', 'On reprend la concentration.'),
@@ -764,6 +817,15 @@ export class DynamicIsland {
     }
 
     disable() {
+        if (this._pressId) {
+            GLib.source_remove(this._pressId);
+            this._pressId = 0;
+        }
+        if (this._bubble) {
+            Main.layoutManager.removeChrome(this._bubble);
+            this._bubble.destroy();
+            this._bubble = null;
+        }
         for (const id of [this._hoverId, this._leaveId]) {
             if (id)
                 GLib.source_remove(id);
@@ -1293,6 +1355,56 @@ export class DynamicIsland {
         return 'rest';
     }
 
+    // The timer runs while music plays: the timer takes the bubble. Only folded (an open card shows everything).
+    _bubbleWanted() {
+        const island = this.island;
+        return !!island && this._mode === 'rest' && this._cfg.showRing && this._cfg.showMedia &&
+            island.timer.running && this._hasMedia();
+    }
+
+    // Where the bubble is: its drawing area starts at the island's right edge minus a margin; positions inside it.
+    _drawBubble(area) {
+        const cr = area.get_context();
+        const s = Math.min(1.08, Math.max(0, this._bubbleSpring.value));
+        const [w, h] = area.get_surface_size();
+        if (s > 0.01 && this.island) {
+            const radius = this._sizes.rest.height / 2;
+            // the island's end, as a circle at its right edge, and the bubble, which travels out of it
+            const home = [BUBBLE_MARGIN - radius, radius];
+            const travel = radius + BUBBLE_GAP + BUBBLE / 2;
+            const centre = [home[0] + travel * s, radius + 1];
+            const r2 = (BUBBLE / 2) * Math.min(1, 0.55 + 0.45 * s);
+            const neck = neckSegments(home, radius * 0.9, centre, r2, 1.35);   // (it lets go just before the bubble is out)
+            cr.setSourceRGBA(0, 0, 0, 1);
+            if (neck) {
+                cr.moveTo(...neck.from);
+                cr.curveTo(...neck.curve1.flat());
+                cr.lineTo(...neck.line);
+                cr.curveTo(...neck.curve2.flat());
+                cr.closePath();
+                cr.fill();
+            }
+            cr.arc(centre[0], centre[1], r2, 0, 2 * Math.PI);
+            cr.fill();
+            // the timer's ring and its glyph, on the black
+            const timer = this.island.timer;
+            const [cr_, cg, cb] = timer?.color ?? [1, 0.62, 0.04];
+            const ring = r2 - 4;
+            if (ring > 3) {
+                cr.setLineWidth(2.4);
+                cr.setSourceRGBA(1, 1, 1, 0.18 * s);
+                cr.arc(centre[0], centre[1], ring, 0, 2 * Math.PI);
+                cr.stroke();
+                cr.setSourceRGBA(cr_, cg, cb, Math.min(1, s));
+                cr.arc(centre[0], centre[1], ring, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * (timer?.fraction ?? 1));
+                cr.stroke();
+            }
+        }
+        cr.$dispose();
+        void w;
+        void h;
+    }
+
     _unread() {
         let count = 0;
         for (const source of Main.messageTray.getSources?.() ?? [])
@@ -1326,7 +1438,7 @@ export class DynamicIsland {
         island.idleHome.actor.visible = !media;
         if (this._mode === 'dashboard' && this._tab === 'home' && !media)
             island.idleHome.update();
-        island.ring.visible = island.timer.running && this._mode === 'rest' && this._cfg.showRing;
+        island.ring.visible = island.timer.running && this._mode === 'rest' && this._cfg.showRing && !this._bubbleWanted();
         const unread = this._unread();
         island.badge.visible = unread > 0 && this._cfg.showBadge;
         island.badgeLabel.text = String(unread);
@@ -1374,7 +1486,16 @@ export class DynamicIsland {
                         return;
                     this._coverPath = path;
                     this._paintCover(player);
+                    coverAccent(path).then(color => {
+                        if (this._coverUrl === url && !this._islandGone && this.island) {
+                            this._accentTarget = color;
+                            getTicker().add(this._tick);
+                        }
+                    });
                 });
+            } else {
+                this._accentTarget = null;
+                getTicker().add(this._tick);
             }
             this._paintCover(player);
         } else if (this._paintedPlayer !== player) {
@@ -1397,6 +1518,46 @@ export class DynamicIsland {
             island.mediaArtIcon.gicon = gicon;
         else
             island.mediaArtIcon.icon_name = 'audio-x-generic-symbolic';
+    }
+
+    // The island takes the colour of the cover: it eases towards it (and fades back to white when there is none),
+    // and paints the bars, the progress and the glow of the shape with it. True while it is still moving.
+    _stepAccent(dt) {
+        const island = this.island;
+        const target = this._hasMedia() ? this._accentTarget : null;
+        const k = 1 - Math.exp(-dt * 5);
+        let moving = false;
+        if (target) {
+            if (!island._accent) {
+                island._accent = [...target];
+            } else {
+                for (let i = 0; i < 3; i++) {
+                    island._accent[i] += (target[i] - island._accent[i]) * k;
+                    if (Math.abs(target[i] - island._accent[i]) > 0.004)
+                        moving = true;
+                }
+            }
+        }
+        const goal = target ? 1 : 0;
+        const before = island._accentK ?? 0;
+        let strength = before + (goal - before) * k;
+        if (Math.abs(goal - strength) < 0.01)
+            strength = goal;
+        moving = moving || strength !== goal;
+        island._accentK = strength;
+        if (!target && strength === 0)
+            island._accent = null;
+        // The colour is written to the style only when it changes by a visible step.
+        const color = island._accent && strength > 0
+            ? `rgb(${island._accent.map(c => Math.round(c * 255)).join(', ')})` : null;
+        if (color !== this._accentCss) {
+            this._accentCss = color;
+            const bar = color ? `background-color: ${color};` : null;
+            for (const actor of [...island.barActors, ...island.mediaBarActors])
+                actor.set_style(bar);
+            island.fill.set_style(bar);
+        }
+        return moving;
     }
 
     _syncProgress() {
@@ -1473,8 +1634,10 @@ export class DynamicIsland {
         }
         this._width.step(dt);
         this._height.step(dt);
+        this._bubbleSpring.setTarget(this._bubbleWanted() ? 1 : 0);
+        this._bubbleSpring.step(dt);
         this._phase += dt;
-        const presenceMoving = this._stepPresence(dt);
+        const presenceMoving = this._stepPresence(dt) | this._stepAccent(dt);
         // The notification on screen is done: the next one in line takes its place.
         if (this._mode === 'notice' && now >= this._noticeUntil && this._noticeQueue.length)
             this._presentNotice(this._noticeQueue.shift());
@@ -1493,7 +1656,24 @@ export class DynamicIsland {
                 this._pollPosition();
         }
         const timed = now < this._noticeUntil || now < this._workspaceUntil || now < (this._hudUntil ?? 0);
-        return playing || timed || presenceMoving || !!this._pendingSize || !this._width.settled || !this._height.settled;
+        return playing || timed || presenceMoving || !!this._pendingSize || !this._width.settled || !this._height.settled ||
+            !this._bubbleSpring.settled;
+    }
+
+    _layoutBubble(monitor, islandWidth) {
+        const bubble = this._bubble;
+        if (!bubble)
+            return;
+        const shown = this._bubbleSpring.value > 0.01 || this._bubbleSpring.target > 0;
+        bubble.visible = shown && this.island.visible;
+        if (!bubble.visible)
+            return;
+        const right = this.island.x + islandWidth;
+        const side = BUBBLE_MARGIN + BUBBLE_GAP + BUBBLE + 6;
+        bubble.set_position(right - BUBBLE_MARGIN, monitor.y);
+        bubble.set_size(side, this._sizes.rest.height + 6);
+        bubble.opacity = this.island.opacity;
+        bubble.queue_repaint();
     }
 
     _layout() {
@@ -1510,6 +1690,7 @@ export class DynamicIsland {
             this._extension.onNotchResize?.(Math.round(this._width.target));
         island.shape.set_size(width, height);
         island.shape.queue_repaint();
+        this._layoutBubble(monitor, width);
 
         const inner = width - 2 * EAR;
         const smooth = x => {
@@ -1547,6 +1728,13 @@ export class DynamicIsland {
         island.notice.opacity = Math.round(255 * presence.notice * (noticeNow ? gate : 1));
         for (const child of [island.rest, island.media, island.notice])
             child.visible = child.opacity > 0;
+
+        // The player card is not switched on, it unfolds: the cover grows from the left, the text slides in after it.
+        const unfold = this._mode === 'dashboard' ? gate : 1;
+        island.mediaArt.set_pivot_point(0, 0.5);
+        const cover = 0.55 + 0.45 * unfold;
+        island.mediaArt.set_scale(cover, cover);
+        island._playerRows[1].translation_x = Math.round((1 - unfold) * -18);
 
         const playing = this._player?.status === 'Playing';
         const level = i => playing

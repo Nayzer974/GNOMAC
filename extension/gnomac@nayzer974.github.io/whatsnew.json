@@ -1,5 +1,22 @@
 [
   {
+    "id": 9,
+    "title": [
+      "GNOMAC · a livelier Dynamic Island",
+      "GNOMAC · une île dynamique plus vivante"
+    ],
+    "features": [
+      [
+        "The island takes the colour of the cover that is playing (bars, progress bar, glow), opens with a little spring overshoot, and the cover grows out of the folded island instead of just appearing",
+        "L’île prend la couleur de la pochette en cours (barres, progression, halo), s’ouvre avec un léger rebond, et la pochette grandit depuis l’île repliée au lieu d’apparaître d’un coup"
+      ],
+      [
+        "With music playing and a timer running, the timer leaves the island as a bubble joined to it by a drop that stretches and lets go; a long press opens the card",
+        "Avec de la musique et un minuteur en cours, le minuteur sort de l’île en bulle reliée par une goutte qui s’étire puis se détache ; un appui long ouvre la carte"
+      ]
+    ]
+  },
+  {
     "id": 8,
     "title": [
       "GNOMAC · a dock that moves, screens that come back",

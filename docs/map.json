@@ -643,8 +643,10 @@
       "description": "Dynamic Island, modelled on RevoShell's: not a floating pill but a notch hanging from the top edge of the screen, flat against it, with concave \"ears\" blending into the edge and rounded bottom corners. - resting: artwork + equalizer on the left, the time in the middle, an unread-notification badge on the right (always visible), - hover / click with a player: grows into a media card (title, artist, app icon, progress bar, transport controls), - hover without a player: widens to show the full date, - workspace switch: the time briefly becomes workspace dots, - notification (optional setting): grows into a notification card. Width and height ride springs; the shape is redrawn with Cairo.",
       "imports": [
         "extension/gnomac@nayzer974.github.io/lib/clipboardHistory.js",
+        "extension/gnomac@nayzer974.github.io/lib/coverAccent.js",
         "extension/gnomac@nayzer974.github.io/lib/coverArt.js",
         "extension/gnomac@nayzer974.github.io/lib/i18n.js",
+        "extension/gnomac@nayzer974.github.io/lib/metaball.js",
         "extension/gnomac@nayzer974.github.io/lib/motion.js",
         "extension/gnomac@nayzer974.github.io/lib/mprisClient.js",
         "extension/gnomac@nayzer974.github.io/lib/notchPages.js",
@@ -1275,6 +1277,21 @@
       ]
     },
     {
+      "file": "extension/gnomac@nayzer974.github.io/lib/coverAccent.js",
+      "description": "The accent of a cover, for the Dynamic Island: `coverAccent(uri)` resolves to [r, g, b] (0..1), or to null when the cover is grey or cannot be read. The picture is decoded small and off the main loop (async), once per cover. The colour itself is chosen by lib/coverColor.js.",
+      "exports": [
+        "coverAccent"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/coverColor.js"
+      ],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/dynamicIsland.js"
+      ]
+    },
+    {
       "file": "extension/gnomac@nayzer974.github.io/lib/coverArt.js",
       "description": "Album covers for the Dynamic Island.",
       "exports": [
@@ -1288,6 +1305,21 @@
       "settings": [],
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/modules/dynamicIsland.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/coverColor.js",
+      "description": "The colour a cover \"is\": its dominant lively hue, lifted so that it reads on black. Pure arithmetic (no gi:// import) so that node can test it (tools/test-cover-color.mjs); lib/coverAccent.js reads the pixels.",
+      "exports": [
+        "hsvToRgb",
+        "pickAccent",
+        "rgbToHsv"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/coverAccent.js"
       ]
     },
     {
@@ -1852,6 +1884,19 @@
       "settings": [],
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/extension.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/metaball.js",
+      "description": "The \"drop\" that joins two circles as they pull apart or come together (the second activity of the Dynamic Island leaving the island, then dropping back into it). Pure geometry (no gi:// import): tools/test-metaball.mjs.",
+      "exports": [
+        "neckSegments"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/dynamicIsland.js"
       ]
     },
     {
@@ -5524,6 +5569,10 @@
       "description": "Hot corners (lib/cornersSpec.js): which squares listen, on one and on two monitors."
     },
     {
+      "file": "tools/test-cover-color.mjs",
+      "description": "Tests of lib/coverColor.js: the colour a cover gives the island."
+    },
+    {
       "file": "tools/test-cover.js",
       "description": "The size cap on album covers (lib/coverArt.js): web addresses are capped while the data arrives, `data:` addresses before they are decoded."
     },
@@ -5558,6 +5607,10 @@
     {
       "file": "tools/test-island-logic.mjs",
       "description": "Pure logic of the island that has no need of the shell: the transport buttons and the clipboard history."
+    },
+    {
+      "file": "tools/test-metaball.mjs",
+      "description": "Tests of lib/metaball.js: the neck that joins two circles."
     },
     {
       "file": "tools/test-node-metrics.mjs",
