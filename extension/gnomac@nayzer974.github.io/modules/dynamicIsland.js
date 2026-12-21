@@ -54,6 +54,7 @@ const WORKSPACE_MS = 1400;
 const BUBBLE = 26;            // px: the second activity (minimal presentation), a bubble beside the island
 const BUBBLE_MARGIN = 30;      // px of the bubble's drawing area that lie inside the island's right end
 const BUBBLE_GAP = 8;         // px between the island and the bubble once it has left
+const SWIPE_PX = 22;          // a press dragged this far up sends the notification card away
 const LONG_PRESS_MS = 450;   // a press held this long opens the card, as the long touch of the iPhone's island
 const TAB_NAMES = {
     home: () => t('Home', 'Accueil'), stats: () => t('System', 'Système'), actions: () => t('Quick actions', 'Actions rapides'),
@@ -272,10 +273,17 @@ const Island = GObject.registerClass({
         // "+2": more notifications are waiting behind this one.
         this.noticeMore = new St.Label({style_class: 'gnomac-notch-notice-more', y_align: Clutter.ActorAlign.CENTER,
             visible: false});
+        // The first action of the notification ("Reply", "Open"…) as a pill, when it has a short one.
+        this.noticeAction = new St.Button({style_class: 'gnomac-notch-pill-button primary', can_focus: false,
+            visible: false, y_align: Clutter.ActorAlign.CENTER});
         this.notice.add_child(this.noticeIcon);
         this.notice.add_child(noticeText);
+        this.notice.add_child(this.noticeAction);
         this.notice.add_child(this.noticeMore);
         this.add_child(this.notice);
+        // The time the card has left, a hairline along its bottom that shortens (red for an urgent one).
+        this.noticeBar = new St.Widget({style_class: 'gnomac-notch-notice-bar', reactive: false, visible: false});
+        this.add_child(this.noticeBar);
 
         // Wide dashboard: player + calendar on "Home", timer, shelf.
         this.dashboard = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL,
@@ -513,6 +521,11 @@ export class DynamicIsland {
             if (event.get_button() !== Clutter.BUTTON_PRIMARY)
                 return Clutter.EVENT_PROPAGATE;
             this._longPressed = false;
+            this._swipeFrom = event.get_coords()[1];
+            this._swiped = false;
+            // (a card on show is swiped, not opened, by a held press)
+            if (this._mode === 'notice')
+                return Clutter.EVENT_PROPAGATE;
             if (this._pressId)
                 GLib.source_remove(this._pressId);
             this._pressId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, LONG_PRESS_MS, () => {
@@ -527,8 +540,21 @@ export class DynamicIsland {
             });
             return Clutter.EVENT_PROPAGATE;
         });
+        this.island.connect('motion-event', (_a, event) => {
+            if (this._swipeFrom !== undefined && this._mode === 'notice' && !this._swiped &&
+                this._swipeFrom - event.get_coords()[1] > SWIPE_PX) {
+                this._swiped = true;
+                this._dismissNotice();
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
         this.island.connect('button-release-event', (_a, event) => {
             const trigger = this._cfg.trigger;
+            this._swipeFrom = undefined;
+            if (this._swiped) {
+                this._swiped = false;
+                return Clutter.EVENT_STOP;
+            }
             if (this._pressId) {
                 GLib.source_remove(this._pressId);
                 this._pressId = 0;
@@ -570,6 +596,7 @@ export class DynamicIsland {
         this.island.showTab(this._tab);
         // Dropping a file on the notch puts it on the shelf.
         this.island._delegate = this;
+        this.island.noticeAction.connect('clicked', () => this._runNoticeAction());
         this.island.prevButton.connect('clicked', () => this._skip(-1));
         this.island.playButton.connect('clicked', () => this._togglePlay());
         this.island.nextButton.connect('clicked', () => this._skip(1));
@@ -1210,8 +1237,16 @@ export class DynamicIsland {
             island.noticeIcon.icon_name = 'preferences-system-notifications-symbolic';
         // A cover is a picture, not a symbol: round its corners.
         island.noticeIcon.set_style(notification.rounded ? 'border-radius: 7px;' : null);
+        // The first action, when its label is short enough to be a pill.
+        const action = (notification.actions ?? []).find(a => a?.label && a.label.length <= 14);
+        this._noticeAction = action ?? null;
+        island.noticeAction.visible = !!action;
+        island.noticeAction.label = action?.label ?? '';
+        const urgent = notification.urgency === MessageTray.Urgency.CRITICAL;
+        island.noticeBar.set_style(urgent ? 'background-color: rgb(255, 69, 58);' : null);
         this._currentNotification = notification;
-        this._noticeUntil = GLib.get_monotonic_time() + this._cfg.noticeMs * 1000;
+        this._noticeStart = GLib.get_monotonic_time();
+        this._noticeUntil = this._noticeStart + this._cfg.noticeMs * 1000;
         this._syncNoticeCount();
         this._update();
     }
@@ -1220,6 +1255,38 @@ export class DynamicIsland {
         const more = this._noticeQueue.length;
         this.island.noticeMore.visible = more > 0;
         this.island.noticeMore.text = `+${more}`;
+    }
+
+    // The pill of the card: the notification's own first action.
+    _runNoticeAction() {
+        const action = this._noticeAction;
+        if (!action || this._mode !== 'notice')
+            return;
+        try {
+            if (typeof action.activate === 'function')
+                action.activate();
+            else if (typeof action.callback === 'function')
+                action.callback();
+        } catch (e) {
+            logError(e, 'GNOMAC island: cannot run the notification action');
+        }
+        this._noticeQueue = [];
+        this._noticeUntil = 0;
+        this._update();
+    }
+
+    // A swipe up (or a flick of the wheel) sends the card away; the next one in line takes its place.
+    _dismissNotice() {
+        if (this._mode !== 'notice')
+            return false;
+        if (this._noticeQueue.length) {
+            this._presentNotice(this._noticeQueue.shift());
+        } else {
+            this._noticeUntil = 0;
+            this._update();
+        }
+        getTicker().add(this._tick);
+        return true;
     }
 
     // Clicking a notification opens what it is about (its own action, else its
@@ -1726,6 +1793,15 @@ export class DynamicIsland {
         island.media.opacity = 0;
         const noticeNow = this._mode === 'notice' || this._mode === 'date';
         island.notice.opacity = Math.round(255 * presence.notice * (noticeNow ? gate : 1));
+        // The hairline of the time left, only for a notification (not the date card).
+        const total = Math.max(1, this._noticeUntil - (this._noticeStart ?? 0));
+        const left = Math.min(1, Math.max(0, (this._noticeUntil - GLib.get_monotonic_time()) / total));
+        island.noticeBar.visible = this._mode === 'notice' && island.notice.opacity > 0;
+        if (island.noticeBar.visible) {
+            island.noticeBar.set_size(Math.round((inner - 36) * left), 2);
+            island.noticeBar.set_position(EAR + 18, height - 7);
+            island.noticeBar.opacity = Math.round(island.notice.opacity * 0.55);
+        }
         for (const child of [island.rest, island.media, island.notice])
             child.visible = child.opacity > 0;
 

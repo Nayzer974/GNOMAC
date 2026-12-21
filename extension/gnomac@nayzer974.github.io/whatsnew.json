@@ -13,6 +13,10 @@
       [
         "With music playing and a timer running, the timer leaves the island as a bubble joined to it by a drop that stretches and lets go; a long press opens the card",
         "Avec de la musique et un minuteur en cours, le minuteur sort de l’île en bulle reliée par une goutte qui s’étire puis se détache ; un appui long ouvre la carte"
+      ],
+      [
+        "Notification cards in the island: a pill for the notification’s own action (“Reply”…), a hairline that shortens with the time left (red when urgent), and a swipe up that sends the card away",
+        "Cartes de notification dans l’île : une pastille pour l’action de la notification (« Répondre »…), un filet qui raccourcit avec le temps restant (rouge si c’est urgent), et un balayage vers le haut qui renvoie la carte"
       ]
     ]
   },

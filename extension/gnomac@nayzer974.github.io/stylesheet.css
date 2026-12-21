@@ -2728,3 +2728,9 @@
 .gnomac-apple-cover { border-radius: 12px; background-color: rgba(255, 255, 255, 0.14); }
 .gnomac-apple-note { color: rgba(255, 255, 255, 0.55); }
 .gnomac-apple-song { font-size: 11pt; font-weight: 700; color: #ffffff; max-width: 170px; }
+
+/* The time left on a notification card in the island: a hairline along its bottom. */
+.gnomac-notch-notice-bar {
+    background-color: rgba(255, 255, 255, 0.8);
+    border-radius: 1px;
+}
