@@ -23,6 +23,7 @@ import {themeState} from './themeState.js';
 import {WIDGET_EXTRAS, titleLabel} from './widgetExtras.js';
 import {NODE_TYPES} from './widgetNodes.js';
 import {CANVAS_TYPES} from './widgetCanvas.js';
+import {APPLE_BUILDERS} from './widgetApple.js';
 
 // One grid unit is CELL px; tiles span whole units and the gap is added
 // between units, like macOS widgets (small is a square, medium is twice as
@@ -422,6 +423,12 @@ export const WIDGET_TYPES = {
     ...CANVAS_TYPES,
 };
 
+// The widgets drawn like macOS 27's own (lib/widgetApple.js); a complete theme keeps the older look.
+for (const [id, apple] of Object.entries(APPLE_BUILDERS)) {
+    const legacy = WIDGET_TYPES[id].build;
+    WIDGET_TYPES[id].build = ctx => (themeState.palette ? legacy(ctx) : apple(ctx));
+}
+
 // The node theme uses some ordinary widgets in node sizes: same builders, their own
 // size lists, shown only with a node theme.
 for (const [id, from, sizes] of [['nmusic', 'music', ['bar', 'wide']], ['nweather', 'weather', ['medium']], ['nreminders', 'reminders', ['medium']]])
@@ -445,10 +452,9 @@ export function defaultLayout() {
         w('analog', 'small', 0, 0, {color: 'orange'}),
         w('battery', 'small', 2, 0, {color: 'green'}),
         w('calendar', 'large', 4, 0),
-        w('weather', 'small', 8, 0, {color: 'blue'}),
-        w('reminders', 'medium', 0, 2, {color: 'orange'}),
-        w('music', 'medium', 0, 4, {color: 'pink'}),
-        w('progress', 'medium', 4, 4, {color: 'purple'}),
+        w('weather', 'small', 8, 0, {color: 'blue', material: 'tinted'}),
+        w('reminders', 'medium', 0, 2, {color: 'blue'}),
+        w('music', 'medium', 0, 4),
     ];
 }
 

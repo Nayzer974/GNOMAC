@@ -408,7 +408,7 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`lensEffect.js`](../extension/gnomac@nayzer974.github.io/lib/lensEffect.js) |  | The start-up lens: a disc of liquid glass that opens at the centre of the screen and grows until it covers it (modules/bootShutdown.js, style "lens"). | `bootShutdown.js`, `wallpaperPicker.js` |
 | [`menuGuard.js`](../extension/gnomac@nayzer974.github.io/lib/menuGuard.js) |  | GNOME Shell keeps, for each popup menu, the "settings" items added with addSettingsAction() (Network, Bluetooth, power profiles... | `extension.js` |
 | [`missionControl.js`](../extension/gnomac@nayzer974.github.io/lib/missionControl.js) |  | MissionControl: the windows of the current workspace shrink and arrange themselves on a grid; a click on one brings it back to full size and focuses it. | `motionBench.js`, `spotlight.js`, `windowAnimations.js` |
-| [`motion.js`](../extension/gnomac@nayzer974.github.io/lib/motion.js) |  | Apple-style micro-interactions shared by the island, widgets and menus. | `about.js`, `notchPages.js`, `prayerPage.js`, `widgetExtras.js`, `widgetTypes.js`, `appearance.js` … |
+| [`motion.js`](../extension/gnomac@nayzer974.github.io/lib/motion.js) |  | Apple-style micro-interactions shared by the island, widgets and menus. | `about.js`, `notchPages.js`, `prayerPage.js`, `widgetApple.js`, `widgetExtras.js`, `widgetTypes.js` … |
 | [`motionBench.js`](../extension/gnomac@nayzer974.github.io/lib/motionBench.js) |  | Motion benchmark (Spotlight > "Motion Benchmark"): runs the real window animations on YOUR open windows and measures what the screen actually does. | `spotlight.js` |
 | [`motionTokens.js`](../extension/gnomac@nayzer974.github.io/lib/motionTokens.js) |  | Motion tokens: one set of durations and curves for the whole desktop, so a window, the dock, Spotlight, the island and a workspace change feel like one physical system. | `animationTimeline.js`, `diagnostics.js`, `missionControl.js`, `schemeFade.js`, `whatsNew.js`, `windowMotion.js` … |
 | [`mprisClient.js`](../extension/gnomac@nayzer974.github.io/lib/mprisClient.js) |  | A small MPRIS client, straight over D-Bus, for the Dynamic Island. | `dynamicIsland.js` |
@@ -448,8 +448,9 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`themeState.js`](../extension/gnomac@nayzer974.github.io/lib/themeState.js) | ✓ | The complete theme that is active right now, as the few numbers the shell code reads while it works (the glass material; the motion speed is applied to the motion tokens). | `glass.js`, `glassContainer.js`, `hudFrame.js`, `hudOverlay.js`, `motion.js`, `nodeColors.js` … |
 | [`throttle.js`](../extension/gnomac@nayzer974.github.io/lib/throttle.js) | ✓ | Lets an event handler run at most once per interval. | `glass.js` |
 | [`ui.js`](../extension/gnomac@nayzer974.github.io/lib/ui.js) |  | Shared sizing helper. Every pixel size in GNOMAC was designed on a 1280x800 logical screen; on a taller logical screen (a bigger VM window, a 4K monitor at scale 1)… | `desktopIcons.js`, `dock.js`, `widgets.js` |
-| [`weather.js`](../extension/gnomac@nayzer974.github.io/lib/weather.js) |  | Weather for the desktop widget, from wttr.in (JSON, no API key). | `widgetCanvas.js`, `widgetExtras.js`, `widgetTypes.js` |
+| [`weather.js`](../extension/gnomac@nayzer974.github.io/lib/weather.js) |  | Weather for the desktop widget, from wttr.in (JSON, no API key). | `widgetApple.js`, `widgetCanvas.js`, `widgetExtras.js`, `widgetTypes.js` |
 | [`whatsNew.js`](../extension/gnomac@nayzer974.github.io/lib/whatsNew.js) |  | "What's new": a glass card listing the new features and the fixes of the releases you have not seen yet. | `updater.js` |
+| [`widgetApple.js`](../extension/gnomac@nayzer974.github.io/lib/widgetApple.js) |  | The desktop widgets drawn the way macOS 27 draws its own: a white analog clock with a black dial and an orange second hand, a battery ring with the percentage inside, a… | `widgetTypes.js` |
 | [`widgetCanvas.js`](../extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js) |  | The nodes that are DRAWN, not assembled (CORE*00, MED*08, CAL*03 so far): each one is a single drawing area whose content is lib/nodePanels.js, the mock-up's own drawing… | `extension.js`, `widgetTypes.js`, `secondaryNodes.js` |
 | [`widgetExtras.js`](../extension/gnomac@nayzer974.github.io/lib/widgetExtras.js) |  | More desktop widgets: analog clock, world clocks, day/week/month/year progress, countdown, photo, live CPU/memory graph and a weather forecast. | `widgetNodes.js`, `widgetTypes.js`, `widgets.js` |
 | [`widgetNodes.js`](../extension/gnomac@nayzer974.github.io/lib/widgetNodes.js) |  | The widgets of the node desktop (complete themes with widgets.style = "node"): the machine's state (CORE), the network (NET), the busiest processes (PRC), the disk (DSK)… | `widgetTypes.js`, `widgets.js` |
@@ -695,9 +696,9 @@ Changer un réglage reconstruit les modules, sauf les clés listées dans `exten
 | Clé | Type | Défaut | Rôle | Lu dans |
 |---|---|---|---|---|
 | `widget-size` | `s` | `'standard'` | Desktop widget size (macOS 27 offers XXL widgets) |  |
-| `widget-weather` | `b` | `true` | Weather widget (asks wttr.in for the forecast) | `settingsSpec.js`, `weather.js`, `widgetExtras.js`, `widgetTypes.js` … |
-| `widget-weather-city` | `s` | `''` | City for the weather widget; empty means locate by IP address | `settingsPortSpec.js`, `settingsSpec.js`, `weather.js`, `widgetCanvas.js` … |
-| `widget-reminders` | `as` | `[]` | Reminders shown in the desktop widget | `extension.js`, `settingsPortSpec.js`, `widgetCanvas.js`, `widgetTypes.js` … |
+| `widget-weather` | `b` | `true` | Weather widget (asks wttr.in for the forecast) | `settingsSpec.js`, `weather.js`, `widgetApple.js`, `widgetExtras.js` … |
+| `widget-weather-city` | `s` | `''` | City for the weather widget; empty means locate by IP address | `settingsPortSpec.js`, `settingsSpec.js`, `weather.js`, `widgetApple.js` … |
+| `widget-reminders` | `as` | `[]` | Reminders shown in the desktop widget | `extension.js`, `settingsPortSpec.js`, `widgetApple.js`, `widgetCanvas.js` … |
 
 ### Widgets
 
@@ -814,6 +815,7 @@ Ces clés sont dans le schéma mais aucun fichier ne les lit : du code mort, à 
 - Desktop icons
 - Notification Center
 - What's new
+- Desktop widgets, drawn like macOS 27's own (lib/widgetApple.js)
 
 Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyler sans toucher au code : [`docs/THEMING.md`](THEMING.md).
 

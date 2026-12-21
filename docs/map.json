@@ -1777,6 +1777,7 @@
         "extension/gnomac@nayzer974.github.io/lib/prayerPage.js",
         "extension/gnomac@nayzer974.github.io/lib/prayerSchedule.js",
         "extension/gnomac@nayzer974.github.io/lib/whatsNew.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetApple.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetNodes.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
@@ -1896,6 +1897,7 @@
         "extension/gnomac@nayzer974.github.io/lib/about.js",
         "extension/gnomac@nayzer974.github.io/lib/notchPages.js",
         "extension/gnomac@nayzer974.github.io/lib/prayerPage.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetApple.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
         "extension/gnomac@nayzer974.github.io/modules/appearance.js",
@@ -2877,6 +2879,7 @@
         "widget-weather-city"
       ],
       "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/widgetApple.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js"
@@ -2903,6 +2906,27 @@
       ],
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/modules/updater.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/widgetApple.js",
+      "description": "The desktop widgets drawn the way macOS 27 draws its own: a white analog clock with a black dial and an orange second hand, a battery ring with the percentage inside, a weather widget led by one big temperature, a reminders widget led by a count, a now-playing widget with the cover. Same contract as lib/widgetTypes.js: build(ctx) -> {actor, destroy?, update?, tick?, flush?}. A complete theme keeps the older builders (lib/widgetTypes.js picks them), so none of this is drawn with one on.",
+      "exports": [
+        "APPLE_BUILDERS"
+      ],
+      "pure": false,
+      "imports": [
+        "extension/gnomac@nayzer974.github.io/lib/i18n.js",
+        "extension/gnomac@nayzer974.github.io/lib/motion.js",
+        "extension/gnomac@nayzer974.github.io/lib/weather.js"
+      ],
+      "settings": [
+        "widget-reminders",
+        "widget-weather",
+        "widget-weather-city"
+      ],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js"
       ]
     },
     {
@@ -3009,6 +3033,7 @@
         "extension/gnomac@nayzer974.github.io/lib/notchViews.js",
         "extension/gnomac@nayzer974.github.io/lib/themeState.js",
         "extension/gnomac@nayzer974.github.io/lib/weather.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetApple.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetNodes.js"
@@ -3755,6 +3780,7 @@
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/lib/weather.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetApple.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
         "extension/gnomac@nayzer974.github.io/prefs.js"
@@ -3770,6 +3796,7 @@
         "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
         "extension/gnomac@nayzer974.github.io/lib/settingsSpec.js",
         "extension/gnomac@nayzer974.github.io/lib/weather.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetApple.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetExtras.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
@@ -3785,6 +3812,7 @@
       "usedIn": [
         "extension/gnomac@nayzer974.github.io/extension.js",
         "extension/gnomac@nayzer974.github.io/lib/settingsPortSpec.js",
+        "extension/gnomac@nayzer974.github.io/lib/widgetApple.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetCanvas.js",
         "extension/gnomac@nayzer974.github.io/lib/widgetTypes.js",
         "extension/gnomac@nayzer974.github.io/modules/widgets.js"
@@ -5414,7 +5442,8 @@
       "About This Mac (v2)",
       "Desktop icons",
       "Notification Center",
-      "What's new"
+      "What's new",
+      "Desktop widgets, drawn like macOS 27's own (lib/widgetApple.js)"
     ]
   },
   "tools": [

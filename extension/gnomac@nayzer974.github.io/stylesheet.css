@@ -2711,3 +2711,20 @@
     border-radius: 6px;
     background-color: rgba(0, 0, 0, 0.18);
 }
+
+/* ---------- Desktop widgets, drawn like macOS 27's own (lib/widgetApple.js) ---------- */
+
+.gnomac-apple-caption { font-size: 9pt; color: rgba(255, 255, 255, 0.7); }
+.gnomac-apple-caption.strong { font-weight: 600; color: #ffffff; }
+.gnomac-apple-place { font-size: 10.5pt; font-weight: 600; color: #ffffff; }
+.gnomac-apple-temp { font-size: 36pt; font-weight: 300; color: #ffffff; font-feature-settings: "tnum"; }
+.gnomac-apple-sky { spacing: 6px; }
+.gnomac-apple-icon { color: #ffffff; }
+.gnomac-apple-head { spacing: 6px; }
+.gnomac-apple-disc { padding: 5px; border-radius: 99px; color: #ffffff; }
+.gnomac-apple-count { font-size: 26pt; font-weight: 700; color: #ffffff; font-feature-settings: "tnum"; }
+.gnomac-apple-title { font-size: 10pt; font-weight: 700; padding: 4px 0; }
+.gnomac-apple-music { spacing: 12px; }
+.gnomac-apple-cover { border-radius: 12px; background-color: rgba(255, 255, 255, 0.14); }
+.gnomac-apple-note { color: rgba(255, 255, 255, 0.55); }
+.gnomac-apple-song { font-size: 11pt; font-weight: 700; color: #ffffff; max-width: 170px; }
