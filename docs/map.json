@@ -651,11 +651,13 @@
         "extension/gnomac@nayzer974.github.io/lib/mprisClient.js",
         "extension/gnomac@nayzer974.github.io/lib/notchPages.js",
         "extension/gnomac@nayzer974.github.io/lib/notchViews.js",
+        "extension/gnomac@nayzer974.github.io/lib/noticeFilter.js",
         "extension/gnomac@nayzer974.github.io/lib/notificationOpen.js",
         "extension/gnomac@nayzer974.github.io/lib/prayerPage.js",
         "extension/gnomac@nayzer974.github.io/lib/prayerSchedule.js",
         "extension/gnomac@nayzer974.github.io/lib/prayerTimes.js",
-        "extension/gnomac@nayzer974.github.io/lib/spring.js"
+        "extension/gnomac@nayzer974.github.io/lib/spring.js",
+        "extension/gnomac@nayzer974.github.io/lib/trackNotice.js"
       ],
       "settings": [
         "island-autoclose-seconds",
@@ -2191,6 +2193,21 @@
       ]
     },
     {
+      "file": "extension/gnomac@nayzer974.github.io/lib/noticeFilter.js",
+      "description": "Which notifications may appear as a card in the Dynamic Island? (pure: no gi:// import, so node can test it.)",
+      "exports": [
+        "URGENCY_CRITICAL",
+        "URGENCY_LOW",
+        "shouldShowNotice"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/dynamicIsland.js"
+      ]
+    },
+    {
       "file": "extension/gnomac@nayzer974.github.io/lib/notificationOpen.js",
       "description": "Clicking a notification must open what it is about.",
       "exports": [
@@ -2889,6 +2906,23 @@
       "settings": [],
       "usedBy": [
         "extension/gnomac@nayzer974.github.io/lib/glass.js"
+      ]
+    },
+    {
+      "file": "extension/gnomac@nayzer974.github.io/lib/trackNotice.js",
+      "description": "When may the Dynamic Island announce \"a new track\"? (pure: no gi:// import, so node can test it.)",
+      "exports": [
+        "MIN_TRACK_US",
+        "SETTLE_BROWSER_MS",
+        "SETTLE_MUSIC_MS",
+        "isBrowserPlayer",
+        "trackNoticeSettle"
+      ],
+      "pure": true,
+      "imports": [],
+      "settings": [],
+      "usedBy": [
+        "extension/gnomac@nayzer974.github.io/modules/dynamicIsland.js"
       ]
     },
     {
@@ -5617,6 +5651,10 @@
       "description": "The numbers the node desktop's files must agree on (lib/nodeMetrics.js): the mock-up's own coordinates at 1920 x 1080, and the scaling to other screens."
     },
     {
+      "file": "tools/test-notice-filter.mjs",
+      "description": "Tests for lib/noticeFilter.js: which notifications become a card in the island."
+    },
+    {
       "file": "tools/test-perf-check.py",
       "description": "Tests of tools/perf/check.py on logs written here: nothing needs a shell."
     },
@@ -5663,6 +5701,10 @@
     {
       "file": "tools/test-throttle.mjs",
       "description": "lib/throttle.js: at most one pass per interval, and enter/leave never dropped."
+    },
+    {
+      "file": "tools/test-track-notice.mjs",
+      "description": "Tests for lib/trackNotice.js: which players may make the island announce a new track, and after how long."
     },
     {
       "file": "tools/test-visual-compare.py",

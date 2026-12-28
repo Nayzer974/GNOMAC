@@ -115,6 +115,8 @@ if command -v node >/dev/null; then
     node tools/test-display-layout.mjs >/dev/null || fail "tools/test-display-layout.mjs"
     node tools/test-cover-color.mjs >/dev/null || fail "tools/test-cover-color.mjs"
     node tools/test-metaball.mjs >/dev/null || fail "tools/test-metaball.mjs"
+    node tools/test-track-notice.mjs >/dev/null || fail "tools/test-track-notice.mjs"
+    node tools/test-notice-filter.mjs >/dev/null || fail "tools/test-notice-filter.mjs"
     node tools/test-theme-engine.mjs >/dev/null || fail "tools/test-theme-engine.mjs"
     node tools/test-hud-text.mjs >/dev/null || fail "tools/test-hud-text.mjs"
     node tools/test-sysinfo.mjs >/dev/null || fail "tools/test-sysinfo.mjs"

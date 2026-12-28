@@ -264,7 +264,7 @@ macOS window animations: open from the dock icon, close, minimize and restore in
 
 Dynamic Island, modelled on RevoShell's: not a floating pill but a notch hanging from the top edge of the screen, flat against it, with concave "ears" blending into the edge and rounded bottom corners.
 
-- **Utilise** `clipboardHistory.js`, `coverAccent.js`, `coverArt.js`, `i18n.js`, `metaball.js`, `motion.js`, `mprisClient.js`, `notchPages.js`, `notchViews.js`, `notificationOpen.js`, `prayerPage.js`, `prayerSchedule.js`, `prayerTimes.js`, `spring.js`
+- **Utilise** `clipboardHistory.js`, `coverAccent.js`, `coverArt.js`, `i18n.js`, `metaball.js`, `motion.js`, `mprisClient.js`, `notchPages.js`, `notchViews.js`, `noticeFilter.js`, `notificationOpen.js`, `prayerPage.js`, `prayerSchedule.js`, `prayerTimes.js`, `spring.js`, `trackNotice.js`
 - **Réglages lus** `island-autoclose-seconds`, `island-bounce`, `island-cascade`, `island-clock-24h`, `island-close-delay`, `island-default-tab`, `island-hide-fullscreen`, `island-hover-delay`, `island-hud`, `island-hud-seconds`, `island-live-events`, `island-notice-seconds`, `island-notifications`, `island-open-trigger`, `island-remember-tab`, `island-rest-style`, `island-scale`, `island-shelf`, `island-show-badge`, `island-show-clock`, `island-show-media`, `island-show-timer-ring`, `island-tabs`, `prayer-enabled`
 
 #### Notifications
@@ -422,6 +422,7 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`nodeSurface.js`](../extension/gnomac@nayzer974.github.io/lib/nodeSurface.js) |  | The "node" material of a complete theme whose widgets are nodes (theme field widgets.style = "node"): what replaces the glass behind a widget. | `widgets.js` |
 | [`notchPages.js`](../extension/gnomac@nayzer974.github.io/lib/notchPages.js) |  | More Dynamic Island pages: system stats, quick actions, clipboard, and the "idle home" shown in place of the player when nothing is playing. | `widgetTypes.js`, `dynamicIsland.js` |
 | [`notchViews.js`](../extension/gnomac@nayzer974.github.io/lib/notchViews.js) |  | Extra views of the Dynamic Island, as in Alcove / Boring Notch: - MonthCalendar: the current month with today highlighted, - PomodoroTimer: focus/break countdown shown… | `widgetTypes.js`, `dynamicIsland.js` |
+| [`noticeFilter.js`](../extension/gnomac@nayzer974.github.io/lib/noticeFilter.js) | ✓ | Which notifications may appear as a card in the Dynamic Island? (pure: no gi:// import, so node can test it.) | `dynamicIsland.js` |
 | [`notificationOpen.js`](../extension/gnomac@nayzer974.github.io/lib/notificationOpen.js) |  | Clicking a notification must open what it is about. | `dynamicIsland.js`, `notificationCenter.js`, `notifications.js` |
 | [`prayerPage.js`](../extension/gnomac@nayzer974.github.io/lib/prayerPage.js) |  | The "Prayers" tab of the Dynamic Island: the next prayer and how long until it, the six times of the day with the current one lit, and the date in the Hijri calendar. | `dynamicIsland.js` |
 | [`prayerPrefs.js`](../extension/gnomac@nayzer974.github.io/lib/prayerPrefs.js) |  | The "Heures de prière" group of the preferences window. | `prefs.js` |
@@ -450,6 +451,7 @@ Code partagé. **Pur** = n'utilise aucune bibliothèque GNOME : il se teste avec
 | [`themeSettings.js`](../extension/gnomac@nayzer974.github.io/lib/themeSettings.js) |  | The GNOMAC settings a complete theme sets while it is on (lib/themeEngine.js THEME_SETTINGS: the logo of the menu bar, the notch, the app menus, the dock). | `extension.js`, `themeCustom.js` |
 | [`themeState.js`](../extension/gnomac@nayzer974.github.io/lib/themeState.js) | ✓ | The complete theme that is active right now, as the few numbers the shell code reads while it works (the glass material; the motion speed is applied to the motion tokens). | `glass.js`, `glassContainer.js`, `hudFrame.js`, `hudOverlay.js`, `motion.js`, `nodeColors.js` … |
 | [`throttle.js`](../extension/gnomac@nayzer974.github.io/lib/throttle.js) | ✓ | Lets an event handler run at most once per interval. | `glass.js` |
+| [`trackNotice.js`](../extension/gnomac@nayzer974.github.io/lib/trackNotice.js) | ✓ | When may the Dynamic Island announce "a new track"? (pure: no gi:// import, so node can test it.) | `dynamicIsland.js` |
 | [`ui.js`](../extension/gnomac@nayzer974.github.io/lib/ui.js) |  | Shared sizing helper. Every pixel size in GNOMAC was designed on a 1280x800 logical screen; on a taller logical screen (a bigger VM window, a 4K monitor at scale 1)… | `desktopIcons.js`, `dock.js`, `widgets.js` |
 | [`weather.js`](../extension/gnomac@nayzer974.github.io/lib/weather.js) |  | Weather for the desktop widget, from wttr.in (JSON, no API key). | `widgetApple.js`, `widgetCanvas.js`, `widgetExtras.js`, `widgetTypes.js` |
 | [`whatsNew.js`](../extension/gnomac@nayzer974.github.io/lib/whatsNew.js) |  | "What's new": a glass card listing the new features and the fixes of the releases you have not seen yet. | `updater.js` |
@@ -857,6 +859,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`test-island-logic.mjs`](../tools/test-island-logic.mjs) | Pure logic of the island that has no need of the shell: the transport buttons and the clipboard history. |
 | [`test-metaball.mjs`](../tools/test-metaball.mjs) | Tests of lib/metaball.js: the neck that joins two circles. |
 | [`test-node-metrics.mjs`](../tools/test-node-metrics.mjs) | The numbers the node desktop's files must agree on (lib/nodeMetrics.js): the mock-up's own coordinates at 1920 x 1080, and the scaling to other screens. |
+| [`test-notice-filter.mjs`](../tools/test-notice-filter.mjs) | Tests for lib/noticeFilter.js: which notifications become a card in the island. |
 | [`test-perf-check.py`](../tools/test-perf-check.py) | Tests of tools/perf/check.py on logs written here: nothing needs a shell. |
 | [`test-prayer-schedule.js`](../tools/test-prayer-schedule.js) | Checks lib/prayerSchedule.js: which prayer is current and next, the wall clock around a daylight-saving change, and the alerts. |
 | [`test-prayer.mjs`](../tools/test-prayer.mjs) | Checks lib/prayerTimes.js against reference timetables from the Aladhan API (api.aladhan.com, fetched for the dates below). |
@@ -869,6 +872,7 @@ Les classes de GNOMAC commencent par `gnomac-`. L'utilisateur peut aussi restyle
 | [`test-theme-engine.mjs`](../tools/test-theme-engine.mjs) | lib/themeEngine.js: reading and checking a theme, remapping the stylesheet by role, refusing what is unsafe, and every theme shipped with the extension. |
 | [`test-theme-import.js`](../tools/test-theme-import.js) | Checks lib/themeLibrary.js with real files: listing theme folders, importing a folder or an archive (and refusing a bad one before anything is copied), exporting and importing back, removing. |
 | [`test-throttle.mjs`](../tools/test-throttle.mjs) | lib/throttle.js: at most one pass per interval, and enter/leave never dropped. |
+| [`test-track-notice.mjs`](../tools/test-track-notice.mjs) | Tests for lib/trackNotice.js: which players may make the island announce a new track, and after how long. |
 | [`test-visual-compare.py`](../tools/test-visual-compare.py) | Tests of tools/visual/compare.py on pictures made here: nothing needs a shell. |
 | [`test-weather.js`](../tools/test-weather.js) | The "Weather widget" setting must stop every request to wttr.in. |
 | [`test-window-glass.mjs`](../tools/test-window-glass.mjs) | Which windows get glass behind them (lib/windowGlassSpec.js). |

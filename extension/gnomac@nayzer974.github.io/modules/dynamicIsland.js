@@ -28,6 +28,8 @@ import {coverFile, destroyCovers} from '../lib/coverArt.js';
 import {coverAccent} from '../lib/coverAccent.js';
 import {bringForward} from '../lib/notificationOpen.js';
 import {MprisWatcher, skipControl} from '../lib/mprisClient.js';
+import {shouldShowNotice} from '../lib/noticeFilter.js';
+import {trackNoticeSettle} from '../lib/trackNotice.js';
 import {PrayerPage} from '../lib/prayerPage.js';
 import {PRAYER_NAMES, PrayerAlerts, readConfig as readPrayerConfig} from '../lib/prayerSchedule.js';
 import {formatHours} from '../lib/prayerTimes.js';
@@ -878,6 +880,7 @@ export class DynamicIsland {
         this.island?.timer?.destroy();
         this.island?.clipboardView?.destroy();
         stopClipboard();
+        this._bannerSettings = null;
         if (this._osdSaved) {
             Object.assign(Main.osdWindowManager, this._osdSaved);
             delete Main.osdWindowManager.show;
@@ -1198,7 +1201,7 @@ export class DynamicIsland {
 
     _watchSource(source) {
         this._signals.push([source, source.connect('notification-added', (_src, notification) => {
-            if (this._settings.get_boolean('island-notifications'))
+            if (this._settings.get_boolean('island-notifications') && this._noticeAllowed(notification))
                 this._showNotice(notification);
             this._update();
         })]);
@@ -1207,6 +1210,23 @@ export class DynamicIsland {
         source.connect('destroy', () => {
             this._signals = this._signals.filter(([object]) => object !== source);
         });
+    }
+
+    // The island follows the same choices as the shell's banners: Do Not
+    // Disturb, an application set to "no banners", low-priority messages
+    // (lib/noticeFilter.js).
+    _noticeAllowed(notification) {
+        try {
+            this._bannerSettings ??= new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
+            return shouldShowNotice({
+                urgency: notification.urgency,
+                doNotDisturb: !this._bannerSettings.get_boolean('show-banners'),
+                sourceBanners: notification.source?.policy?.showBanners,
+            });
+        } catch (e) {
+            logError(e, 'GNOMAC island: cannot read the notification settings');
+            return true;
+        }
     }
 
     // A notification arrives. While another one is still on screen it waits
@@ -1349,10 +1369,21 @@ export class DynamicIsland {
     // A new track starts: a short card with the cover, title and artist, like
     // Apple Music's live notification. Not while the card is open, not after a
     // pause, and the first track of a session only becomes the reference.
+    // It must also keep playing for a while (lib/trackNotice.js): a muted
+    // preview that a web page starts when the mouse passes over a video is
+    // published by the browser like a song, and is over after a few seconds.
+    _trackKey(player) {
+        return `${player.busName}|${player.title}|${player.artists.join(',')}`;
+    }
+
     _checkTrack(player) {
-        if (!this._cfg.liveEvents || !player?.hasMedia || player.status !== 'Playing')
+        if (!this._cfg.liveEvents || !player?.hasMedia)
             return;
-        const key = `${player.busName}|${player.title}|${player.artists.join(',')}`;
+        // Nothing playing: a player that is still showing a preview or a
+        // paused track keeps its reference, so the next real track is announced.
+        if (player.status !== 'Playing')
+            return;
+        const key = this._trackKey(player);
         if (this._lastTrack === null) {
             this._lastTrack = key;
             return;
@@ -1362,12 +1393,24 @@ export class DynamicIsland {
         this._lastTrack = key;
         if (this._mode === 'dashboard' || !player.title)
             return;
+        const settle = trackNoticeSettle({
+            busName: player.busName,
+            desktopEntry: player.desktopEntry,
+            identity: player.identity,
+            lengthUs: player.length,
+        });
+        if (settle === null)
+            return;
         if (this._trackTimer)
             GLib.source_remove(this._trackTimer);
-        // The cover is fetched in the background: give it a moment.
-        this._trackTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 900, () => {
+        // The cover is fetched in the background, and a browser tab has to
+        // prove it is not a hover preview: wait, then check the same track
+        // is still the one playing.
+        this._trackTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, settle, () => {
             this._trackTimer = 0;
             if (!this.island || this._islandGone || this._player !== player)
+                return GLib.SOURCE_REMOVE;
+            if (!player.hasMedia || player.status !== 'Playing' || this._trackKey(player) !== key)
                 return GLib.SOURCE_REMOVE;
             this._showNotice({
                 title: player.title,
@@ -1537,6 +1580,15 @@ export class DynamicIsland {
             island.nextButton.reactive = forward.enabled;
             island.prevButton.opacity = back.enabled ? 255 : 120;
             island.nextButton.opacity = forward.enabled ? 255 : 120;
+        } else if (this._lastTrack !== null) {
+            // The player stopped (a preview ended, a tab closed): the next
+            // thing it plays starts a new session and is not announced as a
+            // change of track.
+            this._lastTrack = null;
+            if (this._trackTimer) {
+                GLib.source_remove(this._trackTimer);
+                this._trackTimer = 0;
+            }
         }
     }
 

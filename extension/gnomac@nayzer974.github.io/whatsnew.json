@@ -17,6 +17,10 @@
       [
         "Notification cards in the island: a pill for the notification’s own action (“Reply”…), a hairline that shortens with the time left (red when urgent), and a swipe up that sends the card away",
         "Cartes de notification dans l’île : une pastille pour l’action de la notification (« Répondre »…), un filet qui raccourcit avec le temps restant (rouge si c’est urgent), et un balayage vers le haut qui renvoie la carte"
+      ],
+      [
+        "The island no longer announces what is not worth it: the muted preview a web page plays when the mouse passes over a video, a clip shorter than 30 s, and — for notification cards — Do Not Disturb, an application set to “no banners” and low-priority messages",
+        "L’île n’annonce plus ce qui n’en vaut pas la peine : l’aperçu muet qu’une page web lance quand la souris passe sur une vidéo, un extrait de moins de 30 s, et — pour les cartes de notification — Ne pas déranger, une application sans bannières et les messages de faible priorité"
       ]
     ]
   },
