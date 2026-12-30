@@ -21,7 +21,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import {getLoginManager} from 'resource:///org/gnome/shell/misc/loginManager.js';
+import {getDefault as getSystemActions} from 'resource:///org/gnome/shell/misc/systemActions.js';
 
 import {t} from '../lib/i18n.js';
 
@@ -166,6 +166,9 @@ export class LoginScreen {
         if (this._restoreInit)
             this._restoreInit();
         this._restoreInit = null;
+        for (const [object, id] of this._powerSignals ?? [])
+            object.disconnect(id);
+        this._powerSignals = [];
         for (const actor of this._actors)
             actor.destroy();
         this._actors = [];
@@ -248,22 +251,27 @@ export class LoginScreen {
 
     // --------------------------------------------------------- power buttons
 
+    // The shell's own SystemActions, the ones the stock power menu uses: they
+    // ask the session manager, and they know whether the administrator has
+    // switched the buttons off (disable-restart-buttons). The login manager
+    // has no suspend/reboot/powerOff in GNOME 51: calling them did nothing.
     _addPowerButtons() {
-        let login = null;
+        let actions = null;
         try {
-            login = getLoginManager();
+            actions = getSystemActions();
         } catch (e) {
-            logError(e, 'GNOMAC login screen: login manager');
+            logError(e, 'GNOMAC login screen: system actions');
             return;
         }
         const monitor = Main.layoutManager.primaryMonitor;
         const row = new St.BoxLayout({style_class: 'gnomac-login-power-row', reactive: true});
         const entries = [
-            ['weather-clear-night-symbolic', t('Sleep', 'Veille'), () => login.suspend()],
-            ['system-reboot-symbolic', t('Restart', 'Redémarrer'), () => login.reboot()],
-            ['system-shutdown-symbolic', t('Shut Down', 'Éteindre'), () => login.powerOff()],
+            ['weather-clear-night-symbolic', t('Sleep', 'Veille'), () => actions.activateSuspend(), 'can-suspend'],
+            ['system-reboot-symbolic', t('Restart', 'Redémarrer'), () => actions.activateRestart(), 'can-restart'],
+            ['system-shutdown-symbolic', t('Shut Down', 'Éteindre'), () => actions.activatePowerOff(), 'can-power-off'],
         ];
-        for (const [icon, name, action] of entries) {
+        this._powerSignals = [];
+        for (const [icon, name, action, property] of entries) {
             const cell = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'gnomac-login-power-cell',
                 x_align: Clutter.ActorAlign.CENTER});
             const button = new St.Button({style_class: 'gnomac-login-power', can_focus: true, reactive: true,
@@ -281,6 +289,13 @@ export class LoginScreen {
             cell.add_child(button);
             cell.add_child(label);
             row.add_child(cell);
+            // Only what the session manager says is possible (it answers a moment
+            // after start-up, and the administrator can switch these off).
+            const sync = () => {
+                cell.visible = !!actions[property.replace(/-/g, '_')];
+            };
+            sync();
+            this._powerSignals.push([actions, actions.connect(`notify::${property}`, sync)]);
         }
         const holder = new St.Widget({reactive: false, x: monitor.x, y: monitor.y + Math.round(monitor.height * 0.855),
             width: monitor.width, height: 120});

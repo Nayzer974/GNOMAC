@@ -435,6 +435,38 @@ export async function run(extension) {
             two._restoreInit();
             one._restoreInit();
             ok('undoing both gives the original function back', UserListItem.prototype._init === original);
+
+            // The power buttons run the shell's own actions (the login manager has no
+            // suspend/reboot/powerOff in GNOME 51: they used to do nothing at all).
+            const {getDefault: getSystemActions} = await import('resource:///org/gnome/shell/misc/systemActions.js');
+            const actions = getSystemActions();
+            const called = [];
+            const names = ['activateSuspend', 'activateRestart', 'activatePowerOff'];
+            for (const name of names)
+                actions[name] = () => called.push(name);
+            const buttons = [];
+            const power = new LoginScreen(extension);
+            try {
+                power._addPowerButtons();
+                const collect = actor => {
+                    if (actor instanceof St.Button && actor.style_class === 'gnomac-login-power')
+                        buttons.push(actor);
+                    for (const child of actor.get_children())
+                        collect(child);
+                };
+                for (const actor of power._actors)
+                    collect(actor);
+                for (const button of buttons)
+                    button.emit('clicked', 0);
+            } finally {
+                power.disable();
+                for (const name of names)
+                    delete actions[name];
+            }
+            ok('the login screen has its three power buttons', buttons.length === 3, `${buttons.length}`);
+            ok('Sleep, Restart and Shut Down each run the shell\'s own action',
+                called.join(',') === names.join(','), called.join(','));
+            ok('and the buttons leave nothing behind', power._actors.length === 0 && power._powerSignals.length === 0);
         } catch (e) {
             log(`FAIL issue fixes: ${e}\n${e.stack ?? ''}`);
         }
